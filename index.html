@@ -137,42 +137,43 @@
     to { opacity: 1; transform: translateY(0); }
   }
 </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1e3a8a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="CAU Archive">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 </head>
 <body class="min-h-screen flex flex-col">
 
 <!-- TOP APP BAR -->
 <header class="app-header sticky top-0 z-30 text-white shadow-md border-b border-white/10">
-  <div class="max-w-7xl mx-auto px-3.5 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-teal-400 flex items-center justify-center text-base font-extrabold shadow-md ring-1 ring-white/25 shrink-0">CA</div>
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">CAU Archive</h1>
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap">예과 2학년 2학기 기말고사 반영</span>
+  <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-teal-400 flex items-center justify-center text-sm sm:text-base font-extrabold shadow-md ring-1 ring-white/25 shrink-0">CA</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">CAU Archive</h1>
+            <span id="hdr-badge-desktop" class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap shrink-0">예과 2학년 2학기 기말고사 반영</span>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-300 mt-0.5 truncate">12개 과목 · 총 <span id="hdr-total" class="font-bold text-white">0</span>문항 · 기출·N제·강의록</p>
         </div>
-        <p class="text-[11px] text-slate-300 mt-0.5 truncate">12개 과목 · 총 <span id="hdr-total" class="font-bold text-white">0</span>문항 · 기출·N제·강의록</p>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <!-- Desktop Segmented Mode Tabs -->
+        <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10" id="mode-tabs">
+          <button type="button" data-mode="quiz" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-500 text-white shadow-sm">문제풀이</button>
+          <button type="button" data-mode="study" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">기출·해설</button>
+          <button type="button" data-mode="slides" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">강의록 분석</button>
+          <button type="button" data-mode="mock" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">모의고사</button>
+          <button type="button" data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">오답·북마크</button>
+        </nav>
+        <button type="button" id="btn-fullscreen" title="전체화면 전환" class="app-press px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-semibold text-slate-100 transition whitespace-nowrap">전체화면</button>
+        <button type="button" id="btn-app-settings" class="app-press px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-semibold text-slate-100 transition whitespace-nowrap">설정</button>
+        <button type="button" id="btn-theme" title="다크/라이트 모드 전환" class="app-press px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-semibold text-slate-100 transition whitespace-nowrap">다크</button>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 shrink-0">
-      <!-- Desktop Segmented Mode Tabs -->
-      <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10" id="mode-tabs">
-        <button type="button" data-mode="quiz" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-500 text-white shadow-sm">문제풀이</button>
-        <button type="button" data-mode="study" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">기출·해설</button>
-        <button type="button" data-mode="slides" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">강의록 분석</button>
-        <button type="button" data-mode="mock" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">모의고사</button>
-        <button type="button" data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">오답·북마크</button>
-      </nav>
-      <button type="button" id="btn-fullscreen" title="전체화면 전환" class="app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition">전체화면</button>
-      <button type="button" id="btn-app-settings" class="app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition">설정</button>
-      <button type="button" id="btn-theme" title="다크/라이트 모드 전환" class="app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition">다크</button>
+    <!-- Mobile 2nd row: Exam badge + total count (prevents overlap on narrow phones) -->
+    <div class="flex sm:hidden items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-white/10">
+      <span id="hdr-badge-mobile" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap shrink-0">예과 2학년 2학기 기말고사 반영</span>
+      <span class="text-[10.5px] text-slate-300 truncate">12개 과목 · 총 <span id="hdr-total-mobile" class="font-bold text-white">0</span>문항</span>
     </div>
   </div>
   <div class="h-0.5 w-full bg-white/10 overflow-hidden">
@@ -618,7 +619,7 @@ function updateStats() {
   const bm = Object.keys(state.bookmarks).filter(k => state.bookmarks[k]).length;
   const acc = solved > 0 ? Math.round((correct / solved) * 100) : 0;
 
-  document.getElementById("hdr-total").textContent = total.toLocaleString();
+  document.getElementById("hdr-total").textContent = total.toLocaleString(); { const _htm = document.getElementById("hdr-total-mobile"); if (_htm) _htm.textContent = total.toLocaleString(); }
   document.getElementById("stat-all").textContent = total.toLocaleString();
   document.getElementById("stat-solved").textContent = solved.toLocaleString();
   document.getElementById("stat-acc").textContent = acc + "%";
