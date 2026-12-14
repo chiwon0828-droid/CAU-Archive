@@ -533,17 +533,198 @@ function extractMcqIndex(ansStr, opts) {
   return -1;
 }
 
-function checkShortAnswer(userInput, correctAns) {
-  const norm = str => String(str || "")
+function normShortToken(str) {
+  return String(str || "")
     .toLowerCase()
     .replace(/\s+/g, "")
-    .replace(/[().,·\-_/]/g, "");
-  const u = norm(userInput);
+    .replace(/[()\[\].,·\-_/'":;]/g, "");
+}
+
+function splitTopLevel(str, sepChars) {
+  const out = [];
+  let cur = "", depth = 0;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    if (ch === "(" || ch === "[" || ch === "（") depth++;
+    else if ((ch === ")" || ch === "]" || ch === "）") && depth > 0) depth--;
+    else if (depth === 0 && sepChars.includes(ch)) {
+      out.push(cur.trim());
+      cur = "";
+      continue;
+    }
+    cur += ch;
+  }
+  if (cur.trim() || out.length) out.push(cur.trim());
+  return out.filter(Boolean);
+}
+
+function matchSingleSlot(userVal, expectedStr) {
+  const u = normShortToken(userVal);
   if (!u) return false;
-  // split alternatives by / or , or (
-  const rawParts = String(correctAns || "").split(/[\/,;또는]/);
-  const candidates = [norm(correctAns), ...rawParts.map(norm)].filter(x => x.length >= 1);
-  return candidates.some(c => c === u || (c.length >= 3 && u === c));
+  const raw = String(expectedStr || "").trim();
+  if (!raw) return false;
+  const cands = new Set();
+  const add = v => { const n = normShortToken(v); if (n.length >= 1) cands.add(n); };
+  add(raw);
+  // Outside-parentheses main term
+  const noParen = raw.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  if (noParen) {
+    add(noParen);
+    noParen.split(/(?:\s*\/\s*|\s+또는\s+|\s+or\s+)/i).forEach(add);
+  }
+  // Inside-parentheses aliases
+  const parenRe = /\(([^)]+)\)/g;
+  let pm;
+  while ((pm = parenRe.exec(raw)) !== null) {
+    pm[1].split(/(?:\s*[\/,;]\s*|\s+또는\s+|\s+or\s+)/i).forEach(add);
+  }
+  // Direct top-level slash/or splits
+  splitTopLevel(raw, "/;").forEach(p => {
+    add(p);
+    p.split(/(?:\s+또는\s+|\s+or\s+)/i).forEach(add);
+  });
+  for (const c of cands) {
+    if (u === c) return true;
+  }
+  return false;
+}
+
+function parseShortSlots(it) {
+  if (!it || it.t === "mcq") return null;
+  const ans = String(it.a || "").trim();
+  if (!ans || ans.includes("[원본") || ans.length > 260) return null;
+
+  // 1) Numbered: 1) ..., 2) ...
+  if (/(?:^|[\s,;/])1\)\s*/.test(ans) && /(?:[\s,;/])2\)\s*/.test(ans)) {
+    const re = /(?:^|[\s,;/])(\d+)\)\s*([\s\S]*?)(?=(?:[\s,;/]+\d+\)\s*)|$)/g;
+    const slots = [];
+    let m;
+    while ((m = re.exec(ans)) !== null) {
+      const val = m[2].replace(/[,;/\s]+$/, "").trim();
+      if (val) slots.push({ label: m[1], expected: val });
+    }
+    if (slots.length >= 2) {
+      return { ordered: true, slots, pool: null, hint: `${slots.length}개 항목 입력` };
+    }
+  }
+
+  // 2) Circled numbers: ① ..., ② ...
+  if (ans.includes("①") && ans.includes("②")) {
+    const circled = "①②③④⑤⑥⑦⑧⑨⑩";
+    const re = /([①②③④⑤⑥⑦⑧⑨⑩])\s*([^①②③④⑤⑥⑦⑧⑨⑩]+)/g;
+    const slots = [];
+    let m;
+    while ((m = re.exec(ans)) !== null) {
+      const val = m[2].replace(/[,;/\s]+$/, "").trim();
+      const idx = circled.indexOf(m[1]) + 1;
+      if (val) slots.push({ label: String(idx), expected: val });
+    }
+    if (slots.length >= 2) {
+      return { ordered: true, slots, pool: null, hint: `${slots.length}개 항목 입력` };
+    }
+  }
+
+  // 3) Colon-labeled: "A: intron, B: exon, C: splicing" or "1: Kidney, 2: Liver" or "μ 수용체: ... / δ 수용체: ..."
+  for (const seps of [",;", "/"]) {
+    const parts = splitTopLevel(ans, seps);
+    if (parts.length >= 2 && parts.length <= 8) {
+      const parsed = parts.map(p => {
+        const m = p.match(/^([^:：]{1,22})\s*[:：]\s*(.+)$/);
+        return m ? { label: m[1].trim(), expected: m[2].trim() } : null;
+      });
+      if (parsed.every(Boolean)) {
+        return { ordered: true, slots: parsed, pool: null, hint: `${parsed.length}개 항목 입력` };
+      }
+    }
+  }
+
+  // 4) Pick-N-of-M pool: "... (6가지 중 5가지 작성)"
+  const pickM = ans.match(/\(\s*\d+\s*(?:가지|개)\s*중\s*(\d+)\s*(?:가지|개)[^)]*\)\s*$/);
+  if (pickM) {
+    const pickCount = parseInt(pickM[1], 10);
+    const body = ans.slice(0, pickM.index).trim();
+    const pool = splitTopLevel(body, ",;");
+    if (pickCount >= 2 && pool.length >= pickCount) {
+      const slots = Array.from({ length: pickCount }, (_, i) => ({ label: String(i + 1), expected: "" }));
+      return { ordered: false, slots, pool, hint: `${pool.length}가지 중 ${pickCount}가지 입력 (순서 무관)` };
+    }
+  }
+
+  // 5) Unlabeled top-level comma list: "Alternative, Classical, Lectin", "MCP, DAF, CD59 (protectin)"
+  const commaParts = splitTopLevel(ans, ",;");
+  if (commaParts.length >= 2 && commaParts.length <= 8) {
+    const hasOrAlt = commaParts.some(p => /^(?:또는|or\b|혹은)/i.test(p));
+    const tooLong = commaParts.some(p => p.length > 65 || /[다요]\.$/.test(p));
+    if (!hasOrAlt && !tooLong) {
+      const qTxt = String(it.q || "");
+      const isOrdered = /순서대로|차례대로|차례로|순서로|각각 순서/.test(qTxt);
+      const slots = commaParts.map((p, i) => ({ label: String(i + 1), expected: p }));
+      return {
+        ordered: isOrdered,
+        slots,
+        pool: isOrdered ? null : commaParts,
+        hint: isOrdered ? `${slots.length}개 항목 순서대로 입력` : `${slots.length}개 항목 입력 (순서 무관)`
+      };
+    }
+  }
+
+  return null;
+}
+
+function gradeMultiShort(userVals, spec) {
+  const n = spec.slots.length;
+  const vals = Array.from({ length: n }, (_, i) => String((userVals && userVals[i]) || "").trim());
+  if (spec.ordered) {
+    const slotOk = spec.slots.map((sl, i) => matchSingleSlot(vals[i], sl.expected));
+    return { ok: slotOk.every(Boolean), slotOk };
+  }
+  // Unordered matching (maximum bipartite matching via DFS so duplicates don't double-count)
+  const pool = spec.pool || spec.slots.map(s => s.expected);
+  const adj = vals.map(v => {
+    const matches = [];
+    if (!v) return matches;
+    for (let j = 0; j < pool.length; j++) {
+      if (matchSingleSlot(v, pool[j])) matches.push(j);
+    }
+    return matches;
+  });
+  const matchPool = new Array(pool.length).fill(-1);
+  const matchUser = new Array(n).fill(-1);
+  function dfs(u, vis) {
+    for (const p of adj[u]) {
+      if (vis[p]) continue;
+      vis[p] = true;
+      if (matchPool[p] === -1 || dfs(matchPool[p], vis)) {
+        matchPool[p] = u;
+        matchUser[u] = p;
+        return true;
+      }
+    }
+    return false;
+  }
+  let matched = 0;
+  for (let i = 0; i < n; i++) {
+    if (dfs(i, new Array(pool.length).fill(false))) matched++;
+  }
+  const slotOk = matchUser.map(m => m !== -1);
+  return { ok: matched >= n, slotOk };
+}
+
+function splitSavedMultiVals(saved, count) {
+  const raw = String(saved || "");
+  if (!raw) return Array(count).fill("");
+  const parts = raw.includes("|||") ? raw.split("|||") : [raw];
+  return Array.from({ length: count }, (_, i) => parts[i] || "");
+}
+
+function checkShortAnswer(userInput, correctAns, item) {
+  const spec = item ? parseShortSlots(item) : null;
+  if (spec) {
+    const raw = String(userInput || "");
+    const vals = raw.includes("|||") ? raw.split("|||") : splitTopLevel(raw, ",;");
+    return gradeMultiShort(vals, spec).ok;
+  }
+  return matchSingleSlot(userInput, correctAns);
 }
 
 function getAccessibleItems(items) {
@@ -976,22 +1157,64 @@ function renderQuiz() {
   } else {
     // Short-answer / CBT / Descriptive
     const val = rec ? (rec.picked || "") : "";
-    bodyHtml = `
-      <div class="mt-4 space-y-2.5">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="short-input" type="text" value="${escHtml(val)}" placeholder="정답을 입력하고 Enter를 누르세요 (서술형은 '정답 보기' 활용)" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
-          <button type="button" id="btn-check-short" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shrink-0">채점하기</button>
-          <button type="button" id="btn-reveal-short" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold shrink-0">정답 보기</button>
-        </div>
-        ${rec ? `
-          <div class="flex items-center gap-2 text-xs">
-            <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "✓ 정답 처리됨" : "✕ 오답 처리됨"}</span>
-            <span class="text-slate-400">|</span>
-            <span class="text-slate-500">자가채점 변경:</span>
-            <button type="button" id="btn-mark-ok" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200">맞았어요</button>
-            <button type="button" id="btn-mark-no" class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold hover:bg-rose-200">틀렸어요</button>
-          </div>` : ""}
-      </div>`;
+    const shortSpec = parseShortSlots(it);
+    if (shortSpec) {
+      const savedVals = splitSavedMultiVals(val, shortSpec.slots.length);
+      const graded = rec ? gradeMultiShort(savedVals, shortSpec) : null;
+      const rowsHtml = shortSpec.slots.map((sl, i) => {
+        const stCls = graded
+          ? (graded.slotOk[i] ? "border-emerald-500 bg-emerald-50/40" : "border-rose-400 bg-rose-50/40")
+          : "border-slate-300 bg-white focus:border-indigo-500";
+        const badgeHtml = graded
+          ? `<span class="text-xs font-extrabold shrink-0 w-5 text-center ${graded.slotOk[i] ? "text-emerald-600" : "text-rose-500"}">${graded.slotOk[i] ? "✓" : "✕"}</span>`
+          : "";
+        return `
+          <div class="flex items-center gap-2">
+            <span class="min-w-[2.5rem] px-2.5 py-2 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 text-center shrink-0">${escHtml(sl.label)}</span>
+            <input type="text" data-si="${i}" value="${escHtml(savedVals[i])}" placeholder="답안 ${escHtml(sl.label)} 입력" class="cbt-slot-input flex-1 px-3.5 py-2 rounded-xl border-2 text-sm focus:outline-none ${stCls}">
+            ${badgeHtml}
+          </div>`;
+      }).join("");
+      bodyHtml = `
+        <div class="mt-4 space-y-2.5">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 pb-1">
+              <span class="text-xs font-bold text-indigo-700">CBT 답안 입력 · ${escHtml(shortSpec.hint)}</span>
+              <span class="text-[11px] text-slate-500">Enter로 다음 칸 이동</span>
+            </div>
+            ${rowsHtml}
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-check-short" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shrink-0">채점하기</button>
+            <button type="button" id="btn-reveal-short" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold shrink-0">정답 보기</button>
+          </div>
+          ${rec ? `
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "✓ 정답 처리됨" : "✕ 오답 처리됨"}</span>
+              <span class="text-slate-400">|</span>
+              <span class="text-slate-500">자가채점 변경:</span>
+              <button type="button" id="btn-mark-ok" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200">맞았어요</button>
+              <button type="button" id="btn-mark-no" class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold hover:bg-rose-200">틀렸어요</button>
+            </div>` : ""}
+        </div>`;
+    } else {
+      bodyHtml = `
+        <div class="mt-4 space-y-2.5">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="short-input" type="text" value="${escHtml(val)}" placeholder="정답을 입력하고 Enter를 누르세요 (서술형은 '정답 보기' 활용)" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+            <button type="button" id="btn-check-short" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shrink-0">채점하기</button>
+            <button type="button" id="btn-reveal-short" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold shrink-0">정답 보기</button>
+          </div>
+          ${rec ? `
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "✓ 정답 처리됨" : "✕ 오답 처리됨"}</span>
+              <span class="text-slate-400">|</span>
+              <span class="text-slate-500">자가채점 변경:</span>
+              <button type="button" id="btn-mark-ok" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200">맞았어요</button>
+              <button type="button" id="btn-mark-no" class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-semibold hover:bg-rose-200">틀렸어요</button>
+            </div>` : ""}
+        </div>`;
+    }
   }
 
   let expHtml = "";
@@ -1095,12 +1318,20 @@ function renderQuiz() {
   }
 
   const shortInp = document.getElementById("short-input");
+  const cbtInps  = Array.from(wrap.querySelectorAll(".cbt-slot-input"));
   const checkBtn = document.getElementById("btn-check-short");
   const revBtn   = document.getElementById("btn-reveal-short");
-  if (checkBtn && shortInp) {
+  const readShortValue = () => {
+    if (cbtInps.length) {
+      const vals = cbtInps.map(el => el.value.trim());
+      return vals.some(Boolean) ? vals.join("|||") : "";
+    }
+    return shortInp ? shortInp.value.trim() : "";
+  };
+  if (checkBtn && (shortInp || cbtInps.length)) {
     const doCheck = () => {
-      const val = shortInp.value.trim();
-      const ok = checkShortAnswer(val, it.a);
+      const val = readShortValue();
+      const ok = checkShortAnswer(val, it.a, it);
       state.records[it.id] = { ok, picked: val };
       saveProgress();
       updateStats();
@@ -1108,12 +1339,21 @@ function renderQuiz() {
       renderQuiz();
     };
     checkBtn.addEventListener("click", doCheck);
-    shortInp.addEventListener("keydown", e => { if (e.key === "Enter") doCheck(); });
+    if (shortInp) shortInp.addEventListener("keydown", e => { if (e.key === "Enter") doCheck(); });
+    cbtInps.forEach((inp, idx) => {
+      inp.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (idx < cbtInps.length - 1) cbtInps[idx + 1].focus();
+          else doCheck();
+        }
+      });
+    });
   }
   if (revBtn) {
     revBtn.addEventListener("click", () => {
-      const val = shortInp ? shortInp.value.trim() : "";
-      const ok = checkShortAnswer(val, it.a);
+      const val = readShortValue();
+      const ok = checkShortAnswer(val, it.a, it);
       state.records[it.id] = { ok, picked: val };
       saveProgress();
       updateStats();
@@ -1334,7 +1574,7 @@ function finishMockExam() {
         ok = (uAns !== undefined && parseInt(uAns, 10) === ansIdx);
       }
     } else {
-      ok = checkShortAnswer(uAns || "", it.a);
+      ok = checkShortAnswer(uAns || "", it.a, it);
     }
     state.records[it.id] = { ok, picked: uAns !== undefined ? String(uAns) : "" };
   });
@@ -1486,7 +1726,24 @@ function renderMock() {
         }">${escHtml(fmtOpt(opt, i))}</button>`;
       }).join("") + `</div>`;
     } else {
-      inputHtml = `<div class="mt-4"><input id="mk-short" type="text" value="${escHtml(uAns || "")}" placeholder="정답을 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500"></div>`;
+      const mkSpec = parseShortSlots(it);
+      if (mkSpec) {
+        const mkVals = splitSavedMultiVals(uAns || "", mkSpec.slots.length);
+        inputHtml = `
+          <div class="mt-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 pb-1">
+              <span class="text-xs font-bold text-indigo-700">CBT 답안 입력 · ${escHtml(mkSpec.hint)}</span>
+              <span class="text-[11px] text-slate-500">Enter로 다음 칸 이동</span>
+            </div>
+            ${mkSpec.slots.map((sl, i) => `
+              <div class="flex items-center gap-2">
+                <span class="min-w-[2.5rem] px-2.5 py-2 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 text-center shrink-0">${escHtml(sl.label)}</span>
+                <input type="text" data-si="${i}" value="${escHtml(mkVals[i])}" placeholder="답안 ${escHtml(sl.label)} 입력" class="mk-cbt-slot flex-1 px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm focus:outline-none focus:border-indigo-500">
+              </div>`).join("")}
+          </div>`;
+      } else {
+        inputHtml = `<div class="mt-4"><input id="mk-short" type="text" value="${escHtml(uAns || "")}" placeholder="정답을 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500"></div>`;
+      }
     }
 
     const navDots = m.items.map((x, idx) => {
@@ -1534,6 +1791,22 @@ function renderMock() {
     });
     const mkShort = document.getElementById("mk-short");
     if (mkShort) mkShort.addEventListener("input", e => { m.answers[it.id] = e.target.value; });
+    const mkSlots = Array.from(wrap.querySelectorAll(".mk-cbt-slot"));
+    if (mkSlots.length) {
+      const syncMkSlots = () => {
+        const vals = mkSlots.map(el => el.value.trim());
+        m.answers[it.id] = vals.some(Boolean) ? vals.join("|||") : "";
+      };
+      mkSlots.forEach((inp, idx) => {
+        inp.addEventListener("input", syncMkSlots);
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter" && idx < mkSlots.length - 1) {
+            e.preventDefault();
+            mkSlots[idx + 1].focus();
+          }
+        });
+      });
+    }
     wrap.querySelectorAll(".mk-dot").forEach(btn => {
       btn.addEventListener("click", () => { m.idx = parseInt(btn.dataset.mi, 10); renderMock(); });
     });
@@ -1836,9 +2109,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "ArrowLeft") document.getElementById("btn-prev")?.click();
     else if (e.key === "ArrowRight") document.getElementById("btn-next")?.click();
     else if (e.key.toLowerCase() === "b") document.getElementById("btn-bm")?.click();
-    else if (["1","2","3","4","5"].includes(e.key)) {
+    else if (/^[1-9]$/.test(e.key)) {
       const idx = parseInt(e.key, 10) - 1;
-      document.querySelector(`#quiz-opts .opt-btn[data-oi="${idx}"]`)?.click();
+      const btns = document.querySelectorAll("#quiz-opts .opt-btn");
+      if (btns[idx]) btns[idx].click();
     }
   });
 
@@ -1927,7 +2201,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
         <h3 class="text-base font-extrabold text-slate-900">CAU Archive 공지</h3>
-        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 1,561문항)</p>
+        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,182문항)</p>
       </div>
       <button type="button" id="btn-close-notice" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
     </div>
@@ -1935,7 +2209,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <button type="button" id="notice-tab-guide" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm">이용 가이드</button>
       <button type="button" id="notice-tab-updates" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">업데이트</button>
     </div>
-    <div id="notice-panel-guide" class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+    <div id="notice-panel-guide" class="flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <section class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
         <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. 5가지 학습 모드 안내</h4>
         <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-4">
@@ -1969,11 +2243,22 @@ document.addEventListener("DOMContentLoaded", () => {
         <strong>학습 유의사항:</strong> 본 아카이브는 예과 2학년 2학기 기말고사 대비 학습 편의를 위해 정리된 자료입니다. 최종 시험 범위, 출제 기준 및 세부 공지는 반드시 담당 교수님의 원본 강의록과 공식 공지를 우선 확인해 주세요.
       </section>
     </div>
-    </div>
-    <div id="notice-panel-updates" class="hidden p-5 overflow-y-auto space-y-3.5 text-xs sm:text-sm text-slate-700">
+    <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold">v2.5 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold">v2.6 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500">2026.12.14</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">면역학개론(397)·의생명과학(225) 신버전 기출 전수 반영 및 업데이트 목록 스크롤 개선</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li>면역학개론 신버전 단원별 기출(334문항) 및 25학년도 기말고사(63문항), 의생명과학 신버전 기출(225문항)과 신규 그림 53종을 전면 반영했습니다.</li>
+          <li>공지 창의 <strong>업데이트</strong> 목록을 상하 스크롤로 자유롭게 탐색할 수 있도록 레이아웃을 수정했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.5</span>
           <span class="text-[11px] font-semibold text-slate-500">2026.12.14</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">셔플 기능 확장(문제 번호·선택지) 및 공지 메뉴 통합</h4>
@@ -2037,7 +2322,6 @@ document.addEventListener("DOMContentLoaded", () => {
           <li>기출분석 패스워드 잠금, 모의고사 기출+N제 혼합 비율 출제, 다크 모드, 글자 크기 조절, JSON 학습 기록 백업·복원 기능을 구축했습니다.</li>
         </ul>
       </div>
-    </div>
     </div>
   </div>
 </div>
