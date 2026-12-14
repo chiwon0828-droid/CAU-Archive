@@ -497,11 +497,11 @@ function escHtml(s) {
 }
 
 // Answer matching helpers
-const CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫"];
+const CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯","⑰","⑱","⑲","⑳"];
 function fmtOpt(opt, i) {
   const s = String(opt || "").trim();
   const num = CIRCLED[i] || `${i + 1})`;
-  if (/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]/.test(s) || /^\(?[0-9]+[.)]\s/.test(s)) return s;
+  if (/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/.test(s) || /^\(?[0-9]+[.)]\s/.test(s)) return s;
   return `${num} ${s}`;
 }
 function extractMcqIndices(ansStr, opts) {
@@ -820,10 +820,10 @@ function buildOptPermForItem(it) {
   const n = opts.length;
   if (n <= 1) return null;
   for (let i = 0; i < n; i++) {
-    const body = String(opts[i] || "").trim().replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]\s*/, "");
-    if (/[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]/.test(body)) return null;
+    const body = String(opts[i] || "").trim().replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, "");
+    if (/[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]/.test(body)) return null;
   }
-  const lastBody = String(opts[n - 1] || "").trim().replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]\s*/, "");
+  const lastBody = String(opts[n - 1] || "").trim().replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, "");
   const pinLast = /^(모두\s*옳|모두\s*틀|없음|None of the|All of the)/i.test(lastBody);
   const poolLen = pinLast ? n - 1 : n;
   const arr = Array.from({ length: poolLen }, (_, idx) => idx);
@@ -849,7 +849,7 @@ function getMcqView(it) {
   if (!perm) {
     return { opts, origAnsIndices, dispAnsIndices: origAnsIndices, dispAnsText: it.a, perm: null };
   }
-  const dispOpts = perm.map(origI => String(opts[origI] || "").trim().replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]\s*/, ""));
+  const dispOpts = perm.map(origI => String(opts[origI] || "").trim().replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, ""));
   const dispAnsIndices = origAnsIndices.map(oi => perm.indexOf(oi)).filter(x => x >= 0).sort((a, b) => a - b);
   let dispAnsText = it.a;
   if (dispAnsIndices.length === 1) {
@@ -1143,7 +1143,7 @@ function renderQuiz() {
           tag = `<span class="ml-auto text-xs font-bold text-indigo-600">선택됨</span>`;
           numCls = "bg-indigo-600 text-white";
         }
-        const cleanOpt = opt.replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫]\s*/, "");
+        const cleanOpt = opt.replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, "");
         return `
           <button type="button" data-oi="${origI}" class="opt-btn w-full text-left px-4 py-3.5 rounded-xl border-2 q-opt-text flex items-start gap-3 ${cls}">
             <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${numCls}">${i + 1}</span>
