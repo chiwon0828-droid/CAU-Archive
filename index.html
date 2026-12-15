@@ -136,6 +136,8 @@
     from { opacity: 0; transform: translateY(28px); }
     to { opacity: 1; transform: translateY(0); }
   }
+.subj-btn > span:last-child { white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.subj-btn > span:first-child { min-width: 0; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1033,10 +1035,10 @@ function renderSubjects() {
           ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
           : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
       }">
-        <span class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold truncate">
+        <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
           <span class="truncate">${escHtml(name)}</span>
         </span>
-        <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
+        <span class="shrink-0 whitespace-nowrap tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
           active ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
         }">${count}${pct > 0 ? " · " + pct + "%" : ""}</span>
       </button>
@@ -1052,10 +1054,10 @@ function renderSubjects() {
       const lockReason = isSlidesMode ? "slides" : "subject";
       html += `
         <button type="button" data-sid="${s.id}" data-locked="1" data-lock-reason="${lockReason}" class="subj-btn shrink-0 lg:w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-100/80 text-slate-400 border-slate-200 opacity-75 cursor-not-allowed">
-          <span class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold truncate">
+          <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
             <span class="truncate">${escHtml(s.name)}</span>
           </span>
-          <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-500">잠금</span>
+          <span class="shrink-0 whitespace-nowrap text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-500">잠금</span>
         </button>`;
       return;
     }
@@ -1068,10 +1070,10 @@ function renderSubjects() {
             ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
             : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
         }">
-          <span class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold truncate">
+          <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
             <span class="truncate">${escHtml(s.name)}</span>
           </span>
-          <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
+          <span class="shrink-0 whitespace-nowrap tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
             active ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
           }">${totalSlides}${slideData.u}</span>
         </button>`;
@@ -2368,7 +2370,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
         <h3 class="text-base font-extrabold text-slate-900">CAU Archive 공지</h3>
-        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,182문항)</p>
+        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,165문항)</p>
       </div>
       <button type="button" id="btn-close-notice" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
     </div>
@@ -2378,7 +2380,7 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div id="notice-panel-guide" class="flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <section class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. 5가지 학습 모드 안내</h4>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. 4가지 학습 모드 안내</h4>
         <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-4">
           <li><strong>문제풀이:</strong> 과목·단원·유형(기출/N제)·상태 필터로 원하는 문항만 골라 풀 수 있습니다. 단일선택은 클릭 즉시 채점, 복수선택은 해당 선지를 모두 토글한 뒤 <strong>[선택 완료 · 채점하기]</strong>로 채점합니다.</li>
           <li><strong>기출·해설:</strong> 정답, 핵심 해설, 오답 선지 분석, 강의록 근거 페이지를 한눈에 열람합니다. 공통 그림을 참조하는 연계 문항은 자동으로 묶여 표시됩니다.</li>
@@ -2413,20 +2415,58 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold">v2.6 · 최신</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.14</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.9 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
         </div>
-        <h4 class="font-bold text-slate-900 mb-1">면역학개론(397)·의생명과학(225) 신버전 기출 전수 반영 및 업데이트 목록 스크롤 개선</h4>
+        <h4 class="font-bold text-slate-900 mb-1">세구기 송진호 교수님 파트 듀얼 버전 추가 및 과목 배지 줄바꿈 수정</h4>
         <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
-          <li>면역학개론 신버전 단원별 기출(334문항) 및 25학년도 기말고사(63문항), 의생명과학 신버전 기출(225문항)과 신규 그림 53종을 전면 반영했습니다.</li>
+          <li>세구기(세포구조와기능) 송진호 교수님 파트 주관식 출제 16문항을 <strong>[객관식 ver] + [주관식 ver]</strong> 쌍으로 확장해 기출 문항을 131문항으로 보강했습니다(전체 12과목 · 총 2,165문항).</li>
+          <li>과목 목록 배지의 문항 수·진행률(예: <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">227 · 8%</code>)이 좁은 화면에서도 두 줄로 끊기지 않도록 줄바꿈 방지 처리를 적용했습니다.</li>
+          <li>공지 창의 업데이트 내역을 최신 반영 사항까지 모두 갱신했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.8</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.15</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">정답이 다른 통합 문항 23개 개별 분리 및 주관식 다중 빈칸 자동 채점 고도화</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li>의학영어·행동과학·세구기·의실방론·세구기실2(5과목)에서 정답이 서로 다른 채 묶여 있던 23개 문항을 46개 독립 문항으로 분리해 정확한 채점과 해설이 가능하도록 정비했습니다.</li>
+          <li>면역학개론·의생명과학·약물오남용·행동과학·세구기·의실방론의 주관식 문항에 항목별 다중 빈칸 입력 및 자동 채점 로직을 적용했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.7</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.14</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">면역학개론 중복 문항 정리, 기출 그림 고화질(HD) 업그레이드 및 메뉴 단순화</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li>면역학개론 신버전 기출의 중복 문항을 통합·정리(397→341문항)하고 출처 표기를 일원화했습니다.</li>
+          <li>면역학개론·의생명과학 신규 기출 그림을 200 DPI 고화질 크롭으로 전면 교체하고, 복합 그림 페이지도 문항별 단일 그림으로 깔끔하게 분리했습니다.</li>
+          <li>핵심 학습 흐름에 집중할 수 있도록 불필요한 탭을 정리해 4가지 학습 모드(문제풀이·기출해설·모의고사·오답/북마크)로 단순화했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.6</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.14</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">면역학개론·의생명과학 신버전 기출 전수 반영 및 업데이트 목록 스크롤 개선</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li>면역학개론 신버전 단원별 기출 및 25학년도 기말고사, 의생명과학 신버전 기출(225문항)과 신규 그림 53종을 전면 반영했습니다.</li>
           <li>공지 창의 <strong>업데이트</strong> 목록을 상하 스크롤로 자유롭게 탐색할 수 있도록 레이아웃을 수정했습니다.</li>
         </ul>
       </div>
 
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.5</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.14</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.5</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.14</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">셔플 기능 확장(문제 번호·선택지) 및 공지 메뉴 통합</h4>
         <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
@@ -2437,8 +2477,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.4</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.13</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.4</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.13</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">업데이트 내역 및 이용 가이드라인 분리 신설</h4>
         <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
@@ -2448,8 +2488,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.3</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.11</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.3</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.11</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">면역학개론 66제 · 의생명과학 60제 김기정 교수 스타일 개편 및 복수선택 채점</h4>
         <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
@@ -2460,16 +2500,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.2</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.11</span>
-        </div>
-        
-      </div>
-
-      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-        <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.1</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.11</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.1</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.11</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">그림 참조 문항 148문항 복구 및 연계 문항 연속 출제</h4>
         <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
@@ -2481,14 +2513,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold">v2.0</span>
-          <span class="text-[11px] font-semibold text-slate-500">2026.12.10</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.0</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.10</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">CAU Archive 통합 학습 센터 개편</h4>
         <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
           <li>기출분석 패스워드 잠금, 모의고사 기출+N제 혼합 비율 출제, 다크 모드, 글자 크기 조절, JSON 학습 기록 백업·복원 기능을 구축했습니다.</li>
         </ul>
       </div>
+    </div>
     </div>
   </div>
 </div>
