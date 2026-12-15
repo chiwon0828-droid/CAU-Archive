@@ -229,6 +229,39 @@
     box-shadow: var(--glass-shadow) !important;
   }
 
+  /* Keep filter toolbar stacking context above question cards (below header z-30 & sheets/modals z-40/50) */
+  #filter-bar {
+    position: relative !important;
+    z-index: 25 !important;
+    overflow: visible !important;
+  }
+  #shuffle-wrap,
+  #retry-wrap {
+    position: relative;
+    z-index: 30;
+  }
+  #shuffle-menu,
+  #retry-menu {
+    position: fixed !important;
+    z-index: 9999 !important;
+    margin-top: 0 !important;
+    right: auto;
+    bottom: auto;
+  }
+  #view-quiz,
+  #view-study,
+  #view-mock,
+  #view-review {
+    position: relative;
+    z-index: 1;
+  }
+  #modal-backdrop {
+    z-index: 10050 !important;
+  }
+  #toast {
+    z-index: 10100 !important;
+  }
+
   /* Elevated Liquid Glass Popovers, Dropdowns & Modals */
   #shuffle-menu,
   #retry-menu,
@@ -913,7 +946,7 @@
             <span id="btn-shuffle-label">셔플</span>
             <span class="text-[10px] opacity-70">▾</span>
           </button>
-          <div id="shuffle-menu" class="hidden absolute right-0 mt-1.5 w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-40 space-y-2.5">
+          <div id="shuffle-menu" class="hidden fixed w-64 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 space-y-2.5">
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <div>
                 <div class="text-xs font-bold text-slate-800">문제 번호 셔플</div>
@@ -944,7 +977,7 @@
             <span>다시 풀기</span>
             <span class="text-[10px] opacity-70">▾</span>
           </button>
-          <div id="retry-menu" class="hidden absolute right-0 mt-1.5 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 z-40 space-y-2">
+          <div id="retry-menu" class="hidden fixed w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 space-y-2">
             <div class="pb-1.5 border-b border-slate-100">
               <div class="text-xs font-bold text-slate-800">범위별 다시 풀기</div>
               <div class="text-[11px] text-slate-500">북마크는 유지하고 풀이 기록만 초기화합니다.</div>
@@ -2743,22 +2776,80 @@ document.addEventListener("DOMContentLoaded", () => {
     sInp.value = ""; state.search = ""; sClr.classList.add("hidden");
     state.quizIdx = 0; state.studyPage = 1; renderAll();
   });
+  // Portal floating dropdowns to <body> to avoid WebKit/Safari backdrop-filter stacking bugs
   const shuffleMenu = document.getElementById("shuffle-menu");
   const shuffleWrap = document.getElementById("shuffle-wrap");
-  document.getElementById("btn-shuffle").addEventListener("click", e => {
+  const btnShuffle = document.getElementById("btn-shuffle");
+  const retryMenuEl = document.getElementById("retry-menu");
+  const btnRetryScope = document.getElementById("btn-retry-scope");
+  if (shuffleMenu && shuffleMenu.parentElement !== document.body) document.body.appendChild(shuffleMenu);
+  if (retryMenuEl && retryMenuEl.parentElement !== document.body) document.body.appendChild(retryMenuEl);
+
+  function positionFloatingMenu(triggerBtn, menuEl) {
+    if (!triggerBtn || !menuEl || menuEl.classList.contains("hidden")) return;
+    const r = triggerBtn.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) {
+      menuEl.classList.add("hidden");
+      return;
+    }
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 10;
+    const mw = menuEl.offsetWidth || 260;
+    const mh = menuEl.offsetHeight || 200;
+    let left = r.right - mw;
+    if (left < pad) left = pad;
+    if (left + mw > vw - pad) left = Math.max(pad, vw - mw - pad);
+    let top = r.bottom + 8;
+    if (top + mh > vh - pad && r.top - mh - 8 >= pad) {
+      top = r.top - mh - 8;
+    }
+    menuEl.style.left = `${Math.round(left)}px`;
+    menuEl.style.top = `${Math.round(top)}px`;
+  }
+
+  function syncOpenFloatingMenus() {
+    if (shuffleMenu && !shuffleMenu.classList.contains("hidden")) {
+      const r = btnShuffle?.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > window.innerHeight) shuffleMenu.classList.add("hidden");
+      else positionFloatingMenu(btnShuffle, shuffleMenu);
+    }
+    if (retryMenuEl && !retryMenuEl.classList.contains("hidden")) {
+      const r = btnRetryScope?.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > window.innerHeight) retryMenuEl.classList.add("hidden");
+      else positionFloatingMenu(btnRetryScope, retryMenuEl);
+    }
+  }
+  window.addEventListener("resize", syncOpenFloatingMenus, { passive: true });
+  window.addEventListener("scroll", syncOpenFloatingMenus, { passive: true, capture: true });
+
+  btnShuffle.addEventListener("click", e => {
     e.stopPropagation();
+    retryMenuEl?.classList.add("hidden");
+    const willOpen = shuffleMenu?.classList.contains("hidden");
     shuffleMenu?.classList.toggle("hidden");
+    if (willOpen) positionFloatingMenu(btnShuffle, shuffleMenu);
   });
-  document.getElementById("toggle-q-shuffle")?.addEventListener("click", () => toggleQuestionShuffle(false));
+  document.getElementById("toggle-q-shuffle")?.addEventListener("click", () => {
+    toggleQuestionShuffle(false);
+    positionFloatingMenu(btnShuffle, shuffleMenu);
+  });
   document.getElementById("btn-reshuffle-q")?.addEventListener("click", () => toggleQuestionShuffle(true));
-  document.getElementById("toggle-opt-shuffle")?.addEventListener("click", () => toggleOptionShuffle(false));
+  document.getElementById("toggle-opt-shuffle")?.addEventListener("click", () => {
+    toggleOptionShuffle(false);
+    positionFloatingMenu(btnShuffle, shuffleMenu);
+  });
   document.getElementById("btn-reshuffle-opt")?.addEventListener("click", () => toggleOptionShuffle(true));
   document.getElementById("btn-reset-shuffle")?.addEventListener("click", () => {
     resetAllShuffles();
     shuffleMenu?.classList.add("hidden");
   });
   document.addEventListener("click", e => {
-    if (shuffleWrap && !shuffleWrap.contains(e.target)) shuffleMenu?.classList.add("hidden");
+    if (shuffleMenu && !shuffleMenu.classList.contains("hidden")) {
+      const insideTrigger = shuffleWrap && shuffleWrap.contains(e.target);
+      const insideMenu = shuffleMenu.contains(e.target);
+      if (!insideTrigger && !insideMenu) shuffleMenu.classList.add("hidden");
+    }
   });
   updateShuffleUI();
   document.getElementById("modal-cancel").addEventListener("click", closeModal);
@@ -2838,17 +2929,21 @@ document.addEventListener("DOMContentLoaded", () => {
     e.stopPropagation();
     document.getElementById("shuffle-menu")?.classList.add("hidden");
     const menu = document.getElementById("retry-menu");
+    const btn = document.getElementById("btn-retry-scope");
     if (!menu) return;
     const willOpen = menu.classList.contains("hidden");
     if (willOpen) updateRetryMenuUI();
     menu.classList.toggle("hidden");
+    if (willOpen) positionFloatingMenu(btn, menu);
   });
 
   document.addEventListener("click", e => {
     const wrap = document.getElementById("retry-wrap");
     const menu = document.getElementById("retry-menu");
-    if (wrap && menu && !wrap.contains(e.target)) {
-      menu.classList.add("hidden");
+    if (menu && !menu.classList.contains("hidden")) {
+      const insideTrigger = wrap && wrap.contains(e.target);
+      const insideMenu = menu.contains(e.target);
+      if (!insideTrigger && !insideMenu) menu.classList.add("hidden");
     }
   });
 
@@ -3350,6 +3445,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.key === "Escape") {
         closeNotice();
         document.getElementById("shuffle-menu")?.classList.add("hidden");
+        document.getElementById("retry-menu")?.classList.add("hidden");
       }
     });
     setBack?.addEventListener("click", e => { if (e.target === setBack) setBack.classList.add("hidden"); });
