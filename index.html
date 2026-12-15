@@ -210,6 +210,9 @@
     box-shadow: var(--glass-shadow) !important;
     position: relative;
   }
+  aside > div.bg-white.sticky {
+    position: sticky !important;
+  }
   html.dark .card-surface,
   html.dark aside > div.bg-white,
   html.dark #filter-bar,
@@ -477,6 +480,322 @@
     from { opacity: 0; transform: translateY(28px) scale(0.98); }
     to { opacity: 1; transform: translateY(0) scale(1); }
   }
+
+  /* === LIQUID GLASS SLIDING LENS ANIMATION === */
+  #mode-tabs,
+  #kind-filters,
+  #subject-list,
+  #mobile-subject-list,
+  #bottom-tab-bar > div,
+  #review-tabs,
+  #notice-tabs {
+    position: relative !important;
+    isolation: isolate;
+  }
+
+  #mode-tabs .mode-btn,
+  #kind-filters .kind-btn,
+  #subject-list .subj-btn,
+  #mobile-subject-list .subj-btn,
+  #bottom-tab-bar .app-tab-btn,
+  #review-tabs .rt-btn,
+  #notice-tabs button {
+    position: relative;
+    z-index: 2;
+  }
+
+  .lg-glass-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 9999px;
+    will-change: transform, width, height;
+    overflow: hidden;
+    backdrop-filter: blur(16px) saturate(210%);
+    -webkit-backdrop-filter: blur(16px) saturate(210%);
+    transition:
+      transform 0.44s cubic-bezier(0.22, 1.16, 0.36, 1),
+      width 0.38s cubic-bezier(0.22, 1.12, 0.36, 1),
+      height 0.38s cubic-bezier(0.22, 1.12, 0.36, 1),
+      opacity 0.22s ease,
+      background 0.28s ease,
+      border-color 0.28s ease,
+      box-shadow 0.28s ease;
+  }
+
+  /* Curved specular highlight & optical refraction sheen */
+  .lg-glass-slider::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.52) 0%,
+      rgba(255, 255, 255, 0.14) 38%,
+      rgba(255, 255, 255, 0.0) 62%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+  .lg-glass-slider::after {
+    content: "";
+    position: absolute;
+    inset: -20% -40%;
+    background: linear-gradient(
+      115deg,
+      transparent 32%,
+      rgba(255, 255, 255, 0.42) 50%,
+      transparent 68%
+    );
+    transform: translateX(-65%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.48s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  }
+  .lg-glass-slider.is-sliding::after {
+    transform: translateX(65%);
+    opacity: 0.9;
+  }
+  .lg-glass-slider.is-sliding {
+    filter: brightness(1.06);
+  }
+
+  /* 1) Top Header Mode Tabs (문제풀이 ~ 오답·북마크) */
+  #mode-tabs > .lg-glass-slider {
+    border-radius: 9999px;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(129, 140, 248, 0.46) 45%,
+      rgba(167, 139, 250, 0.38) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.46);
+    box-shadow:
+      0 6px 18px -4px rgba(99, 102, 241, 0.48),
+      0 2px 6px rgba(15, 23, 42, 0.22),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.18);
+  }
+  .app-header .mode-btn.is-active,
+  .app-header .mode-btn.bg-indigo-500 {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+    text-shadow: 0 1px 4px rgba(15, 23, 42, 0.28);
+  }
+
+  /* 2) Left Subject Selector & Mobile Subject Sheet (과목 선택란) */
+  #subject-list > .lg-glass-slider,
+  #mobile-subject-list > .lg-glass-slider {
+    border-radius: 0.92rem;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(224, 231, 255, 0.66) 52%,
+      rgba(199, 210, 254, 0.60) 100%
+    );
+    border: 1px solid rgba(99, 102, 241, 0.38);
+    box-shadow:
+      0 10px 24px -8px rgba(79, 70, 229, 0.28),
+      0 2px 6px rgba(15, 23, 42, 0.06),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(99, 102, 241, 0.14);
+  }
+  html.dark #subject-list > .lg-glass-slider,
+  html.dark #mobile-subject-list > .lg-glass-slider {
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.34) 0%,
+      rgba(99, 102, 241, 0.24) 55%,
+      rgba(167, 139, 250, 0.30) 100%
+    );
+    border: 1px solid rgba(165, 180, 252, 0.44);
+    box-shadow:
+      0 10px 26px -6px rgba(79, 70, 229, 0.48),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+  #subject-list .subj-btn,
+  #mobile-subject-list .subj-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  #subject-list .subj-btn:not(.is-active):not([data-locked="1"]):hover,
+  #mobile-subject-list .subj-btn:not(.is-active):not([data-locked="1"]):hover {
+    background: rgba(255, 255, 255, 0.42) !important;
+  }
+  html.dark #subject-list .subj-btn:not(.is-active):not([data-locked="1"]):hover,
+  html.dark #mobile-subject-list .subj-btn:not(.is-active):not([data-locked="1"]):hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+  }
+  #subject-list .subj-btn.is-active,
+  #mobile-subject-list .subj-btn.is-active {
+    color: #3730a3 !important;
+  }
+  html.dark #subject-list .subj-btn.is-active,
+  html.dark #mobile-subject-list .subj-btn.is-active {
+    color: #ffffff !important;
+  }
+  #subject-list .subj-btn.is-active > span:last-child,
+  #mobile-subject-list .subj-btn.is-active > span:last-child {
+    background: rgba(79, 70, 229, 0.13) !important;
+    color: #3730a3 !important;
+    border: 1px solid rgba(99, 102, 241, 0.25) !important;
+  }
+  html.dark #subject-list .subj-btn.is-active > span:last-child,
+  html.dark #mobile-subject-list .subj-btn.is-active > span:last-child {
+    background: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  }
+
+  /* 3) Kind Filter Pills (전체 / 기출분석 / N제) */
+  #kind-filters > .lg-glass-slider {
+    border-radius: 9999px;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(238, 242, 255, 0.78) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.96);
+    box-shadow:
+      0 4px 14px -3px rgba(15, 23, 42, 0.16),
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(99, 102, 241, 0.10);
+  }
+  html.dark #kind-filters > .lg-glass-slider {
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.42) 0%,
+      rgba(99, 102, 241, 0.28) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    box-shadow:
+      0 4px 14px -2px rgba(99, 102, 241, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  }
+  #kind-filters .kind-btn.is-active,
+  #kind-filters .kind-btn.bg-white {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #0f172a !important;
+  }
+  html.dark #kind-filters .kind-btn.is-active,
+  html.dark #kind-filters .kind-btn.bg-white {
+    color: #ffffff !important;
+  }
+
+  /* 4) Mobile Floating Bottom Tab Dock */
+  #bottom-tab-bar > div > .lg-glass-slider {
+    border-radius: 1.15rem;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(224, 231, 255, 0.64) 100%
+    );
+    border: 1px solid rgba(99, 102, 241, 0.30);
+    box-shadow:
+      0 6px 18px -4px rgba(79, 70, 229, 0.24),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+  }
+  html.dark #bottom-tab-bar > div > .lg-glass-slider {
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.34) 0%,
+      rgba(99, 102, 241, 0.22) 100%
+    );
+    border: 1px solid rgba(165, 180, 252, 0.36);
+    box-shadow:
+      0 6px 18px -4px rgba(79, 70, 229, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .app-tab-btn.is-active .tab-pill {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* 5) Review Tabs (오답노트 / 북마크) & Notice Tabs (이용 가이드 / 업데이트) */
+  #review-tabs,
+  #notice-tabs {
+    background: rgba(148, 163, 184, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 9999px !important;
+    padding: 3px !important;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  html.dark #review-tabs,
+  html.dark #notice-tabs {
+    background: rgba(15, 23, 42, 0.50) !important;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+  #review-tabs .rt-btn,
+  #notice-tabs button {
+    border-radius: 9999px !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: color 0.22s ease;
+  }
+  #review-tabs > .lg-glass-slider,
+  #notice-tabs > .lg-glass-slider {
+    border-radius: 9999px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.90) 0%, rgba(224, 231, 255, 0.72) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.36);
+    box-shadow:
+      0 4px 14px -3px rgba(79, 70, 229, 0.22),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+  }
+  html.dark #review-tabs > .lg-glass-slider,
+  html.dark #notice-tabs > .lg-glass-slider {
+    background: linear-gradient(135deg, rgba(129, 140, 248, 0.38) 0%, rgba(99, 102, 241, 0.26) 100%);
+    border: 1px solid rgba(165, 180, 252, 0.40);
+    box-shadow:
+      0 4px 16px -3px rgba(79, 70, 229, 0.44),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  }
+  #review-tabs > .lg-glass-slider[data-tint="rose"] {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 228, 230, 0.78) 100%);
+    border-color: rgba(244, 63, 94, 0.38);
+    box-shadow: 0 4px 14px -3px rgba(244, 63, 94, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+  }
+  html.dark #review-tabs > .lg-glass-slider[data-tint="rose"] {
+    background: linear-gradient(135deg, rgba(244, 63, 94, 0.36) 0%, rgba(225, 29, 72, 0.26) 100%);
+    border-color: rgba(253, 164, 175, 0.42);
+    box-shadow: 0 4px 16px -3px rgba(244, 63, 94, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  #review-tabs > .lg-glass-slider[data-tint="amber"] {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.88) 0%, rgba(254, 243, 199, 0.82) 100%);
+    border-color: rgba(245, 158, 11, 0.40);
+    box-shadow: 0 4px 14px -3px rgba(245, 158, 11, 0.24), inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
+  }
+  html.dark #review-tabs > .lg-glass-slider[data-tint="amber"] {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.36) 0%, rgba(217, 119, 6, 0.26) 100%);
+    border-color: rgba(252, 211, 77, 0.42);
+    box-shadow: 0 4px 16px -3px rgba(245, 158, 11, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  #review-tabs .rt-btn.is-active[data-rt="wrong"] { color: #be123c !important; }
+  html.dark #review-tabs .rt-btn.is-active[data-rt="wrong"] { color: #ffe4e6 !important; }
+  #review-tabs .rt-btn.is-active[data-rt="bookmarked"] { color: #b45309 !important; }
+  html.dark #review-tabs .rt-btn.is-active[data-rt="bookmarked"] { color: #fef3c7 !important; }
+  #notice-tabs button.is-active { color: #3730a3 !important; }
+  html.dark #notice-tabs button.is-active { color: #ffffff !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lg-glass-slider {
+      transition: transform 0.16s ease, width 0.16s ease, height 0.16s ease !important;
+    }
+    .lg-glass-slider::after { display: none; }
+  }
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -505,7 +824,7 @@
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <!-- Desktop Segmented Mode Tabs -->
         <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10" id="mode-tabs">
-          <button type="button" data-mode="quiz" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-500 text-white shadow-sm">문제풀이</button>
+          <button type="button" data-mode="quiz" class="mode-btn is-active px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white">문제풀이</button>
           <button type="button" data-mode="study" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">기출·해설</button>
           <button type="button" data-mode="mock" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">모의고사</button>
           <button type="button" data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">오답·북마크</button>
@@ -1377,8 +1696,8 @@ function renderSubjects() {
     return `
       <button type="button" data-sid="${id}" class="subj-btn shrink-0 lg:w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
         active
-          ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-          : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
+          ? "is-active text-indigo-800 font-bold"
+          : "text-slate-700 hover:text-slate-900"
       }">
         <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
           <span class="truncate">${escHtml(name)}</span>
@@ -1412,8 +1731,8 @@ function renderSubjects() {
       html += `
         <button type="button" data-sid="${s.id}" class="subj-btn shrink-0 lg:w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
           active
-            ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-            : "bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200"
+            ? "is-active text-indigo-800 font-bold"
+            : "text-slate-700 hover:text-slate-900"
         }">
           <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
             <span class="truncate">${escHtml(s.name)}</span>
@@ -2250,9 +2569,9 @@ function renderReview() {
 
   const tabs = `
     <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex gap-1.5">
-        <button type="button" data-rt="wrong" class="rt-btn px-3.5 py-1.5 rounded-xl text-xs font-bold ${state.reviewTab==="wrong"?"bg-rose-600 text-white":"bg-slate-100 text-slate-700"}">오답노트 (${wrongList.length})</button>
-        <button type="button" data-rt="bookmarked" class="rt-btn px-3.5 py-1.5 rounded-xl text-xs font-bold ${state.reviewTab==="bookmarked"?"bg-amber-500 text-white":"bg-slate-100 text-slate-700"}">북마크 (${bmList.length})</button>
+      <div id="review-tabs" class="flex gap-1">
+        <button type="button" data-rt="wrong" class="rt-btn px-3.5 py-1.5 rounded-full text-xs font-bold ${state.reviewTab==="wrong"?"is-active text-rose-700":"text-slate-600 hover:text-slate-900"}">오답노트 (${wrongList.length})</button>
+        <button type="button" data-rt="bookmarked" class="rt-btn px-3.5 py-1.5 rounded-full text-xs font-bold ${state.reviewTab==="bookmarked"?"is-active text-amber-700":"text-slate-600 hover:text-slate-900"}">북마크 (${bmList.length})</button>
       </div>
       ${list.length > 0 ? `<button type="button" id="btn-solve-review" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">이 목록 바로 문제풀기 →</button>` : ""}
     </div>`;
@@ -2320,8 +2639,8 @@ function switchMode(mode) {
   }
   document.querySelectorAll(".mode-btn").forEach(btn => {
     const active = btn.dataset.mode === mode;
-    btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
-      active ? "bg-indigo-600 text-white" : "text-slate-300 hover:text-white"
+    btn.className = `mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+      active ? "is-active text-white" : "text-slate-200 hover:text-white"
     }`;
   });
   document.getElementById("filter-bar").classList.toggle("hidden", mode === "mock" || mode === "review");
@@ -2344,7 +2663,7 @@ function renderAll() {
       btn.textContent = state.examUnlocked ? "기출분석" : "기출분석 (잠금)";
     }
     btn.className = `kind-btn px-2.5 py-1 rounded-lg text-xs font-semibold ${
-      active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"
+      active ? "is-active text-slate-900" : "text-slate-600 hover:text-slate-900"
     }`;
   });
   document.getElementById("btn-shuffle").className = `px-3 py-1.5 rounded-xl border text-xs font-semibold ${
@@ -2719,9 +3038,11 @@ document.addEventListener("DOMContentLoaded", () => {
       </div>
       <button type="button" id="btn-close-notice" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
     </div>
-    <div class="px-5 pt-3 pb-2 border-b border-slate-200 bg-slate-50/70 flex items-center gap-2 shrink-0">
-      <button type="button" id="notice-tab-guide" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm">이용 가이드</button>
-      <button type="button" id="notice-tab-updates" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">업데이트</button>
+    <div class="px-5 pt-3 pb-2 border-b border-slate-200 bg-slate-50/70 flex items-center shrink-0">
+      <div id="notice-tabs" class="inline-flex items-center gap-1">
+        <button type="button" id="notice-tab-guide" class="is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800">이용 가이드</button>
+        <button type="button" id="notice-tab-updates" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900">업데이트</button>
+      </div>
     </div>
     <div id="notice-panel-guide" class="flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <section class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
@@ -2952,7 +3273,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const deskList = document.getElementById("subject-list");
     const mobList = document.getElementById("mobile-subject-list");
     if (deskList && mobList) {
-      mobList.innerHTML = deskList.innerHTML;
+      mobList.innerHTML = Array.from(deskList.querySelectorAll(".subj-btn")).map(b => b.outerHTML).join("");
       mobList.querySelectorAll(".subj-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const sid = btn.dataset.sid;
@@ -3009,11 +3330,12 @@ document.addEventListener("DOMContentLoaded", () => {
       panelGuide?.classList.toggle("hidden", !isGuide);
       panelUpdates?.classList.toggle("hidden", isGuide);
       if (tabGuide) tabGuide.className = isGuide
-        ? "px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm"
-        : "px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white border border-slate-200 text-slate-600 hover:bg-slate-100";
+        ? "is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800"
+        : "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900";
       if (tabUpdates) tabUpdates.className = !isGuide
-        ? "px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-sm"
-        : "px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white border border-slate-200 text-slate-600 hover:bg-slate-100";
+        ? "is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800"
+        : "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900";
+      if (window.syncGlassSliders) requestAnimationFrame(() => window.syncGlassSliders(false));
     };
     const openNotice = (tab = "guide") => { switchNoticeTab(tab); noticeBack?.classList.remove("hidden"); };
     const closeNotice = () => noticeBack?.classList.add("hidden");
@@ -3097,5 +3419,163 @@ document.addEventListener("DOMContentLoaded", () => {
   syncFsLabel();
 })();
 </script>
+
+<script>
+// === LIQUID GLASS SLIDING LENS CONTROLLER ===
+(function initLiquidGlassSliders() {
+  const prevRects = new Map();
+  const slideTimers = new WeakMap();
+
+  function measureRelative(container, target) {
+    if (!container || !target) return null;
+    if (container.offsetWidth === 0 || target.offsetWidth === 0 || target.offsetHeight === 0) return null;
+    const cRect = container.getBoundingClientRect();
+    const tRect = target.getBoundingClientRect();
+    return {
+      left: tRect.left - cRect.left + container.scrollLeft,
+      top: tRect.top - cRect.top + container.scrollTop,
+      width: tRect.width,
+      height: tRect.height
+    };
+  }
+
+  function applyRect(slider, r, immediate) {
+    if (immediate) {
+      slider.style.transition = "none";
+    } else {
+      slider.style.transition = "";
+    }
+    slider.style.width = r.width + "px";
+    slider.style.height = r.height + "px";
+    slider.style.transform = `translate3d(${r.left}px, ${r.top}px, 0)`;
+    slider.style.opacity = "1";
+  }
+
+  function updateSlider(key, container, activeSelector, opts = {}) {
+    if (!container) return;
+    const activeEl = container.querySelector(activeSelector);
+    let slider = container.querySelector(":scope > .lg-glass-slider");
+
+    if (!activeEl) {
+      if (slider) slider.style.opacity = "0";
+      return;
+    }
+
+    const nextRect = measureRelative(container, activeEl);
+    if (!nextRect) return;
+
+    const createdNow = !slider;
+    if (!slider) {
+      slider = document.createElement("span");
+      slider.className = "lg-glass-slider";
+      slider.setAttribute("aria-hidden", "true");
+      container.insertBefore(slider, container.firstChild);
+    }
+
+    if (opts.tint) slider.dataset.tint = opts.tint;
+    else delete slider.dataset.tint;
+
+    const prev = prevRects.get(key);
+    const forceImmediate = !!opts.immediate || !prev;
+
+    const changed = !prev ||
+      Math.abs(prev.left - nextRect.left) > 0.5 ||
+      Math.abs(prev.top - nextRect.top) > 0.5 ||
+      Math.abs(prev.width - nextRect.width) > 0.5 ||
+      Math.abs(prev.height - nextRect.height) > 0.5;
+
+    if (forceImmediate) {
+      applyRect(slider, nextRect, true);
+      void slider.offsetWidth;
+      slider.style.transition = "";
+    } else if (createdNow && prev) {
+      // Container innerHTML was re-rendered (e.g., #subject-list or #review-tabs):
+      // Start at previous geometry with no transition, then glide smoothly to new target!
+      applyRect(slider, prev, true);
+      void slider.offsetWidth;
+      requestAnimationFrame(() => {
+        if (changed) triggerSheen(slider);
+        applyRect(slider, nextRect, false);
+      });
+    } else {
+      if (changed) triggerSheen(slider);
+      applyRect(slider, nextRect, false);
+    }
+
+    prevRects.set(key, nextRect);
+  }
+
+  function triggerSheen(slider) {
+    slider.classList.remove("is-sliding");
+    void slider.offsetWidth;
+    slider.classList.add("is-sliding");
+    clearTimeout(slideTimers.get(slider));
+    slideTimers.set(slider, setTimeout(() => {
+      slider.classList.remove("is-sliding");
+    }, 460));
+  }
+
+  function syncGlassSliders(immediate = false) {
+    updateSlider("mode-tabs", document.getElementById("mode-tabs"), ".mode-btn.is-active", { immediate });
+    updateSlider("kind-filters", document.getElementById("kind-filters"), ".kind-btn.is-active", { immediate });
+    updateSlider("subject-list", document.getElementById("subject-list"), ".subj-btn.is-active", { immediate });
+    updateSlider("mobile-subject-list", document.getElementById("mobile-subject-list"), ".subj-btn.is-active", { immediate });
+    updateSlider("bottom-tab-bar", document.querySelector("#bottom-tab-bar > div"), ".app-tab-btn.is-active", { immediate });
+
+    const reviewTabs = document.getElementById("review-tabs");
+    if (reviewTabs) {
+      const activeRt = reviewTabs.querySelector(".rt-btn.is-active");
+      const tint = activeRt?.dataset.rt === "bookmarked" ? "amber" : "rose";
+      updateSlider("review-tabs", reviewTabs, ".rt-btn.is-active", { immediate, tint });
+    }
+
+    const noticeTabs = document.getElementById("notice-tabs");
+    if (noticeTabs) {
+      updateSlider("notice-tabs", noticeTabs, "button.is-active", { immediate });
+    }
+  }
+
+  window.syncGlassSliders = syncGlassSliders;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    // Wrap renderAll and switchMode after initAppShell hooks them
+    setTimeout(() => {
+      if (typeof renderAll === "function") {
+        const prevRenderAll = renderAll;
+        renderAll = function() {
+          prevRenderAll();
+          syncGlassSliders(false);
+        };
+      }
+      if (typeof switchMode === "function") {
+        const prevSwitchMode = switchMode;
+        switchMode = function(m) {
+          prevSwitchMode(m);
+          syncGlassSliders(false);
+        };
+      }
+      syncGlassSliders(true);
+    }, 0);
+
+    // Re-sync when opening modals/sheets that were hidden
+    ["btn-open-notice", "btn-open-notice-mob", "btn-open-subj-sheet"].forEach(id => {
+      document.getElementById(id)?.addEventListener("click", () => {
+        requestAnimationFrame(() => syncGlassSliders(true));
+      });
+    });
+
+    // Re-sync cleanly on resize & font load
+    let resizeRaf = null;
+    window.addEventListener("resize", () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => syncGlassSliders(true));
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => syncGlassSliders(true));
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
