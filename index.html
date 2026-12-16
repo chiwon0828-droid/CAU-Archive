@@ -1464,6 +1464,122 @@
 
 
 
+<style>
+/* ==================== UX UPGRADES: UNIT DASHBOARD, OPTION ELIMINATION, FLASHCARD, MOBILE FILTER ==================== */
+.opt-row { display: flex; align-items: stretch; gap: 0.375rem; }
+.opt-row .opt-btn, .opt-row .mk-opt { flex: 1 1 auto; min-width: 0; }
+.opt-btn.opt-eliminated, .mk-opt.opt-eliminated {
+  opacity: 0.45 !important;
+  border-style: dashed !important;
+  background: rgba(241, 245, 249, 0.72) !important;
+  border-color: #cbd5e1 !important;
+}
+.opt-btn.opt-eliminated .opt-text-body, .mk-opt.opt-eliminated .opt-text-body {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+html.dark .opt-btn.opt-eliminated, html.dark .mk-opt.opt-eliminated {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border-color: rgba(148, 163, 184, 0.35) !important;
+}
+.opt-elim-btn {
+  width: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.opt-elim-btn:hover {
+  border-color: #f43f5e;
+  color: #e11d48;
+  background: #fff1f2;
+}
+.opt-elim-btn.is-eliminated {
+  border-color: #fda4af;
+  background: #ffe4e6;
+  color: #be123c;
+}
+html.dark .opt-elim-btn {
+  background: rgba(30, 41, 59, 0.72);
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #94a3b8;
+}
+html.dark .opt-elim-btn:hover {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(136, 19, 55, 0.35);
+  color: #fda4af;
+}
+html.dark .opt-elim-btn.is-eliminated {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(159, 18, 57, 0.45);
+  color: #fecdd3;
+}
+
+/* Unit Weakness Dashboard */
+.ud-tile {
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.ud-tile:hover {
+  transform: translateY(-1px);
+}
+.ud-bar-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+html.dark .ud-bar-track { background: rgba(148, 163, 184, 0.18); }
+.ud-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.25s ease;
+}
+
+/* Flashcard View */
+.flash-card-surface {
+  min-height: 290px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.flash-card-surface:active {
+  transform: scale(0.995);
+}
+.flash-ans-term {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* Mobile filter chips */
+.mob-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: #eef2ff;
+  color: #4338ca;
+  border: 1px solid #c7d2fe;
+}
+html.dark .mob-filter-chip {
+  background: rgba(79, 70, 229, 0.22);
+  color: #c7d2fe;
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 <!-- LIQUID GLASS AMBIENT MESH BACKDROP -->
@@ -1493,6 +1609,7 @@
         <nav class="hidden lg:flex items-center gap-1 bg-white/10 p-1 rounded-xl border border-white/10" id="mode-tabs">
           <button type="button" data-mode="quiz" class="mode-btn is-active px-3 py-1.5 rounded-lg text-xs font-semibold transition text-white">문제풀이</button>
           <button type="button" data-mode="study" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">기출·해설</button>
+          <button type="button" data-mode="flash" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">플래시카드</button>
           <button type="button" data-mode="mock" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">모의고사</button>
           <button type="button" data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">오답·북마크</button>
           <span class="w-px h-3.5 bg-white/20 mx-0.5 shrink-0" aria-hidden="true"></span>
@@ -1555,9 +1672,22 @@
   <!-- MAIN CONTENT AREA -->
   <main class="flex-1 min-w-0">
 
-    <!-- FILTER TOOLBAR (Quiz & Study modes) -->
-    <section id="filter-bar" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 mb-4">
-      <div class="flex flex-wrap items-center gap-2">
+    <!-- UNIT WEAKNESS DASHBOARD (Quiz / Study / Flash modes) -->
+    <section id="unit-dashboard" class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-3 overflow-hidden"></section>
+
+    <!-- FILTER TOOLBAR (Quiz / Study / Flash modes) -->
+    <section id="filter-bar" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-3.5 mb-3.5 sm:mb-4">
+      <!-- Mobile Compact Collapsed Filter Header -->
+      <div id="mobile-filter-toggle-row" class="flex md:hidden items-center justify-between gap-2">
+        <button type="button" id="btn-toggle-mobile-filter" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 shrink-0">
+          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          <span id="mobile-filter-btn-label">필터 ▾</span>
+          <span id="mobile-filter-badge" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">0</span>
+        </button>
+        <div id="mobile-filter-chips" class="flex-1 min-w-0 flex items-center gap-1.5 overflow-x-auto hide-scroll"></div>
+        <span id="mobile-filter-count" class="text-[11px] font-bold text-slate-500 whitespace-nowrap shrink-0">0문항</span>
+      </div>
+      <div id="filter-controls-wrap" class="hidden md:flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl" id="kind-filters">
           <button type="button" data-kind="all" class="kind-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm">전체</button>
           <button type="button" data-kind="exam" class="kind-btn px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">기출분석</button>
@@ -1660,6 +1790,9 @@
 
     <!-- VIEW 2: STUDY MODE -->
     <section id="view-study" class="hidden space-y-3"></section>
+
+    <!-- VIEW 2.5: FLASHCARD MODE -->
+    <section id="view-flash" class="hidden space-y-3"></section>
     
 
     <!-- VIEW 3: MOCK EXAM MODE -->
@@ -1753,10 +1886,22 @@ let state = {
   slideSearch: "",
   slideExamOnly: false,
   reviewTab: "wrong",   // wrong | bookmarked
+  // UI panel & Flashcard state
+  unitDashOpen: (typeof window !== "undefined" ? window.innerWidth >= 1024 : true),
+  unitDashSort: "weak", // weak | order
+  mobileFilterOpen: false,
+  flashShortOnly: true,
+  flashFilter: "all",   // all | again | unmastered
+  flashIdx: 0,
+  flashFlipped: false,
+  flashShuffled: false,
+  _flashOrder: null,
   // Persisted progress
   records: {},          // { [qid]: { ok: bool, picked: string } }
   bookmarks: {},        // { [qid]: true }
   memos: {},            // { [qid]: string }
+  eliminated: {},       // { [qid]: number[] }
+  flashStatus: {},      // { [qid]: "known" | "again" }
   // Mock exam state
   mock: {
     active: false,
@@ -1800,6 +1945,8 @@ function loadProgress() {
         state.records = p.records || {};
         state.bookmarks = p.bookmarks || {};
         state.memos = p.memos || {};
+        state.eliminated = p.eliminated || {};
+        state.flashStatus = p.flashStatus || {};
       }
     }
   } catch (e) {}
@@ -1809,7 +1956,9 @@ function saveProgress() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
       records: state.records,
       bookmarks: state.bookmarks,
-      memos: state.memos
+      memos: state.memos,
+      eliminated: state.eliminated,
+      flashStatus: state.flashStatus
     }));
   } catch (e) {}
 }
@@ -2653,6 +2802,314 @@ function deleteActiveMemo() {
   else if (state.mode === "review") renderReview();
 }
 
+
+// ==================== OPTION ELIMINATION (STRIKETHROUGH) HELPERS ====================
+function isOptionEliminated(qid, origI) {
+  const arr = state.eliminated[qid];
+  return Array.isArray(arr) && arr.includes(origI);
+}
+function toggleEliminateOption(qid, origI, reRenderFn) {
+  const cur = new Set(Array.isArray(state.eliminated[qid]) ? state.eliminated[qid] : []);
+  let added = false;
+  if (cur.has(origI)) {
+    cur.delete(origI);
+  } else {
+    cur.add(origI);
+    added = true;
+    if (typeof quizMultiDraft !== "undefined" && Array.isArray(quizMultiDraft[qid])) {
+      quizMultiDraft[qid] = quizMultiDraft[qid].filter(x => x !== origI);
+    }
+  }
+  if (cur.size) state.eliminated[qid] = Array.from(cur).sort((a, b) => a - b);
+  else delete state.eliminated[qid];
+  saveProgress();
+  if (typeof reRenderFn === "function") reRenderFn();
+  if (added) showToast("보기 소거됨 (다시 누르면 해제)");
+}
+function clearEliminatedOption(qid, origI) {
+  if (!Array.isArray(state.eliminated[qid])) return;
+  const next = state.eliminated[qid].filter(x => x !== origI);
+  if (next.length) state.eliminated[qid] = next;
+  else delete state.eliminated[qid];
+  saveProgress();
+}
+function bindOptionLongPress(el, onLongPress) {
+  let timer = null;
+  let startX = 0, startY = 0;
+  el.addEventListener("touchstart", e => {
+    if (!e.touches || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    timer = setTimeout(() => {
+      timer = null;
+      el._suppressClickUntil = Date.now() + 400;
+      if (navigator.vibrate) { try { navigator.vibrate(14); } catch (_) {} }
+      onLongPress();
+    }, 420);
+  }, { passive: true });
+  el.addEventListener("touchmove", e => {
+    if (!timer || !e.touches || !e.touches.length) return;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    const dy = Math.abs(e.touches[0].clientY - startY);
+    if (dx > 10 || dy > 10) { clearTimeout(timer); timer = null; }
+  }, { passive: true });
+  const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  el.addEventListener("touchend", cancel, { passive: true });
+  el.addEventListener("touchcancel", cancel, { passive: true });
+}
+
+// ==================== UNIT WEAKNESS DASHBOARD ====================
+function renderUnitDashboard() {
+  const wrap = document.getElementById("unit-dashboard");
+  if (!wrap) return;
+  if (state.mode === "mock" || state.mode === "review") {
+    wrap.classList.add("hidden");
+    return;
+  }
+  const base = getAccessibleItems(state.subjectId === "all" ? ALL_ITEMS : (SUBJ_MAP[state.subjectId]?.items || []));
+  const filtered = state.kind === "all" ? base : base.filter(x => x.k === state.kind);
+  const unitMap = new Map();
+  filtered.forEach(it => {
+    const u = it.u || "기타 단원";
+    if (!unitMap.has(u)) unitMap.set(u, { unit: u, total: 0, solved: 0, correct: 0, wrong: 0 });
+    const stat = unitMap.get(u);
+    stat.total++;
+    const rec = state.records[it.id];
+    if (rec) {
+      stat.solved++;
+      if (rec.ok) stat.correct++;
+      else stat.wrong++;
+    }
+  });
+  const rows = Array.from(unitMap.values()).map((r, idx) => {
+    const unsolved = r.total - r.solved;
+    const acc = r.solved > 0 ? Math.round((r.correct / r.solved) * 100) : null;
+    const wrongRate = r.solved > 0 ? Math.round((r.wrong / r.solved) * 100) : 0;
+    return { ...r, orderIdx: idx, unsolved, acc, wrongRate };
+  });
+
+  if (rows.length <= 1 && state.subjectId !== "all") {
+    wrap.classList.add("hidden");
+    return;
+  }
+  wrap.classList.remove("hidden");
+
+  const totCount = rows.reduce((a, r) => a + r.total, 0);
+  const totSolved = rows.reduce((a, r) => a + r.solved, 0);
+  const totCorrect = rows.reduce((a, r) => a + r.correct, 0);
+  const totWrong = rows.reduce((a, r) => a + r.wrong, 0);
+  const totUnsolved = totCount - totSolved;
+  const totAcc = totSolved > 0 ? Math.round((totCorrect / totSolved) * 100) : 0;
+
+  // Find weakest unit (prefer lowest acc with solved>0, tie-break by most wrong)
+  const solvedRows = rows.filter(r => r.solved > 0);
+  let weakest = null;
+  if (solvedRows.length) {
+    weakest = solvedRows.slice().sort((a, b) => (a.acc - b.acc) || (b.wrong - a.wrong))[0];
+  }
+
+  const sortedRows = rows.slice().sort((a, b) => {
+    if (state.unitDashSort === "order") return a.orderIdx - b.orderIdx;
+    // Weakest first: units with wrong answers / lowest accuracy first, then unattempted by largest unsolved count
+    const aHasWrong = a.wrong > 0 ? 0 : (a.solved > 0 ? 1 : 2);
+    const bHasWrong = b.wrong > 0 ? 0 : (b.solved > 0 ? 1 : 2);
+    if (aHasWrong !== bHasWrong) return aHasWrong - bHasWrong;
+    if (a.acc !== null && b.acc !== null && a.acc !== b.acc) return a.acc - b.acc;
+    if (b.wrong !== a.wrong) return b.wrong - a.wrong;
+    return b.unsolved - a.unsolved;
+  });
+
+  const subjName = state.subjectId === "all" ? "전체 과목" : (SUBJ_MAP[state.subjectId]?.name || "");
+  const weakestChip = weakest && weakest.wrong > 0 ? `
+    <button type="button" id="btn-jump-weakest" data-unit="${escHtml(weakest.unit)}" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700 transition truncate max-w-[240px]" title="가장 취약한 단원 오답 바로 풀기">
+      <span>취약: ${escHtml(weakest.unit)}</span>
+      <span class="shrink-0">(${weakest.acc}%) →</span>
+    </button>` : "";
+
+  const tilesHtml = sortedRows.map(r => {
+    const isActiveUnit = state.unit === r.unit;
+    let barCls = "bg-slate-300";
+    let pillCls = "bg-slate-100 text-slate-600";
+    let cardTint = "border-slate-200 bg-white hover:border-indigo-400";
+    let accLabel = "미풀이";
+    if (r.acc !== null) {
+      accLabel = r.acc + "%";
+      if (r.acc < 50) {
+        barCls = "bg-rose-500";
+        pillCls = "bg-rose-100 text-rose-800";
+        cardTint = "border-rose-200 bg-rose-50/35 hover:border-rose-400";
+      } else if (r.acc < 80) {
+        barCls = "bg-amber-500";
+        pillCls = "bg-amber-100 text-amber-800";
+        cardTint = "border-amber-200 bg-amber-50/35 hover:border-amber-400";
+      } else {
+        barCls = "bg-emerald-500";
+        pillCls = "bg-emerald-100 text-emerald-800";
+        cardTint = "border-emerald-200 bg-emerald-50/30 hover:border-emerald-400";
+      }
+    }
+    if (isActiveUnit) cardTint += " ring-2 ring-indigo-500/60";
+    const barW = r.acc !== null ? Math.max(4, r.acc) : 0;
+    const actionLabel = r.wrong > 0 ? `오답 ${r.wrong} 풀기 →` : (r.unsolved > 0 ? `미풀이 ${r.unsolved} →` : `전체 ${r.total} 복습`);
+    return `
+      <div class="ud-tile rounded-xl border p-2.5 flex flex-col gap-1.5 ${cardTint}">
+        <div class="flex items-start justify-between gap-2">
+          <button type="button" data-ud-unit="${escHtml(r.unit)}" data-ud-mode="${r.wrong > 0 ? "wrong" : (r.unsolved > 0 ? "unsolved" : "all")}" class="ud-jump-btn text-left flex-1 min-w-0">
+            <div class="text-xs font-extrabold text-slate-800 truncate" title="${escHtml(r.unit)}">${escHtml(r.unit)}</div>
+          </button>
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${pillCls}">${accLabel}</span>
+        </div>
+        <div class="ud-bar-track">
+          <div class="ud-bar-fill ${barCls}" style="width:${barW}%"></div>
+        </div>
+        <div class="flex items-center justify-between gap-1 text-[10.5px] text-slate-500">
+          <span class="truncate">오답 <strong class="${r.wrong > 0 ? "text-rose-600" : "text-slate-600"}">${r.wrong}</strong>${r.solved > 0 ? `(${r.wrongRate}%)` : ""} · 미풀이 <strong>${r.unsolved}</strong>/${r.total}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-ud-unit="${escHtml(r.unit)}" data-ud-mode="${r.wrong > 0 ? "wrong" : (r.unsolved > 0 ? "unsolved" : "all")}" class="ud-jump-btn px-1.5 py-0.5 rounded-md bg-white border border-slate-200 hover:border-indigo-400 text-[10px] font-bold text-indigo-700">${actionLabel}</button>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  wrap.innerHTML = `
+    <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <button type="button" id="btn-toggle-unit-dash" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 hover:text-indigo-700 shrink-0">
+          <span class="w-2 h-2 rounded-full ${totWrong > 0 ? "bg-rose-500" : "bg-emerald-500"}"></span>
+          <span>단원별 취약도</span>
+          <span class="text-[11px] font-semibold text-slate-500">(${escHtml(subjName)} · ${rows.length}단원)</span>
+        </button>
+        <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
+          <span>정답률 <strong class="text-emerald-600">${totAcc}%</strong></span>
+          <span>·</span>
+          <span>오답 <strong class="text-rose-600">${totWrong}</strong></span>
+          <span>·</span>
+          <span>미풀이 <strong class="text-slate-700">${totUnsolved}</strong></span>
+        </span>
+        ${weakestChip}
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        ${state.unitDashOpen ? `
+          <div class="hidden sm:inline-flex items-center bg-white border border-slate-200 rounded-lg p-0.5 text-[10.5px] font-bold">
+            <button type="button" id="btn-ud-sort-weak" class="px-2 py-0.5 rounded-md transition ${state.unitDashSort === "weak" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"}">취약순</button>
+            <button type="button" id="btn-ud-sort-order" class="px-2 py-0.5 rounded-md transition ${state.unitDashSort === "order" ? "bg-indigo-600 text-white" : "text-slate-600 hover:text-slate-900"}">단원순</button>
+          </div>` : ""}
+        <button type="button" id="btn-toggle-unit-dash-r" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700">${state.unitDashOpen ? "접기 ▴" : "펼치기 ▾"}</button>
+      </div>
+    </div>
+    ${state.unitDashOpen ? `
+      <div class="p-3 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-0.5">${tilesHtml}</div>
+      </div>` : ""}`;
+
+  const toggleDash = () => { state.unitDashOpen = !state.unitDashOpen; renderUnitDashboard(); };
+  document.getElementById("btn-toggle-unit-dash")?.addEventListener("click", toggleDash);
+  document.getElementById("btn-toggle-unit-dash-r")?.addEventListener("click", toggleDash);
+  document.getElementById("btn-ud-sort-weak")?.addEventListener("click", () => { state.unitDashSort = "weak"; renderUnitDashboard(); });
+  document.getElementById("btn-ud-sort-order")?.addEventListener("click", () => { state.unitDashSort = "order"; renderUnitDashboard(); });
+
+  const jumpToUnit = (unitName, targetStatus) => {
+    state.unit = unitName;
+    state.status = targetStatus || "all";
+    state.quizIdx = 0;
+    state.studyPage = 1;
+    if (state.mode !== "quiz") {
+      switchMode("quiz");
+    } else {
+      renderAll();
+    }
+    const modeLabel = targetStatus === "wrong" ? "오답 풀이" : (targetStatus === "unsolved" ? "미풀이 문항" : "전체 문항");
+    showToast(`${unitName} · ${modeLabel}로 이동했습니다`);
+    document.getElementById("view-quiz")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+
+  document.getElementById("btn-jump-weakest")?.addEventListener("click", e => {
+    jumpToUnit(e.currentTarget.dataset.unit, "wrong");
+  });
+  wrap.querySelectorAll(".ud-jump-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      jumpToUnit(btn.dataset.udUnit, btn.dataset.udMode);
+    });
+  });
+}
+
+// ==================== MOBILE COLLAPSIBLE FILTER BAR ====================
+function renderMobileFilterBar() {
+  const ctrlWrap = document.getElementById("filter-controls-wrap");
+  const chipsEl = document.getElementById("mobile-filter-chips");
+  const countEl = document.getElementById("mobile-filter-count");
+  const btnLbl = document.getElementById("mobile-filter-btn-label");
+  const badgeEl = document.getElementById("mobile-filter-badge");
+  if (!ctrlWrap || !chipsEl) return;
+
+  if (state.mobileFilterOpen) {
+    ctrlWrap.className = "flex flex-wrap items-center gap-2 mt-2.5 pt-2.5 border-t border-slate-100 md:mt-0 md:pt-0 md:border-t-0";
+    if (btnLbl) btnLbl.textContent = "필터 ▴";
+  } else {
+    ctrlWrap.className = "hidden md:flex flex-wrap items-center gap-2";
+    if (btnLbl) btnLbl.textContent = "필터 ▾";
+  }
+
+  const chips = [];
+  if (state.kind !== "all") {
+    const kLbl = state.kind === "exam" ? "기출분석" : (state.kind === "nje" ? "N제" : "CBT");
+    chips.push({ key: "kind", label: kLbl });
+  }
+  if (state.unit !== "all") {
+    const shortU = state.unit.length > 14 ? state.unit.slice(0, 14) + "…" : state.unit;
+    chips.push({ key: "unit", label: shortU });
+  }
+  if (state.status !== "all") {
+    const stMap = { unsolved: "미풀이만", wrong: "오답만", bookmarked: "북마크만", memoed: "메모 있음" };
+    chips.push({ key: "status", label: stMap[state.status] || state.status });
+  }
+  if (state.search.trim()) {
+    const q = state.search.trim();
+    chips.push({ key: "search", label: `"${q.length > 10 ? q.slice(0, 10) + "…" : q}"` });
+  }
+  if (state.shuffled || state.optShuffled) {
+    chips.push({ key: "shuffle", label: "셔플 ON" });
+  }
+
+  if (badgeEl) {
+    badgeEl.textContent = String(chips.length);
+    badgeEl.classList.toggle("hidden", chips.length === 0);
+  }
+  if (countEl) {
+    const listLen = getFilteredList().length;
+    countEl.textContent = listLen.toLocaleString() + "문항";
+  }
+
+  if (!chips.length) {
+    chipsEl.innerHTML = `<span class="text-[11px] text-slate-400 whitespace-nowrap">전체 문항 표시 중</span>`;
+  } else {
+    chipsEl.innerHTML = chips.map(c => `
+      <button type="button" data-clear-chip="${c.key}" class="mob-filter-chip" title="탭하여 필터 해제">
+        <span>${escHtml(c.label)}</span>
+        <span class="opacity-70">✕</span>
+      </button>`).join("");
+    chipsEl.querySelectorAll("[data-clear-chip]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.clearChip;
+        if (k === "kind") state.kind = "all";
+        else if (k === "unit") state.unit = "all";
+        else if (k === "status") state.status = "all";
+        else if (k === "search") {
+          state.search = "";
+          const si = document.getElementById("search-input");
+          if (si) si.value = "";
+          document.getElementById("btn-clear-search")?.classList.add("hidden");
+        } else if (k === "shuffle") {
+          resetAllShuffles();
+          return;
+        }
+        state.quizIdx = 0; state.studyPage = 1; state.flashIdx = 0;
+        renderAll();
+      });
+    });
+  }
+}
+
 function renderQuiz() {
   const wrap = document.getElementById("view-quiz");
   const list = getFilteredList();
@@ -2710,12 +3167,17 @@ function renderQuiz() {
           numCls = "bg-indigo-600 text-white";
         }
         const cleanOpt = opt.replace(/^[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]\s*/, "");
+        const isElim = !rec && isOptionEliminated(it.id, origI);
+        const elimBtnHtml = !rec ? `<button type="button" data-elim-oi="${origI}" title="보기 소거 (취소선 토글 · 우클릭/길게 누르기)" aria-label="보기 소거" class="opt-elim-btn ${isElim ? "is-eliminated" : ""}">${isElim ? "↺" : "✕"}</button>` : "";
         return `
-          <button type="button" data-oi="${origI}" class="opt-btn w-full text-left px-4 py-3.5 rounded-xl border-2 q-opt-text flex items-start gap-3 ${cls}">
-            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${numCls}">${i + 1}</span>
-            <span class="flex-1">${escHtml(cleanOpt)}</span>
-            ${tag}
-          </button>`;
+          <div class="opt-row">
+            <button type="button" data-oi="${origI}" class="opt-btn text-left px-4 py-3.5 rounded-xl border-2 q-opt-text flex items-start gap-3 ${cls} ${isElim ? "opt-eliminated" : ""}">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${numCls}">${i + 1}</span>
+              <span class="opt-text-body flex-1">${escHtml(cleanOpt)}</span>
+              ${tag}
+            </button>
+            ${elimBtnHtml}
+          </div>`;
       }).join("") + `</div>` + (isMulti && !rec ? `
         <div class="mt-3 flex justify-end">
           <button type="button" id="btn-submit-multi" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">선택 완료 · 채점하기</button>
@@ -2855,14 +3317,25 @@ function renderQuiz() {
         <button type="button" id="btn-next" ${state.quizIdx >= list.length - 1 ? "disabled" : ""} class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold disabled:opacity-40">다음 문항 →</button>
       </div>
     </div>
-    <p class="text-[11px] text-slate-400 text-center">단축키: 숫자 1~5(선지 선택) · ←/→(이전/다음) · B(북마크) · M(메모)</p>
+    <p class="text-[11px] text-slate-400 text-center">단축키: 숫자 1~9(선지 선택) · 우클릭/길게 누르기(보기 소거) · ←/→(이전/다음) · B(북마크) · M(메모)</p>
   `;
 
   // Wire events
   wrap.querySelectorAll("#quiz-opts .opt-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
+    const oi = parseInt(btn.dataset.oi, 10);
+    btn.addEventListener("contextmenu", e => {
       if (state.records[it.id]) return;
-      const oi = parseInt(btn.dataset.oi, 10);
+      e.preventDefault();
+      toggleEliminateOption(it.id, oi, renderQuiz);
+    });
+    bindOptionLongPress(btn, () => {
+      if (state.records[it.id]) return;
+      toggleEliminateOption(it.id, oi, renderQuiz);
+    });
+    btn.addEventListener("click", () => {
+      if (btn._suppressClickUntil && Date.now() < btn._suppressClickUntil) return;
+      if (state.records[it.id]) return;
+      if (isOptionEliminated(it.id, oi)) clearEliminatedOption(it.id, oi);
       if (isMulti) {
         const cur = new Set(quizMultiDraft[it.id] || []);
         if (cur.has(oi)) cur.delete(oi); else cur.add(oi);
@@ -2875,7 +3348,16 @@ function renderQuiz() {
       saveProgress();
       updateStats();
       renderSubjects();
+      renderUnitDashboard();
       renderQuiz();
+    });
+  });
+  wrap.querySelectorAll("#quiz-opts .opt-elim-btn").forEach(ebtn => {
+    ebtn.addEventListener("click", e => {
+      e.stopPropagation();
+      if (state.records[it.id]) return;
+      const oi = parseInt(ebtn.dataset.elimOi, 10);
+      toggleEliminateOption(it.id, oi, renderQuiz);
     });
   });
   const multiSubmitBtn = document.getElementById("btn-submit-multi");
@@ -2890,6 +3372,7 @@ function renderQuiz() {
       saveProgress();
       updateStats();
       renderSubjects();
+      renderUnitDashboard();
       renderQuiz();
     });
   }
@@ -2913,6 +3396,7 @@ function renderQuiz() {
       saveProgress();
       updateStats();
       renderSubjects();
+      renderUnitDashboard();
       renderQuiz();
     };
     checkBtn.addEventListener("click", doCheck);
@@ -2940,8 +3424,8 @@ function renderQuiz() {
   }
   const okBtn = document.getElementById("btn-mark-ok");
   const noBtn = document.getElementById("btn-mark-no");
-  if (okBtn) okBtn.addEventListener("click", () => { state.records[it.id].ok = true; saveProgress(); updateStats(); renderQuiz(); });
-  if (noBtn) noBtn.addEventListener("click", () => { state.records[it.id].ok = false; saveProgress(); updateStats(); renderQuiz(); });
+  if (okBtn) okBtn.addEventListener("click", () => { state.records[it.id].ok = true; saveProgress(); updateStats(); renderUnitDashboard(); renderQuiz(); });
+  if (noBtn) noBtn.addEventListener("click", () => { state.records[it.id].ok = false; saveProgress(); updateStats(); renderUnitDashboard(); renderQuiz(); });
 
   document.getElementById("btn-bm").addEventListener("click", () => {
     if (state.bookmarks[it.id]) delete state.bookmarks[it.id];
@@ -2955,9 +3439,11 @@ function renderQuiz() {
   const retryBtn = document.getElementById("btn-retry-one");
   if (retryBtn) retryBtn.addEventListener("click", () => {
     delete state.records[it.id];
+    delete state.eliminated[it.id];
     saveProgress();
     updateStats();
     renderSubjects();
+    renderUnitDashboard();
     renderQuiz();
   });
   document.getElementById("btn-prev").addEventListener("click", () => { if (state.quizIdx > 0) { state.quizIdx--; renderQuiz(); } });
@@ -2980,9 +3466,12 @@ function renderStudy() {
   const headerHtml = `
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="text-xs sm:text-sm font-bold text-slate-700">검색 결과 <span class="text-indigo-600">${list.length.toLocaleString()}</span>문항 (페이지 ${state.studyPage}/${totalPages})</div>
-      <button type="button" id="btn-toggle-hide" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
-        state.studyHideAns ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
-      }">${state.studyHideAns ? "정답·해설 모두 보이기" : "정답·해설 가리기 (암기모드)"}</button>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button type="button" id="btn-study-to-flash" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-violet-300 bg-violet-50 hover:bg-violet-100 text-violet-800 transition">플래시카드 암기 →</button>
+        <button type="button" id="btn-toggle-hide" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+          state.studyHideAns ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+        }">${state.studyHideAns ? "정답·해설 모두 보이기" : "정답·해설 가리기 (암기모드)"}</button>
+      </div>
     </div>`;
 
   if (slice.length === 0) {
@@ -3047,6 +3536,9 @@ function renderStudy() {
     wrap.innerHTML = headerHtml + cards + pager;
   }
 
+  document.getElementById("btn-study-to-flash")?.addEventListener("click", () => {
+    switchMode("flash");
+  });
   document.getElementById("btn-toggle-hide")?.addEventListener("click", () => {
     state.studyHideAns = !state.studyHideAns;
     renderStudy();
@@ -3071,6 +3563,233 @@ function renderStudy() {
   });
   document.getElementById("sp-prev")?.addEventListener("click", () => { if (state.studyPage > 1) { state.studyPage--; renderStudy(); window.scrollTo(0, 0); } });
   document.getElementById("sp-next")?.addEventListener("click", () => { if (state.studyPage < totalPages) { state.studyPage++; renderStudy(); window.scrollTo(0, 0); } });
+}
+
+
+// ==================== VIEW 2.5: FLASHCARD (MEMORIZATION) MODE ====================
+function getFlashList() {
+  let list = getFilteredList();
+  if (state.flashShortOnly) {
+    list = list.filter(it => it.t !== "mcq");
+  }
+  if (state.flashFilter === "again") {
+    list = list.filter(it => state.flashStatus[it.id] === "again");
+  } else if (state.flashFilter === "unmastered") {
+    list = list.filter(it => state.flashStatus[it.id] !== "known");
+  }
+  if (state.flashShuffled && Array.isArray(state._flashOrder)) {
+    const pos = new Map(state._flashOrder.map((id, i) => [id, i]));
+    list = list.slice().sort((a, b) => (pos.get(a.id) ?? 999999) - (pos.get(b.id) ?? 999999));
+  }
+  return list;
+}
+
+function renderFlash() {
+  const wrap = document.getElementById("view-flash");
+  if (!wrap) return;
+
+  const baseFiltered = getFilteredList();
+  const shortCount = baseFiltered.filter(it => it.t !== "mcq").length;
+  const list = getFlashList();
+
+  const knownCnt = list.filter(it => state.flashStatus[it.id] === "known").length;
+  const againCnt = list.filter(it => state.flashStatus[it.id] === "again").length;
+
+  const toolbarHtml = `
+    <div class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl text-xs font-bold">
+          <button type="button" id="btn-fc-short" class="px-2.5 py-1 rounded-lg transition ${state.flashShortOnly ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}">단답·영문 (${shortCount})</button>
+          <button type="button" id="btn-fc-all" class="px-2.5 py-1 rounded-lg transition ${!state.flashShortOnly ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}">전체 문항 (${baseFiltered.length})</button>
+        </div>
+        <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-xl text-[11px] font-bold">
+          <button type="button" data-fc-f="all" class="fc-filter-btn px-2 py-1 rounded-lg transition ${state.flashFilter === "all" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600"}">전체</button>
+          <button type="button" data-fc-f="unmastered" class="fc-filter-btn px-2 py-1 rounded-lg transition ${state.flashFilter === "unmastered" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600"}">미암기</button>
+          <button type="button" data-fc-f="again" class="fc-filter-btn px-2 py-1 rounded-lg transition ${state.flashFilter === "again" ? "bg-white text-rose-600 shadow-xs" : "text-slate-600"}">다시보기</button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] font-bold">
+        <span class="text-emerald-600">암기 ${knownCnt}</span>
+        <span class="text-rose-600">다시보기 ${againCnt}</span>
+        <button type="button" id="btn-fc-shuffle" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${state.flashShuffled ? "bg-indigo-50 border-indigo-400 text-indigo-700" : "border-slate-300 text-slate-600 hover:bg-slate-50"}">${state.flashShuffled ? "셔플 ON" : "카드 셔플"}</button>
+        <button type="button" id="btn-fc-reset" class="px-2.5 py-1 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-500 hover:text-rose-600 hover:border-rose-300">진행 초기화</button>
+      </div>
+    </div>`;
+
+  if (list.length === 0) {
+    const emptyHint = state.flashShortOnly && baseFiltered.length > 0
+      ? `<p class="text-xs text-slate-500 mb-3">현재 필터 범위에는 단답형·영문 문항이 없습니다. 전체 문항(객관식 포함)으로 암기 카드를 열어보세요.</p>
+         <button type="button" id="btn-fc-fallback-all" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">전체 ${baseFiltered.length}문항으로 암기 시작</button>`
+      : `<p class="text-xs text-slate-500">조건에 맞는 플래시카드가 없습니다. 필터를 변경해 보세요.</p>`;
+    wrap.innerHTML = toolbarHtml + `
+      <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+        <p class="text-base font-bold text-slate-800 mb-1">표시할 암기 카드가 없습니다.</p>
+        ${emptyHint}
+      </div>`;
+    wireFlashToolbar(baseFiltered, list);
+    document.getElementById("btn-fc-fallback-all")?.addEventListener("click", () => {
+      state.flashShortOnly = false;
+      state.flashFilter = "all";
+      state.flashIdx = 0;
+      state.flashFlipped = false;
+      renderFlash();
+    });
+    return;
+  }
+
+  if (state.flashIdx >= list.length) state.flashIdx = list.length - 1;
+  if (state.flashIdx < 0) state.flashIdx = 0;
+
+  const it = list[state.flashIdx];
+  const st = state.flashStatus[it.id] || "";
+  const isBm = !!state.bookmarks[it.id];
+  const pct = Math.round(((state.flashIdx + 1) / list.length) * 100);
+  const stBadge = st === "known"
+    ? `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800">✓ 암기 완료</span>`
+    : (st === "again" ? `<span class="px-2 py-0.5 rounded-full text-[10.5px] font-extrabold bg-rose-100 text-rose-800">↻ 다시 보기</span>` : "");
+
+  const ansText = it.t === "mcq" ? getMcqView(it).dispAnsText : it.a;
+  const mcqPreview = (it.t === "mcq" && it.o && it.o.length)
+    ? `<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-slate-600">${it.o.map((o, idx) => `<div class="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">${escHtml(fmtOpt(o, idx))}</div>`).join("")}</div>`
+    : "";
+
+  wrap.innerHTML = toolbarHtml + `
+    <div class="bg-white card-surface rounded-2xl border border-slate-200 overflow-hidden fade-in" style="border-left: 5px solid ${it.scolor}">
+      <div class="h-1 bg-slate-100">
+        <div class="h-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-all duration-200" style="width:${pct}%"></div>
+      </div>
+
+      <!-- Card Meta Header -->
+      <div class="px-5 pt-4 pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold px-2.5 py-0.5 rounded-md text-white" style="background:${it.scolor}">${escHtml(it.sname)}</span>
+          ${kindBadge(it.k)}
+          <span class="text-xs font-semibold text-indigo-600">${escHtml(it.u)}</span>
+          ${stBadge}
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-extrabold text-slate-500">${state.flashIdx + 1} / ${list.length}</span>
+          <button type="button" id="btn-fc-bm" class="px-2.5 py-1 rounded-lg border text-xs font-bold transition ${isBm ? "bg-amber-100 border-amber-400 text-amber-800" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-50"}">${isBm ? "★ 북마크" : "☆ 북마크"}</button>
+          <button type="button" id="btn-fc-memo" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50">📝 메모</button>
+        </div>
+      </div>
+
+      <!-- Interactive Flip Body -->
+      <div id="flash-card-body" class="flash-card-surface p-5 sm:p-7 flex flex-col justify-between" role="button" tabindex="0" aria-label="플래시카드 뒤집기">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold mb-3 ${state.flashFlipped ? "bg-emerald-100 text-emerald-800" : "bg-indigo-50 text-indigo-700"}">
+            ${state.flashFlipped ? "정답 · 해설 공개됨" : (it.t === "mcq" ? "문제 (탭하여 정답 확인)" : "단답 · 영문 용어 문제")}
+          </div>
+          <h2 class="q-stem-text font-bold text-slate-900 whitespace-pre-line">${escHtml(it.q)}</h2>
+          ${renderImgsHtml(it)}
+          ${!state.flashFlipped ? mcqPreview : ""}
+        </div>
+
+        ${state.flashFlipped ? `
+          <div class="mt-6 pt-5 border-t-2 border-dashed border-indigo-200 fade-in">
+            <div class="rounded-2xl bg-indigo-50/80 border border-indigo-200 p-4 sm:p-5">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 mb-1">정답 (Answer)</div>
+              <div class="flash-ans-term text-xl sm:text-2xl font-extrabold text-slate-900 break-words">${escHtml(ansText)}</div>
+              ${it.e ? `<p class="mt-3 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escHtml(it.e)}</p>` : ""}
+              ${it.r ? `<div class="mt-2.5 inline-flex items-center px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-[11px] font-bold text-indigo-700">강의록 근거: ${escHtml(it.r)}</div>` : ""}
+            </div>
+          </div>
+        ` : `
+          <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-center">
+            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+              <span>카드를 탭하거나</span>
+              <kbd class="px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[11px] font-extrabold text-slate-800">Space</kbd>
+              <span>를 눌러 정답 확인</span>
+            </span>
+          </div>
+        `}
+      </div>
+
+      <!-- Self-Rating & Navigation Footer -->
+      <div class="px-5 py-3.5 bg-slate-50/70 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" id="btn-fc-prev" ${state.flashIdx === 0 ? "disabled" : ""} class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40">← 이전</button>
+        <div class="flex items-center gap-2">
+          ${state.flashFlipped ? `
+            <button type="button" id="btn-fc-again" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-300 text-rose-800 text-xs sm:text-sm font-extrabold transition">↻ 다시 보기 (1)</button>
+            <button type="button" id="btn-fc-known" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">✓ 암기 완료 (2)</button>
+          ` : `
+            <button type="button" id="btn-fc-flip" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition">정답 보기 (Space)</button>
+          `}
+        </div>
+        <button type="button" id="btn-fc-next" ${state.flashIdx >= list.length - 1 ? "disabled" : ""} class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold disabled:opacity-40">다음 →</button>
+      </div>
+    </div>
+    <p class="text-[11px] text-slate-400 text-center">단축키: Space/Enter(정답 뒤집기) · 1(다시 보기) · 2(암기 완료) · ←/→(이전/다음) · B(북마크)</p>
+  `;
+
+  wireFlashToolbar(baseFiltered, list);
+
+  const flipCard = () => { state.flashFlipped = !state.flashFlipped; renderFlash(); };
+  document.getElementById("flash-card-body")?.addEventListener("click", e => {
+    if (e.target.closest("img")) return; // allow zoom on figure click
+    flipCard();
+  });
+  document.getElementById("btn-fc-flip")?.addEventListener("click", flipCard);
+  document.getElementById("btn-fc-prev")?.addEventListener("click", () => {
+    if (state.flashIdx > 0) { state.flashIdx--; state.flashFlipped = false; renderFlash(); }
+  });
+  document.getElementById("btn-fc-next")?.addEventListener("click", () => {
+    if (state.flashIdx < list.length - 1) { state.flashIdx++; state.flashFlipped = false; renderFlash(); }
+  });
+  const markCard = (status) => {
+    state.flashStatus[it.id] = status;
+    saveProgress();
+    state.flashFlipped = false;
+    if (state.flashIdx < list.length - 1) state.flashIdx++;
+    else showToast(status === "known" ? "마지막 카드까지 암기 완료했습니다!" : "다시 보기 목록에 표시했습니다.");
+    renderFlash();
+  };
+  document.getElementById("btn-fc-again")?.addEventListener("click", () => markCard("again"));
+  document.getElementById("btn-fc-known")?.addEventListener("click", () => markCard("known"));
+  document.getElementById("btn-fc-bm")?.addEventListener("click", () => {
+    if (state.bookmarks[it.id]) delete state.bookmarks[it.id];
+    else state.bookmarks[it.id] = true;
+    saveProgress(); updateStats(); renderFlash();
+  });
+  document.getElementById("btn-fc-memo")?.addEventListener("click", () => openMemoModal(it.id));
+}
+
+function wireFlashToolbar(baseFiltered, list) {
+  document.getElementById("btn-fc-short")?.addEventListener("click", () => {
+    state.flashShortOnly = true; state.flashIdx = 0; state.flashFlipped = false; renderFlash();
+  });
+  document.getElementById("btn-fc-all")?.addEventListener("click", () => {
+    state.flashShortOnly = false; state.flashIdx = 0; state.flashFlipped = false; renderFlash();
+  });
+  document.querySelectorAll(".fc-filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.flashFilter = btn.dataset.fcF;
+      state.flashIdx = 0; state.flashFlipped = false;
+      renderFlash();
+    });
+  });
+  document.getElementById("btn-fc-shuffle")?.addEventListener("click", () => {
+    state.flashShuffled = !state.flashShuffled;
+    if (state.flashShuffled) {
+      state._flashOrder = shuffleArr(baseFiltered.map(x => x.id));
+    } else {
+      state._flashOrder = null;
+    }
+    state.flashIdx = 0; state.flashFlipped = false;
+    renderFlash();
+  });
+  document.getElementById("btn-fc-reset")?.addEventListener("click", () => {
+    openModal("플래시카드 진행 초기화", "현재 범위의 암기 완료·다시 보기 표시를 초기화할까요?", {
+      confirmText: "초기화",
+      onConfirm: () => {
+        baseFiltered.forEach(x => { delete state.flashStatus[x.id]; });
+        state.flashIdx = 0; state.flashFlipped = false;
+        saveProgress();
+        renderFlash();
+        showToast("플래시카드 암기 상태를 초기화했습니다.");
+      }
+    });
+  });
 }
 
 // ==================== VIEW 3: MOCK EXAM MODE ====================
@@ -3317,10 +4036,14 @@ function renderMock() {
       const mkHint = mkIsMulti ? `<p class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mt-3">복수 선택 문항입니다. 해당하는 선지를 모두 클릭하세요.</p>` : "";
       inputHtml = mkHint + `<div class="space-y-2 mt-3">` + mkView.opts.map((opt, i) => {
         const origI = mkView.perm ? mkView.perm[i] : i;
+        const isElim = isOptionEliminated(it.id, origI);
         return `
-        <button type="button" data-oi="${origI}" class="mk-opt w-full text-left px-4 py-3 rounded-xl border-2 text-sm transition ${
-          (mkIsMulti ? mkPickedSet.has(String(origI)) : String(uAns) === String(origI)) ? "bg-indigo-50 border-indigo-600 font-bold text-indigo-950" : "bg-white border-slate-200 hover:border-indigo-300"
-        }">${escHtml(fmtOpt(opt, i))}</button>`;
+        <div class="opt-row">
+          <button type="button" data-oi="${origI}" class="mk-opt text-left px-4 py-3 rounded-xl border-2 text-sm transition ${
+            (mkIsMulti ? mkPickedSet.has(String(origI)) : String(uAns) === String(origI)) ? "bg-indigo-50 border-indigo-600 font-bold text-indigo-950" : "bg-white border-slate-200 hover:border-indigo-300"
+          } ${isElim ? "opt-eliminated" : ""}"><span class="opt-text-body">${escHtml(fmtOpt(opt, i))}</span></button>
+          <button type="button" data-mk-elim="${origI}" title="보기 소거 (우클릭/길게 누르기)" aria-label="보기 소거" class="opt-elim-btn ${isElim ? "is-eliminated" : ""}">${isElim ? "↺" : "✕"}</button>
+        </div>`;
       }).join("") + `</div>`;
     } else {
       const mkSpec = parseShortSlots(it);
@@ -3375,7 +4098,17 @@ function renderMock() {
       </div>`;
 
     wrap.querySelectorAll(".mk-opt").forEach(btn => {
+      const oi = parseInt(btn.dataset.oi, 10);
+      btn.addEventListener("contextmenu", e => {
+        e.preventDefault();
+        toggleEliminateOption(it.id, oi, renderMock);
+      });
+      bindOptionLongPress(btn, () => {
+        toggleEliminateOption(it.id, oi, renderMock);
+      });
       btn.addEventListener("click", () => {
+        if (btn._suppressClickUntil && Date.now() < btn._suppressClickUntil) return;
+        if (isOptionEliminated(it.id, oi)) clearEliminatedOption(it.id, oi);
         if (mkIsMulti) {
           const cur = new Set(String(m.answers[it.id] || "").split(",").filter(Boolean));
           if (cur.has(btn.dataset.oi)) cur.delete(btn.dataset.oi); else cur.add(btn.dataset.oi);
@@ -3384,6 +4117,12 @@ function renderMock() {
           m.answers[it.id] = btn.dataset.oi;
         }
         renderMock();
+      });
+    });
+    wrap.querySelectorAll("[data-mk-elim]").forEach(ebtn => {
+      ebtn.addEventListener("click", e => {
+        e.stopPropagation();
+        toggleEliminateOption(it.id, parseInt(ebtn.dataset.mkElim, 10), renderMock);
       });
     });
     const mkShort = document.getElementById("mk-short");
@@ -3553,10 +4292,11 @@ function switchMode(mode) {
       active ? "is-active text-white" : "text-slate-200 hover:text-white"
     }`;
   });
+  document.getElementById("unit-dashboard")?.classList.toggle("hidden", mode === "mock" || mode === "review");
   document.getElementById("filter-bar").classList.toggle("hidden", mode === "mock" || mode === "review");
   document.getElementById("view-quiz").classList.toggle("hidden", mode !== "quiz");
   document.getElementById("view-study").classList.toggle("hidden", mode !== "study");
-  
+  document.getElementById("view-flash")?.classList.toggle("hidden", mode !== "flash");
   document.getElementById("view-mock").classList.toggle("hidden", mode !== "mock");
   document.getElementById("view-review").classList.toggle("hidden", mode !== "review");
   renderAll();
@@ -3581,9 +4321,12 @@ function renderAll() {
     state.shuffled ? "bg-indigo-50 border-indigo-400 text-indigo-700" : "border-slate-300 text-slate-700 hover:bg-slate-50"
   }`;
 
+  renderUnitDashboard();
+  renderMobileFilterBar();
+
   if (state.mode === "quiz") renderQuiz();
   else if (state.mode === "study") renderStudy();
-  
+  else if (state.mode === "flash") renderFlash();
   else if (state.mode === "mock") renderMock();
   else if (state.mode === "review") renderReview();
 }
@@ -3636,8 +4379,15 @@ document.addEventListener("DOMContentLoaded", () => {
       renderAll();
     });
   });
+  document.getElementById("btn-toggle-mobile-filter")?.addEventListener("click", () => {
+    state.mobileFilterOpen = !state.mobileFilterOpen;
+    renderMobileFilterBar();
+    if (state.mobileFilterOpen && window.syncGlassSliders) {
+      requestAnimationFrame(() => window.syncGlassSliders(true));
+    }
+  });
   document.getElementById("unit-select").addEventListener("change", e => {
-    state.unit = e.target.value; state.quizIdx = 0; state.studyPage = 1; renderAll();
+    state.unit = e.target.value; state.quizIdx = 0; state.studyPage = 1; state.flashIdx = 0; state.flashFlipped = false; renderAll();
   });
   document.getElementById("status-select").addEventListener("change", e => {
     state.status = e.target.value; state.quizIdx = 0; state.studyPage = 1; renderAll();
@@ -3793,6 +4543,7 @@ document.addEventListener("DOMContentLoaded", () => {
       onConfirm: () => {
         items.forEach(it => {
           delete state.records[it.id];
+          delete state.eliminated[it.id];
           if (typeof quizMultiDraft !== "undefined") delete quizMultiDraft[it.id];
         });
         state.quizIdx = 0;
@@ -3911,8 +4662,30 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Keyboard shortcuts in quiz mode
   document.addEventListener("keydown", e => {
-    if (state.mode !== "quiz") return;
     if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (state.mode === "flash") {
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        state.flashFlipped = !state.flashFlipped;
+        renderFlash();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        state.flashFlipped = !state.flashFlipped;
+        renderFlash();
+      } else if (e.key === "ArrowLeft") {
+        document.getElementById("btn-fc-prev")?.click();
+      } else if (e.key === "ArrowRight") {
+        document.getElementById("btn-fc-next")?.click();
+      } else if (e.key === "1" && state.flashFlipped) {
+        document.getElementById("btn-fc-again")?.click();
+      } else if (e.key === "2" && state.flashFlipped) {
+        document.getElementById("btn-fc-known")?.click();
+      } else if (e.key.toLowerCase() === "b") {
+        document.getElementById("btn-fc-bm")?.click();
+      }
+      return;
+    }
+    if (state.mode !== "quiz") return;
     if (e.key === "ArrowLeft") document.getElementById("btn-prev")?.click();
     else if (e.key === "ArrowRight") document.getElementById("btn-next")?.click();
     else if (e.key.toLowerCase() === "b") document.getElementById("btn-bm")?.click();
@@ -3976,7 +4749,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <!-- NATIVE BOTTOM TAB BAR (Mobile & Tablet) -->
 <nav id="bottom-tab-bar" class="app-bottom-bar lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200">
-  <div class="max-w-lg mx-auto grid grid-cols-4 px-1 pt-1.5 pb-1">
+  <div class="max-w-lg mx-auto grid grid-cols-5 px-1 pt-1.5 pb-1">
     <button type="button" data-mode="quiz" class="app-tab-btn is-active flex flex-col items-center justify-center gap-0.5 py-1 text-slate-500">
       <span class="tab-pill px-3 py-1 rounded-full">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -3988,6 +4761,12 @@ document.addEventListener("DOMContentLoaded", () => {
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
       </span>
       <span class="text-[10px] font-bold">기출·해설</span>
+    </button>
+    <button type="button" data-mode="flash" class="app-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-slate-500">
+      <span class="tab-pill px-3 py-1 rounded-full">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      </span>
+      <span class="text-[10px] font-bold">암기카드</span>
     </button>
     <button type="button" data-mode="mock" class="app-tab-btn flex flex-col items-center justify-center gap-0.5 py-1 text-slate-500">
       <span class="tab-pill px-3 py-1 rounded-full">
