@@ -1082,19 +1082,53 @@
     gap: 6px;
   }
   .term-part-grid {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
     padding: 3px;
     border-radius: 12px;
-    background: rgba(241, 245, 249, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(241, 245, 249, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
   }
   html.dark .term-part-grid {
-    background: rgba(15, 23, 42, 0.55);
+    background: rgba(15, 23, 42, 0.58);
     border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  }
+  .term-part-grid > .lg-glass-slider {
+    border-radius: 9px !important;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(238, 242, 255, 0.80) 100%
+    ) !important;
+    border: 1px solid rgba(99, 102, 241, 0.36) !important;
+    backdrop-filter: blur(16px) saturate(200%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(200%) !important;
+    box-shadow:
+      0 4px 12px -3px rgba(79, 70, 229, 0.22),
+      0 1px 2px rgba(15, 23, 42, 0.06),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+      inset 0 -1px 0 rgba(99, 102, 241, 0.12) !important;
+  }
+  html.dark .term-part-grid > .lg-glass-slider {
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.42) 0%,
+      rgba(99, 102, 241, 0.28) 100%
+    ) !important;
+    border: 1px solid rgba(165, 180, 252, 0.50) !important;
+    box-shadow:
+      0 4px 14px -3px rgba(79, 70, 229, 0.48),
+      inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
   }
   .term-part-btn {
+    position: relative;
+    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1107,13 +1141,13 @@
     font-size: 11.5px;
     font-weight: 800;
     letter-spacing: -0.02em;
-    transition: all 0.16s ease;
+    transition: color 0.22s ease, background-color 0.18s ease;
     cursor: pointer;
     white-space: nowrap;
   }
-  .term-part-btn:hover {
+  .term-part-btn:not(.is-active):hover {
     color: #1e293b;
-    background: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.45);
   }
   .term-part-btn .term-cnt {
     font-size: 10px;
@@ -1123,12 +1157,13 @@
     background: rgba(148, 163, 184, 0.2);
     color: #64748b;
     font-variant-numeric: tabular-nums;
+    transition: background-color 0.22s ease, color 0.22s ease;
   }
   .term-part-btn.is-active {
-    background: #ffffff;
-    border-color: rgba(99, 102, 241, 0.35);
+    background: transparent !important;
+    border-color: transparent !important;
     color: #4338ca;
-    box-shadow: 0 2px 6px -1px rgba(79, 70, 229, 0.18);
+    box-shadow: none !important;
   }
   .term-part-btn.is-active .term-cnt {
     background: rgba(79, 70, 229, 0.14);
@@ -1137,14 +1172,15 @@
   html.dark .term-part-btn {
     color: #94a3b8;
   }
-  html.dark .term-part-btn:hover {
+  html.dark .term-part-btn:not(.is-active):hover {
     color: #f8fafc;
-    background: rgba(51, 65, 105, 0.55);
+    background: rgba(51, 65, 105, 0.42);
   }
   html.dark .term-part-btn.is-active {
-    background: rgba(79, 70, 229, 0.35);
-    border-color: rgba(129, 140, 248, 0.55);
+    background: transparent !important;
+    border-color: transparent !important;
     color: #ffffff;
+    box-shadow: none !important;
   }
   html.dark .term-part-btn.is-active .term-cnt {
     background: rgba(255, 255, 255, 0.22);
@@ -1252,6 +1288,105 @@
     background: rgba(15, 23, 42, 0.5);
   }
   /* TERM_SELECTOR_CSS_END */
+
+/* Exam Schedule Calendar inside Notice Modal */
+.exam-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+.exam-cal-dow {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 0.25rem 0;
+  color: #64748b;
+}
+.exam-cal-dow.is-sat { color: #2563eb; }
+.exam-cal-dow.is-sun { color: #e11d48; }
+html.dark .exam-cal-dow { color: #94a3b8; }
+html.dark .exam-cal-dow.is-sat { color: #60a5fa; }
+html.dark .exam-cal-dow.is-sun { color: #fb7185; }
+
+.exam-cal-cell {
+  position: relative;
+  min-height: 58px;
+  padding: 0.35rem 0.3rem;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  background: rgba(248, 250, 252, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+@media (min-width: 640px) {
+  .exam-cal-cell { min-height: 76px; padding: 0.45rem 0.45rem; }
+}
+html.dark .exam-cal-cell {
+  border-color: rgba(148, 163, 184, 0.18);
+  background: rgba(15, 23, 42, 0.42);
+}
+.exam-cal-cell.is-in-period {
+  background: rgba(238, 242, 255, 0.48);
+  border-color: rgba(165, 180, 252, 0.55);
+}
+html.dark .exam-cal-cell.is-in-period {
+  background: rgba(49, 46, 129, 0.22);
+  border-color: rgba(129, 140, 248, 0.28);
+}
+.exam-cal-cell.has-exam {
+  cursor: pointer;
+  background: linear-gradient(155deg, #eef2ff 0%, #ffffff 100%);
+  border-color: #a5b4fc;
+}
+.exam-cal-cell.has-exam:hover {
+  transform: translateY(-1px);
+  border-color: #6366f1;
+  box-shadow: 0 4px 12px -2px rgba(99, 102, 241, 0.2);
+}
+html.dark .exam-cal-cell.has-exam {
+  background: linear-gradient(155deg, rgba(67, 56, 202, 0.34) 0%, rgba(30, 41, 59, 0.72) 100%);
+  border-color: rgba(129, 140, 248, 0.52);
+}
+.exam-cal-cell.is-selected {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35) !important;
+  background: linear-gradient(155deg, #e0e7ff 0%, #eef2ff 100%) !important;
+}
+html.dark .exam-cal-cell.is-selected {
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.42) !important;
+  background: linear-gradient(155deg, rgba(79, 70, 229, 0.48) 0%, rgba(49, 46, 129, 0.45) 100%) !important;
+}
+.exam-cal-cell.is-today {
+  border-color: #10b981;
+}
+html.dark .exam-cal-cell.is-today {
+  border-color: #34d399;
+}
+.exam-cal-chip {
+  font-size: 9.5px;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #3730a3;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(165, 180, 252, 0.65);
+  border-radius: 5px;
+  padding: 1px 4px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.dark .exam-cal-chip {
+  color: #e0e7ff;
+  background: rgba(15, 23, 42, 0.55);
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
 </style>
 <!-- PDF_HUB_CSS_START -->
 <style>
@@ -1837,9 +1972,297 @@ html.dark .mob-filter-chip {
       inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
   }
 /* === LUXURY LIQUID GLASS REFINEMENT END === */
+
+/* === CAU SPLASH LAUNCH ANIMATION START === */
+#cau-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 22% 18%, rgba(99, 102, 241, 0.22), transparent 46%),
+              radial-gradient(circle at 80% 78%, rgba(20, 184, 166, 0.20), transparent 48%),
+              linear-gradient(145deg, rgba(244, 247, 255, 0.96) 0%, rgba(235, 241, 255, 0.94) 100%);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s ease;
+  cursor: pointer;
+  overflow: hidden;
+}
+html.dark #cau-splash-overlay {
+  background: radial-gradient(circle at 22% 18%, rgba(99, 102, 241, 0.28), transparent 46%),
+              radial-gradient(circle at 80% 78%, rgba(45, 212, 191, 0.18), transparent 48%),
+              linear-gradient(145deg, rgba(7, 13, 28, 0.97) 0%, rgba(13, 22, 44, 0.95) 100%);
+}
+#cau-splash-overlay.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#cau-splash-overlay.is-leaving .cau-splash-stage {
+  transform: scale(1.06) translateY(-6px);
+  opacity: 0;
+  filter: blur(6px);
+}
+.cau-splash-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(56px);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: cauSplashOrbFloat 4s ease-in-out infinite alternate;
+}
+.cau-splash-orb-1 {
+  width: 260px; height: 260px;
+  top: 12%; left: 18%;
+  background: rgba(99, 102, 241, 0.36);
+}
+.cau-splash-orb-2 {
+  width: 240px; height: 240px;
+  bottom: 14%; right: 18%;
+  background: rgba(20, 184, 166, 0.30);
+  animation-delay: -1.4s;
+}
+.cau-splash-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 2.25rem;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, filter 0.42s ease;
+}
+.cau-splash-icon-wrap {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  border-radius: 24px;
+  padding: 3px;
+  background: linear-gradient(140deg, rgba(255,255,255,0.95), rgba(129,140,248,0.45), rgba(45,212,191,0.5));
+  box-shadow: 0 20px 44px -10px rgba(79, 70, 229, 0.38), 0 0 0 1px rgba(255,255,255,0.65) inset;
+  opacity: 0;
+  transform: scale(0.72) translateY(18px);
+  animation: cauSplashIconIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+  overflow: hidden;
+}
+html.dark .cau-splash-icon-wrap {
+  background: linear-gradient(140deg, rgba(165,180,252,0.55), rgba(99,102,241,0.35), rgba(45,212,191,0.45));
+  box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.65), 0 0 30px rgba(99, 102, 241, 0.35);
+}
+.cau-splash-icon-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 21px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #14b8a6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cau-splash-icon-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.cau-splash-icon-fallback {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+.cau-splash-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.65) 48%, transparent 72%);
+  transform: translateX(-140%);
+  animation: cauSplashShine 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.32s forwards;
+  pointer-events: none;
+}
+.cau-splash-title-row {
+  margin-top: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  animation: cauSplashTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+.cau-splash-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+}
+html.dark .cau-splash-title {
+  color: #f8fafc;
+}
+.cau-splash-ver {
+  padding: 0.16rem 0.52rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #4338ca;
+  background: rgba(99, 102, 241, 0.13);
+  border: 1px solid rgba(99, 102, 241, 0.28);
+}
+html.dark .cau-splash-ver {
+  color: #c7d2fe;
+  background: rgba(99, 102, 241, 0.24);
+  border-color: rgba(165, 180, 252, 0.35);
+}
+.cau-splash-sub {
+  margin-top: 0.35rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  letter-spacing: -0.01em;
+  opacity: 0;
+  transform: translateY(10px);
+  filter: blur(4px);
+  animation: cauSplashTextIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
+}
+html.dark .cau-splash-sub {
+  color: #94a3b8;
+}
+.cau-splash-bar-track {
+  margin-top: 1.25rem;
+  width: 148px;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.26);
+  overflow: hidden;
+  opacity: 0;
+  animation: cauSplashFadeIn 0.35s ease 0.35s forwards;
+}
+.cau-splash-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 52%, #14b8a6 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: cauSplashBar 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.36s forwards;
+}
+body.cau-app-entering header.app-header,
+body.cau-app-entering main {
+  animation: cauAppReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+body.cau-app-entering main {
+  animation-delay: 0.06s;
+}
+@keyframes cauSplashIconIn {
+  0% { opacity: 0; transform: scale(0.72) translateY(18px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes cauSplashShine {
+  0% { transform: translateX(-140%); }
+  100% { transform: translateX(140%); }
+}
+@keyframes cauSplashTextIn {
+  0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@keyframes cauSplashFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes cauSplashBar {
+  0% { transform: scaleX(0.05); }
+  65% { transform: scaleX(0.78); }
+  100% { transform: scaleX(1); }
+}
+@keyframes cauSplashOrbFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(16px, -12px, 0) scale(1.08); }
+}
+@keyframes cauAppReveal {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #cau-splash-overlay, .cau-splash-stage, .cau-splash-icon-wrap, .cau-splash-title-row, .cau-splash-sub, .cau-splash-bar-fill, body.cau-app-entering header.app-header, body.cau-app-entering main {
+    animation: none !important;
+    transition-duration: 0.15s !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+/* === CAU SPLASH LAUNCH ANIMATION END === */
+
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
+<!-- CAU_SPLASH_START -->
+<div id="cau-splash-overlay" role="status" aria-label="CAU Archive 시작 중" title="클릭하면 바로 시작합니다">
+  <div class="cau-splash-orb cau-splash-orb-1" aria-hidden="true"></div>
+  <div class="cau-splash-orb cau-splash-orb-2" aria-hidden="true"></div>
+  <div class="cau-splash-stage">
+    <div class="cau-splash-icon-wrap">
+      <div class="cau-splash-icon-inner" id="cau-splash-icon-box">
+        <span class="cau-splash-icon-fallback">CAU</span>
+      </div>
+      <div class="cau-splash-shine" aria-hidden="true"></div>
+    </div>
+    <div class="cau-splash-title-row">
+      <span class="cau-splash-title">CAU Archive</span>
+      <span class="cau-splash-ver">v2.20</span>
+    </div>
+    <p class="cau-splash-sub">중앙대학교 의과대학 기출 · N제 학습센터</p>
+    <div class="cau-splash-bar-track" aria-hidden="true">
+      <div class="cau-splash-bar-fill"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function initCauLaunchSplash() {
+  const overlay = document.getElementById("cau-splash-overlay");
+  if (!overlay) return;
+  try {
+    const iconLink = document.querySelector('link[rel="icon"]');
+    const iconBox = document.getElementById("cau-splash-icon-box");
+    if (iconLink && iconLink.href && iconBox) {
+      const img = document.createElement("img");
+      img.src = iconLink.href;
+      img.alt = "CAU Archive";
+      img.decoding = "async";
+      iconBox.innerHTML = "";
+      iconBox.appendChild(img);
+    }
+  } catch (e) {}
+
+  let dismissed = false;
+  const dismiss = () => {
+    if (dismissed) return;
+    dismissed = true;
+    document.body.classList.add("cau-app-entering");
+    overlay.classList.add("is-leaving");
+    setTimeout(() => {
+      overlay.remove();
+      setTimeout(() => document.body.classList.remove("cau-app-entering"), 650);
+    }, 520);
+  };
+
+  overlay.addEventListener("click", dismiss, { once: true });
+
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const duration = reduced ? 160 : 1220;
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => setTimeout(dismiss, duration), { once: true });
+  } else {
+    setTimeout(dismiss, duration);
+  }
+  setTimeout(dismiss, 2400);
+})();
+</script>
+<!-- CAU_SPLASH_END -->
+
 <!-- LIQUID GLASS AMBIENT MESH BACKDROP -->
 <div class="lg-ambient-bg" aria-hidden="true">
   <div class="lg-orb lg-orb-1"></div>
@@ -1871,10 +2294,10 @@ html.dark .mob-filter-chip {
           <button type="button" data-mode="mock" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">모의고사</button>
           <button type="button" data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">오답·북마크</button>
           <span class="w-px h-3.5 bg-white/20 mx-0.5 shrink-0" aria-hidden="true"></span>
-          <button type="button" id="btn-open-notice" title="공지 (이용 가이드 · 업데이트)" class="mode-extra-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_DESK_START --><button type="button" id="btn-open-pdf-hub" title="기출분석서 · 실전 N제 PDF 다운로드" class="mode-extra-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-200 hover:text-white whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_DESK_END -->
+          <button type="button" id="btn-open-notice" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="mode-extra-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_DESK_START --><button type="button" id="btn-open-pdf-hub" title="기출분석서 · 실전 N제 PDF 다운로드" class="mode-extra-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-200 hover:text-white whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_DESK_END -->
         </nav>
         <!-- Tablet Notice Fallback (visible when #mode-tabs is hidden and mobile 2nd row is hidden) -->
-        <button type="button" id="btn-open-notice-tab" title="공지 (이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center gap-1 app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
+        <button type="button" id="btn-open-notice-tab" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center gap-1 app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
         <button type="button" id="btn-cloud-auth" title="클라우드 동기화 및 로그인" class="inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-300/35 text-[11px] sm:text-xs font-semibold text-white transition whitespace-nowrap">
           <span id="cloud-auth-dot" class="w-2 h-2 rounded-full bg-slate-300/80 shrink-0"></span>
           <span id="cloud-auth-lbl">로그인</span>
@@ -5209,17 +5632,58 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
         <h3 class="text-base font-extrabold text-slate-900">CAU Archive 공지</h3>
-        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,311문항)</p>
+        <p class="text-xs text-slate-500 mt-0.5">시험 일정 · 이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,311문항)</p>
       </div>
       <button type="button" id="btn-close-notice" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
     </div>
     <div class="px-5 pt-3 pb-2 border-b border-slate-200 bg-slate-50/70 flex items-center shrink-0">
       <div id="notice-tabs" class="inline-flex items-center gap-1">
-        <button type="button" id="notice-tab-guide" class="is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800">이용 가이드</button>
+        <button type="button" id="notice-tab-schedule" class="is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800">시험 일정</button>
+        <button type="button" id="notice-tab-guide" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900">이용 가이드</button>
         <button type="button" id="notice-tab-updates" class="px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900">업데이트</button>
       </div>
     </div>
-    <div id="notice-panel-guide" class="flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+    <div id="notice-panel-schedule" class="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
+      <!-- Period Banner -->
+      <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-indigo-50 via-violet-50/70 to-emerald-50/70 border border-indigo-200/80 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white">기말고사</span>
+            <h4 class="text-sm font-extrabold text-slate-900">2026년 12월 15일(화) ~ 12월 21일(월)</h4>
+          </div>
+          <p class="text-[11px] text-slate-600 mt-1">총 4일간 12과목 응시 · 달력 날짜를 클릭해 일별 시간표를 확인하거나 과목을 눌러 바로 학습하세요.</p>
+        </div>
+        <span id="exam-cal-status-badge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-white/90 text-indigo-700 border border-indigo-200 shrink-0">총 12과목</span>
+      </div>
+
+      <!-- 2-Week Calendar Grid -->
+      <div class="p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-slate-200 space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <span class="text-xs font-extrabold text-slate-800">2026년 12월 기말고사 캘린더</span>
+          <div class="flex items-center gap-2 text-[10px] text-slate-500">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-indigo-500"></span>시험일</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>오늘</span>
+          </div>
+        </div>
+        <div class="exam-cal-grid">
+          <div class="exam-cal-dow">월</div>
+          <div class="exam-cal-dow">화</div>
+          <div class="exam-cal-dow">수</div>
+          <div class="exam-cal-dow">목</div>
+          <div class="exam-cal-dow">금</div>
+          <div class="exam-cal-dow is-sat">토</div>
+          <div class="exam-cal-dow is-sun">일</div>
+        </div>
+        <div id="exam-cal-cells" class="exam-cal-grid"></div>
+      </div>
+
+      <!-- Day Filter Pills -->
+      <div id="exam-day-filters" class="flex items-center gap-1.5 flex-wrap"></div>
+
+      <!-- Detailed Daily Timetable Cards -->
+      <div id="exam-schedule-list" class="space-y-3"></div>
+    </div>
+    <div id="notice-panel-guide" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <section class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
         <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. 5가지 학습 모드 안내</h4>
         <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-4">
@@ -5257,7 +5721,23 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.19 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.20 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.17</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">시험 일정 캘린더 · 학기별 2단 선택 &amp; 리퀴드 글라스 UI 고도화 · 채점 엔진 개선</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>시험 일정 캘린더 탭 신설</strong>: 공지 모달에 <strong>시험 일정</strong> 탭을 추가해 2026년 12월 기말고사 월간 달력과 과목별 시험 시간·장소·강의실 정보를 한눈에 확인할 수 있습니다.</li>
+          <li><strong>학년·학기·시험 구분 2단 선택 UI 및 글라스 애니메이션</strong>: 과목 선택 패널을 <strong>예과 1·2학년 1·2학기</strong> × <strong>중간고사 / 기말고사</strong> 2단 구조로 확장하고, 중간·기말고사 전환 토글에 리퀴드 글라스 슬라이딩 애니메이션을 적용했습니다.</li>
+          <li><strong>리퀴드 글라스 헤더·탭 디자인 정교화</strong>: 상단 헤더, 모드 전환 탭, 필터 바의 스모크드 글라스 질감과 반사광을 다듬어 라이트·다크 모드 모두에서 가독성과 통일감을 높였습니다.</li>
+          <li><strong>앱 진입 리퀴드 글라스 스플래시 애니메이션</strong>: 앱 실행 시 신규 CAU Archive 아이콘과 버전 배지가 부드럽게 등장한 뒤 본 화면으로 전환되는 네이티브 스타일 인트로 애니메이션을 적용했습니다.</li>
+          <li><strong>앱 아이콘(PWA · 파비콘) 리뉴얼</strong>: 홈 화면 설치(iOS·Android·PC) 및 브라우저 탭에 표시되는 신규 고해상도 앱 아이콘(180·192·512px)을 적용했습니다.</li>
+          <li><strong>PhysioEx 선택 오류 수정 및 단답형 채점 보강</strong>: 세포 구조와 기능 실험 (2) PhysioEx 문항의 선택지 처리 버그를 수정하고, 다중 빈칸·순서 무관 단답형 문항의 정답 데이터와 자동 채점 파서를 개선했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.19</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">계정 로그인 및 학습 기록 클라우드 동기화 지원 (Supabase 연동)</h4>
@@ -5708,28 +6188,37 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("btn-close-settings")?.addEventListener("click", () => setBack?.classList.add("hidden"));
 
     const noticeBack = document.getElementById("notice-sheet-backdrop");
+    const tabSchedule = document.getElementById("notice-tab-schedule");
     const tabGuide = document.getElementById("notice-tab-guide");
     const tabUpdates = document.getElementById("notice-tab-updates");
+    const panelSchedule = document.getElementById("notice-panel-schedule");
     const panelGuide = document.getElementById("notice-panel-guide");
     const panelUpdates = document.getElementById("notice-panel-updates");
+    const activeTabCls = "is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800";
+    const idleTabCls = "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900";
     const switchNoticeTab = (tab) => {
+      const isSched = tab === "schedule";
       const isGuide = tab === "guide";
+      const isUpd = tab === "updates";
+      panelSchedule?.classList.toggle("hidden", !isSched);
       panelGuide?.classList.toggle("hidden", !isGuide);
-      panelUpdates?.classList.toggle("hidden", isGuide);
-      if (tabGuide) tabGuide.className = isGuide
-        ? "is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800"
-        : "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900";
-      if (tabUpdates) tabUpdates.className = !isGuide
-        ? "is-active px-3.5 py-1.5 rounded-full text-xs font-bold text-indigo-800"
-        : "px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-slate-900";
+      panelUpdates?.classList.toggle("hidden", !isUpd);
+      if (tabSchedule) tabSchedule.className = isSched ? activeTabCls : idleTabCls;
+      if (tabGuide) tabGuide.className = isGuide ? activeTabCls : idleTabCls;
+      if (tabUpdates) tabUpdates.className = isUpd ? activeTabCls : idleTabCls;
+      if (isSched && typeof window.renderExamScheduleCalendar === "function") {
+        window.renderExamScheduleCalendar();
+      }
       if (window.syncGlassSliders) requestAnimationFrame(() => window.syncGlassSliders(false));
     };
-    const openNotice = (tab = "guide") => { switchNoticeTab(tab); noticeBack?.classList.remove("hidden"); };
+    const openNotice = (tab = "schedule") => { switchNoticeTab(tab); noticeBack?.classList.remove("hidden"); };
     const closeNotice = () => noticeBack?.classList.add("hidden");
-    document.getElementById("btn-open-notice")?.addEventListener("click", () => openNotice("guide"));
-    document.getElementById("btn-open-notice-tab")?.addEventListener("click", () => openNotice("guide"));
-    document.getElementById("btn-open-notice-mob")?.addEventListener("click", () => openNotice("guide"));
+    window.closeNoticeSheet = closeNotice;
+    document.getElementById("btn-open-notice")?.addEventListener("click", () => openNotice("schedule"));
+    document.getElementById("btn-open-notice-tab")?.addEventListener("click", () => openNotice("schedule"));
+    document.getElementById("btn-open-notice-mob")?.addEventListener("click", () => openNotice("schedule"));
     document.getElementById("btn-close-notice")?.addEventListener("click", closeNotice);
+    tabSchedule?.addEventListener("click", () => switchNoticeTab("schedule"));
     tabGuide?.addEventListener("click", () => switchNoticeTab("guide"));
     tabUpdates?.addEventListener("click", () => switchNoticeTab("updates"));
     noticeBack?.addEventListener("click", e => { if (e.target === noticeBack) closeNotice(); });
@@ -5928,6 +6417,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const noticeTabs = document.getElementById("notice-tabs");
     if (noticeTabs) {
       updateSlider("notice-tabs", noticeTabs, "button.is-active", { immediate });
+    }
+
+    const deskTermPart = document.querySelector("#term-selector .term-part-grid");
+    if (deskTermPart) {
+      updateSlider("term-part-desk", deskTermPart, ".term-part-btn.is-active", { immediate });
+    }
+    const mobTermPart = document.querySelector("#mobile-term-selector .term-part-grid");
+    if (mobTermPart) {
+      updateSlider("term-part-mob", mobTermPart, ".term-part-btn.is-active", { immediate });
     }
   }
 
@@ -7030,6 +7528,241 @@ function initSupabaseSync() {
     sbSyncMerge();
   }
 }
+
+
+// === FINAL EXAM SCHEDULE CALENDAR ===
+const EXAM_SCHEDULE_DATA = [
+  {
+    date: "2026-12-15",
+    label: "12/15 (화)",
+    shortLabel: "12/15(화)",
+    dayNum: 15,
+    exams: [
+      { time: "10:00 ~ 10:50", name: "면역학개론", shortName: "면역학", subjectId: "immuno" },
+      { time: "11:00 ~ 11:50", name: "의생명과학", shortName: "의생명", subjectId: "bmed" }
+    ]
+  },
+  {
+    date: "2026-12-17",
+    label: "12/17 (목)",
+    shortLabel: "12/17(목)",
+    dayNum: 17,
+    exams: [
+      { time: "09:00 ~ 10:00", name: "기초해부학", shortName: "해부학", subjectId: "anat" },
+      { time: "11:00 ~ 12:30", name: "의사와사회 (4)", shortName: "의사사회", subjectId: "behav" },
+      { time: "13:00 ~ 15:00", name: "기초통계학", shortName: "통계학", subjectId: "stat" },
+      { time: "16:00 ~ 18:00", name: "세포구조와 기능 (2)", shortName: "세구기", subjectId: "segugi" },
+      { time: "18:00 ~ 19:00", name: "세포 구조와 기능 실험 (2)", shortName: "세구기실", subjectId: "segugisil2" }
+    ]
+  },
+  {
+    date: "2026-12-18",
+    label: "12/18 (금)",
+    shortLabel: "12/18(금)",
+    dayNum: 18,
+    exams: [
+      { time: "15:00 ~ 16:00", name: "영양학", shortName: "영양학", subjectId: "nutrition" }
+    ]
+  },
+  {
+    date: "2026-12-21",
+    label: "12/21 (월)",
+    shortLabel: "12/21(월)",
+    dayNum: 21,
+    exams: [
+      { time: "09:00 ~ 10:00", name: "의과학자를 위한 실험방법론", shortName: "의실방", subjectId: "euisil" },
+      { time: "10:00 ~ 11:00", name: "의학영어 (2)", shortName: "의학영어", subjectId: "medeng" },
+      { time: "13:00 ~ 13:50", name: "약물오남용", shortName: "약물오남용", subjectId: "drug" },
+      { time: "14:00 ~ 15:00", name: "기초병리학", shortName: "병리학", subjectId: "path" }
+    ]
+  }
+];
+
+let examCalSelectedDate = "all";
+
+function getLocalIsoDate() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function getExamDayDiff(targetIso, todayIso) {
+  const t1 = new Date(targetIso + "T00:00:00");
+  const t2 = new Date(todayIso + "T00:00:00");
+  return Math.round((t1 - t2) / 86400000);
+}
+
+function jumpToExamSubject(subjectId) {
+  if (!subjectId || !SUBJ_MAP[subjectId] || LOCKED_SUBJECTS.has(subjectId)) return;
+  state.examTerm = "p2_final";
+  state.subjectId = subjectId;
+  state.unit = "all";
+  state.quizIdx = 0;
+  state.studyPage = 1;
+  if (typeof window.closeNoticeSheet === "function") window.closeNoticeSheet();
+  if (typeof renderAll === "function") renderAll();
+  if (typeof showToast === "function") showToast(`${SUBJ_MAP[subjectId].name} 과목으로 이동했습니다.`);
+}
+
+function renderExamScheduleCalendar() {
+  const cellsEl = document.getElementById("exam-cal-cells");
+  const filtersEl = document.getElementById("exam-day-filters");
+  const listEl = document.getElementById("exam-schedule-list");
+  const statusBadge = document.getElementById("exam-cal-status-badge");
+  if (!cellsEl || !filtersEl || !listEl) return;
+
+  const todayIso = getLocalIsoDate();
+  const byDate = {};
+  EXAM_SCHEDULE_DATA.forEach(d => { byDate[d.date] = d; });
+
+  // Update status badge
+  if (statusBadge) {
+    if (todayIso < "2026-12-15") {
+      const diff = getExamDayDiff("2026-12-15", todayIso);
+      statusBadge.textContent = `기말고사 D-${diff}`;
+    } else if (todayIso <= "2026-12-21") {
+      statusBadge.textContent = byDate[todayIso]
+        ? `오늘 시험 (${byDate[todayIso].exams.length}과목)`
+        : "기말고사 기간 진행 중";
+    } else {
+      statusBadge.textContent = "총 12과목 · 일정 완료";
+    }
+  }
+
+  // Render 14 calendar cells: Mon 2026-12-14 .. Sun 2026-12-27
+  const calHtml = [];
+  for (let day = 14; day <= 27; day++) {
+    const iso = `2026-12-${String(day).padStart(2, "0")}`;
+    const entry = byDate[iso];
+    const isToday = iso === todayIso;
+    const isInPeriod = day >= 15 && day <= 21;
+    const isSelected = examCalSelectedDate === iso;
+    const dowIdx = (day - 14) % 7; // 0=Mon .. 5=Sat, 6=Sun
+    const numColor = dowIdx === 5 ? "text-blue-600" : dowIdx === 6 ? "text-rose-500" : "text-slate-700";
+
+    const classes = ["exam-cal-cell"];
+    if (isInPeriod) classes.push("is-in-period");
+    if (entry) classes.push("has-exam");
+    if (isToday) classes.push("is-today");
+    if (isSelected) classes.push("is-selected");
+
+    const topRow = `
+      <div class="w-full flex items-center justify-between gap-1">
+        <span class="text-xs font-extrabold ${entry ? "text-indigo-900" : numColor}">${day}</span>
+        ${isToday ? '<span class="px-1 py-0.2 rounded text-[9px] font-extrabold bg-emerald-500 text-white leading-tight">오늘</span>' : ""}
+      </div>
+    `;
+
+    let bodyRow = "";
+    if (entry) {
+      const previewChips = entry.exams.slice(0, 2).map(ex => `<div class="exam-cal-chip hidden sm:block">${escHtml(ex.shortName)}</div>`).join("");
+      const moreTxt = entry.exams.length > 2 ? `<div class="hidden sm:block text-[9px] font-bold text-indigo-600 pl-0.5">+${entry.exams.length - 2}과목</div>` : "";
+      bodyRow = `
+        <div class="w-full space-y-0.5 mt-1">
+          <div class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9.5px] font-extrabold bg-indigo-600 text-white sm:hidden">${entry.exams.length}과목</div>
+          ${previewChips}
+          ${moreTxt}
+        </div>
+      `;
+    } else if (isInPeriod) {
+      bodyRow = `<div class="text-[9.5px] text-slate-400 font-medium hidden sm:block">시험 없음</div>`;
+    }
+
+    if (entry) {
+      calHtml.push(`<button type="button" data-exam-date="${iso}" class="${classes.join(" ")}">${topRow}${bodyRow}</button>`);
+    } else {
+      calHtml.push(`<div class="${classes.join(" ")}">${topRow}${bodyRow}</div>`);
+    }
+  }
+  cellsEl.innerHTML = calHtml.join("");
+
+  cellsEl.querySelectorAll("button[data-exam-date]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const dt = btn.dataset.examDate;
+      examCalSelectedDate = (examCalSelectedDate === dt) ? "all" : dt;
+      renderExamScheduleCalendar();
+    });
+  });
+
+  // Render filter pills
+  const filterItems = [{ date: "all", text: "전체 일정 (4일)" }].concat(
+    EXAM_SCHEDULE_DATA.map(d => ({ date: d.date, text: `${d.shortLabel} · ${d.exams.length}` }))
+  );
+  filtersEl.innerHTML = filterItems.map(f => {
+    const active = examCalSelectedDate === f.date;
+    const cls = active
+      ? "px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-600 text-white shadow-sm"
+      : "px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200";
+    return `<button type="button" data-filter-date="${f.date}" class="${cls} transition">${f.text}</button>`;
+  }).join("");
+
+  filtersEl.querySelectorAll("button[data-filter-date]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      examCalSelectedDate = btn.dataset.filterDate;
+      renderExamScheduleCalendar();
+    });
+  });
+
+  // Render daily schedule cards
+  const visibleDays = examCalSelectedDate === "all"
+    ? EXAM_SCHEDULE_DATA
+    : EXAM_SCHEDULE_DATA.filter(d => d.date === examCalSelectedDate);
+
+  listEl.innerHTML = visibleDays.map(day => {
+    const diff = getExamDayDiff(day.date, todayIso);
+    let badgeHtml = "";
+    if (diff === 0) {
+      badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">오늘 시험</span>`;
+    } else if (diff > 0) {
+      badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">D-${diff}</span>`;
+    } else {
+      badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/80 text-slate-600">종료</span>`;
+    }
+
+    const rowsHtml = day.exams.map(ex => {
+      const isLocked = LOCKED_SUBJECTS.has(ex.subjectId);
+      const hasSubj = !!SUBJ_MAP[ex.subjectId];
+      const actionHtml = (hasSubj && !isLocked)
+        ? `<button type="button" data-jump-subj="${ex.subjectId}" class="app-press px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-bold whitespace-nowrap shrink-0 transition">학습하기 →</button>`
+        : `<span class="px-2 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold whitespace-nowrap shrink-0">잠금 과목</span>`;
+      return `
+        <div class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-white border border-slate-200/90 hover:border-indigo-200 transition">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 min-w-0">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-[11px] font-bold whitespace-nowrap w-fit">${escHtml(ex.time)}</span>
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escHtml(ex.name)}</span>
+          </div>
+          ${actionHtml}
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <section class="p-3.5 rounded-2xl bg-slate-50/90 border ${diff === 0 ? "border-emerald-300 ring-1 ring-emerald-200" : "border-slate-200"} space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-extrabold text-slate-900">${escHtml(day.label)}</span>
+            <span class="text-[11px] font-bold text-indigo-600">${day.exams.length}과목</span>
+          </div>
+          ${badgeHtml}
+        </div>
+        <div class="space-y-1.5">
+          ${rowsHtml}
+        </div>
+      </section>
+    `;
+  }).join("");
+
+  listEl.querySelectorAll("button[data-jump-subj]").forEach(btn => {
+    btn.addEventListener("click", () => jumpToExamSubject(btn.dataset.jumpSubj));
+  });
+}
+
+window.renderExamScheduleCalendar = renderExamScheduleCalendar;
+document.addEventListener("DOMContentLoaded", () => {
+  renderExamScheduleCalendar();
+});
 
 </script>
 </body>
