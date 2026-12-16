@@ -3569,7 +3569,7 @@ function renderQuiz() {
         return `
           <div class="flex items-center gap-2">
             <span class="min-w-[2.5rem] px-2.5 py-2 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 text-center shrink-0">${escHtml(sl.label)}</span>
-            <input type="text" data-si="${i}" value="${escHtml(savedVals[i])}" placeholder="답안 ${escHtml(sl.label)} 입력 (단수형)" class="cbt-slot-input flex-1 px-3.5 py-2 rounded-xl border-2 text-sm focus:outline-none ${stCls}">
+            <input autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-lpignore="true" type="text" data-si="${i}" value="${escHtml(savedVals[i])}" placeholder="답안 ${escHtml(sl.label)} 입력 (단수형)" class="cbt-slot-input flex-1 px-3.5 py-2 rounded-xl border-2 text-sm focus:outline-none ${stCls}">
             ${badgeHtml}
           </div>`;
       }).join("");
@@ -3599,7 +3599,7 @@ function renderQuiz() {
       bodyHtml = `
         <div class="mt-4 space-y-2.5">
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="short-input" type="text" value="${escHtml(val)}" placeholder="정답을 단수형으로 입력하세요 (Enter · 서술형은 '정답 보기' 활용)" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
+            <input autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-lpignore="true" id="short-input" type="text" value="${escHtml(val)}" placeholder="정답을 단수형으로 입력하세요 (Enter · 서술형은 '정답 보기' 활용)" class="flex-1 px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500">
             <button type="button" id="btn-check-short" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shrink-0">채점하기</button>
             <button type="button" id="btn-reveal-short" class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold shrink-0">정답 보기</button>
           </div>
@@ -4428,11 +4428,11 @@ function renderMock() {
             ${mkSpec.slots.map((sl, i) => `
               <div class="flex items-center gap-2">
                 <span class="min-w-[2.5rem] px-2.5 py-2 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700 text-center shrink-0">${escHtml(sl.label)}</span>
-                <input type="text" data-si="${i}" value="${escHtml(mkVals[i])}" placeholder="답안 ${escHtml(sl.label)} 입력 (단수형)" class="mk-cbt-slot flex-1 px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm focus:outline-none focus:border-indigo-500">
+                <input autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-lpignore="true" type="text" data-si="${i}" value="${escHtml(mkVals[i])}" placeholder="답안 ${escHtml(sl.label)} 입력 (단수형)" class="mk-cbt-slot flex-1 px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm focus:outline-none focus:border-indigo-500">
               </div>`).join("")}
           </div>`;
       } else {
-        inputHtml = `<div class="mt-4"><input id="mk-short" type="text" value="${escHtml(uAns || "")}" placeholder="정답을 단수형으로 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500"></div>`;
+        inputHtml = `<div class="mt-4"><input autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none" data-form-type="other" data-lpignore="true" id="mk-short" type="text" value="${escHtml(uAns || "")}" placeholder="정답을 단수형으로 입력하세요" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-sm focus:outline-none focus:border-indigo-500"></div>`;
       }
     }
 
