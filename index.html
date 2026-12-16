@@ -6218,6 +6218,7 @@ let sbSyncTimer = null;
 let sbSyncState = "idle"; // idle | syncing | synced | error
 let sbLastSyncText = "";
 let sbTableMissing = false;
+let sbLastError = "";
 
 function sbLoadSession() {
   try {
@@ -6334,12 +6335,17 @@ async function sbPullProgress() {
   });
   if (!res.ok) {
     const errText = await res.text();
-    if (res.status === 404 || errText.includes("PGRST205") || errText.includes("user_progress")) {
+    sbLastError = `HTTP ${res.status}: ${errText.slice(0, 220)}`;
+    if (res.status === 404 || errText.includes("PGRST205") || errText.includes("42P01")) {
       sbTableMissing = true;
+    } else {
+      sbTableMissing = false;
+    sbLastError = "";
     }
-    throw new Error(errText || `HTTP ${res.status}`);
+    throw new Error(sbLastError);
   }
   sbTableMissing = false;
+  sbLastError = "";
   const rows = await res.json();
   return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
 }
@@ -6369,12 +6375,16 @@ async function sbPushProgress(keepalive = false) {
     });
     if (!res.ok) {
       const errText = await res.text();
-      if (res.status === 404 || errText.includes("PGRST205") || errText.includes("user_progress")) {
+      sbLastError = `HTTP ${res.status}: ${errText.slice(0, 220)}`;
+      if (res.status === 404 || errText.includes("PGRST205") || errText.includes("42P01")) {
         sbTableMissing = true;
+      } else {
+        sbTableMissing = false;
       }
-      throw new Error(errText || `HTTP ${res.status}`);
+      throw new Error(sbLastError);
     }
     sbTableMissing = false;
+    sbLastError = "";
     sbSyncState = "synced";
     sbLastSyncText = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     sbUpdateUI();
@@ -6479,7 +6489,9 @@ function sbUpdateUI() {
     if (syncBadge) syncBadge.textContent = sbTableMissing ? "테이블 필요" : "오류";
     if (settingsDesc) settingsDesc.textContent = sbTableMissing ? `${email} · DB 테이블 생성 필요` : `${email} · 동기화 오류`;
     if (sbTableMissing) {
-      sbSetInlineMsg("cloud-loggedin-msg", "Supabase에 user_progress 테이블이 아직 없습니다. 안내된 SQL을 SQL Editor에서 실행해 주세요.", "warn");
+      sbSetInlineMsg("cloud-loggedin-msg", "Supabase에서 user_progress 테이블을 찾지 못했습니다. SQL 실행 후 스키마 캐시 새로고침(notify pgrst, 'reload schema';)이 필요할 수 있습니다. (" + (sbLastError || "404") + ")", "warn");
+    } else if (sbLastError) {
+      sbSetInlineMsg("cloud-loggedin-msg", "동기화 오류: " + sbLastError, "error");
     }
   } else {
     if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
