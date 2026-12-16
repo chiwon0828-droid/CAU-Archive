@@ -1617,6 +1617,10 @@ html.dark .mob-filter-chip {
         </nav>
         <!-- Tablet Notice Fallback (visible when #mode-tabs is hidden and mobile 2nd row is hidden) -->
         <button type="button" id="btn-open-notice-tab" title="공지 (이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center gap-1 app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
+        <button type="button" id="btn-cloud-auth" title="클라우드 동기화 및 로그인" class="inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-300/35 text-[11px] sm:text-xs font-semibold text-white transition whitespace-nowrap">
+          <span id="cloud-auth-dot" class="w-2 h-2 rounded-full bg-slate-300/80 shrink-0"></span>
+          <span id="cloud-auth-lbl">로그인</span>
+        </button>
         <button type="button" id="btn-app-settings" title="앱 설정 (테마 · 전체화면 · 글자 크기 · 백업)" class="inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-semibold text-slate-100 transition whitespace-nowrap">
           <svg class="w-3.5 h-3.5 opacity-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
           <span>설정</span>
@@ -1961,6 +1965,7 @@ function saveProgress() {
       flashStatus: state.flashStatus
     }));
   } catch (e) {}
+  if (typeof scheduleCloudSync === "function") scheduleCloudSync();
 }
 
 let toastTimer = null;
@@ -4356,6 +4361,7 @@ function closeModal() {
 // Init events
 document.addEventListener("DOMContentLoaded", () => {
   loadProgress();
+  if (typeof initSupabaseSync === "function") initSupabaseSync();
 
   document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.addEventListener("click", () => switchMode(btn.dataset.mode));
@@ -5122,6 +5128,14 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
 
     <div class="space-y-2.5">
+      <div class="flex items-center justify-between p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80">
+        <div class="min-w-0 pr-2">
+          <div class="text-xs font-bold text-indigo-950">클라우드 동기화 (Supabase)</div>
+          <div id="settings-cloud-desc" class="text-[11px] text-indigo-700/90 truncate">로그인되지 않음 · 로컬 저장만 사용</div>
+        </div>
+        <button type="button" id="btn-settings-cloud" class="app-press px-3 py-1.5 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-indigo-700 hover:bg-indigo-50 transition whitespace-nowrap shrink-0">계정·동기화</button>
+      </div>
+
       <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
         <div>
           <div class="text-xs font-bold text-slate-800">화면 테마</div>
@@ -5161,6 +5175,62 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="leading-relaxed"><strong>iPhone / iPad (Safari):</strong> 하단 공유 버튼 → <em>홈 화면에 추가</em></p>
       <p class="leading-relaxed"><strong>Android (Chrome):</strong> 우측 상단 메뉴(⋮) → <em>홈 화면에 추가 / 앱 설치</em></p>
       <p class="leading-relaxed"><strong>PC (Chrome / Edge):</strong> HTML 파일을 브라우저로 연 뒤 주소창 우측 <em>앱으로 설치</em> 또는 바로가기 만들기</p>
+    </div>
+  </div>
+</div>
+
+
+<!-- CLOUD AUTH & SYNC BOTTOM SHEET -->
+<div id="cloud-auth-backdrop" class="sheet-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+  <div class="sheet-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+    <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 sm:hidden"></div>
+    <div class="flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900">계정 및 클라우드 동기화</h3>
+        <p class="text-[11px] text-slate-500 mt-0.5">풀이 기록 · 북마크 · 개인 메모 · 플래시카드 자동 연동</p>
+      </div>
+      <button type="button" id="btn-close-cloud-auth" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
+    </div>
+
+    <!-- Logged-out View -->
+    <div id="cloud-logged-out-view" class="space-y-3">
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
+        <button type="button" id="cloud-tab-signin" class="py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">로그인</button>
+        <button type="button" id="cloud-tab-signup" class="py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">회원가입</button>
+      </div>
+      <form id="cloud-auth-form" class="space-y-2.5">
+        <div>
+          <label for="cloud-email" class="block text-[11px] font-bold text-slate-700 mb-1">이메일</label>
+          <input id="cloud-email" type="email" required autocomplete="email" placeholder="name@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="cloud-password" class="block text-[11px] font-bold text-slate-700 mb-1">비밀번호 (6자 이상)</label>
+          <input id="cloud-password" type="password" required minlength="6" autocomplete="current-password" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div id="cloud-auth-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+        <button type="submit" id="cloud-auth-submit" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">이메일로 로그인</button>
+      </form>
+      <p class="text-[11px] text-slate-500 leading-relaxed">로그인하면 현재 기기의 학습 기록이 계정에 병합·저장되며, 다른 기기에서 로그인 시 자동으로 이어서 학습할 수 있습니다.</p>
+    </div>
+
+    <!-- Logged-in View -->
+    <div id="cloud-logged-in-view" class="hidden space-y-3">
+      <div class="p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-emerald-900 truncate" id="cloud-user-email">-</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0" id="cloud-sync-badge">동기화됨</span>
+        </div>
+        <div class="text-[11px] text-emerald-800/80" id="cloud-last-sync">최근 동기화: -</div>
+      </div>
+      <div id="cloud-loggedin-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" id="btn-cloud-sync-now" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">지금 양방향 병합 동기화</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-cloud-push-overwrite" class="app-press px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700 hover:bg-slate-50">내 기기 → 서버 덮어쓰기</button>
+          <button type="button" id="btn-cloud-pull-overwrite" class="app-press px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-[11px] font-bold text-slate-700 hover:bg-slate-50">서버 → 내 기기 덮어쓰기</button>
+        </div>
+        <button type="button" id="btn-cloud-logout" class="app-press w-full py-2 rounded-xl border border-rose-200 bg-rose-50/70 text-xs font-bold text-rose-600 hover:bg-rose-100/70 transition">로그아웃 (로컬 기록은 유지)</button>
+      </div>
     </div>
   </div>
 </div>
@@ -6122,6 +6192,450 @@ document.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => { detectPdfLayout(); }, 1500);
 })();
 /* PDF_HUB_JS_END */
+
+
+// === SUPABASE AUTH & CLOUD SYNC ===
+const SUPABASE_URL = "https://uitobvphsewxfpdgxxyk.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpdG9idnBoc2V3eGZwZGd4eHlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTMxMzgsImV4cCI6MjExMjk2OTEzOH0.wX9lkRGGOPuCSBj_6kKS-W9wtOW-nK_ZO3h7RoySdlU";
+const SB_SESSION_KEY = "cau_med_sb_session_v1";
+
+let sbSession = null;
+let sbAuthMode = "signin"; // signin | signup
+let sbSyncTimer = null;
+let sbSyncState = "idle"; // idle | syncing | synced | error
+let sbLastSyncText = "";
+let sbTableMissing = false;
+
+function sbLoadSession() {
+  try {
+    const raw = localStorage.getItem(SB_SESSION_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.access_token && parsed.user) {
+        sbSession = parsed;
+      }
+    }
+  } catch (e) {}
+}
+
+function sbSaveSession(sess) {
+  sbSession = sess;
+  try {
+    if (sess) localStorage.setItem(SB_SESSION_KEY, JSON.stringify(sess));
+    else localStorage.removeItem(SB_SESSION_KEY);
+  } catch (e) {}
+  sbUpdateUI();
+}
+
+function sbHeaders(token) {
+  const h = {
+    "apikey": SUPABASE_ANON_KEY,
+    "Content-Type": "application/json"
+  };
+  if (token) h["Authorization"] = "Bearer " + token;
+  return h;
+}
+
+async function sbEnsureValidSession() {
+  if (!sbSession) return null;
+  const now = Math.floor(Date.now() / 1000);
+  if (sbSession.expires_at && now < sbSession.expires_at - 60) {
+    return sbSession;
+  }
+  if (!sbSession.refresh_token) {
+    sbSaveSession(null);
+    return null;
+  }
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: sbHeaders(),
+      body: JSON.stringify({ refresh_token: sbSession.refresh_token })
+    });
+    if (!res.ok) {
+      sbSaveSession(null);
+      return null;
+    }
+    const data = await res.json();
+    const updated = {
+      access_token: data.access_token,
+      refresh_token: data.refresh_token || sbSession.refresh_token,
+      expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+      user: data.user || sbSession.user
+    };
+    sbSaveSession(updated);
+    return updated;
+  } catch (e) {
+    return sbSession;
+  }
+}
+
+function sbHasLocalData() {
+  return (
+    Object.keys(state.records || {}).length > 0 ||
+    Object.keys(state.bookmarks || {}).length > 0 ||
+    Object.keys(state.memos || {}).length > 0 ||
+    Object.keys(state.eliminated || {}).length > 0 ||
+    Object.keys(state.flashStatus || {}).length > 0
+  );
+}
+
+function sbMergeDicts(cloudObj, localObj) {
+  const out = Object.assign({}, cloudObj || {});
+  if (localObj && typeof localObj === "object") {
+    for (const k of Object.keys(localObj)) {
+      const lv = localObj[k];
+      if (lv !== undefined && lv !== null && lv !== "") {
+        out[k] = lv;
+      }
+    }
+  }
+  return out;
+}
+
+function sbApplyProgress(row) {
+  state.records = row.records || {};
+  state.bookmarks = row.bookmarks || {};
+  state.memos = row.memos || {};
+  state.eliminated = row.eliminated || {};
+  state.flashStatus = row.flash_status || {};
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      records: state.records,
+      bookmarks: state.bookmarks,
+      memos: state.memos,
+      eliminated: state.eliminated,
+      flashStatus: state.flashStatus
+    }));
+  } catch (e) {}
+  if (typeof renderAll === "function") renderAll();
+}
+
+async function sbPullProgress() {
+  const sess = await sbEnsureValidSession();
+  if (!sess || !sess.user) return null;
+  const uid = sess.user.id;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?user_id=eq.${encodeURIComponent(uid)}&select=*`, {
+    method: "GET",
+    headers: sbHeaders(sess.access_token)
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    if (res.status === 404 || errText.includes("PGRST205") || errText.includes("user_progress")) {
+      sbTableMissing = true;
+    }
+    throw new Error(errText || `HTTP ${res.status}`);
+  }
+  sbTableMissing = false;
+  const rows = await res.json();
+  return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+}
+
+async function sbPushProgress(keepalive = false) {
+  const sess = await sbEnsureValidSession();
+  if (!sess || !sess.user) return false;
+  sbSyncState = "syncing";
+  sbUpdateUI();
+  try {
+    const payload = {
+      user_id: sess.user.id,
+      records: state.records || {},
+      bookmarks: state.bookmarks || {},
+      memos: state.memos || {},
+      eliminated: state.eliminated || {},
+      flash_status: state.flashStatus || {},
+      updated_at: new Date().toISOString()
+    };
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/user_progress?on_conflict=user_id`, {
+      method: "POST",
+      keepalive: !!keepalive,
+      headers: Object.assign(sbHeaders(sess.access_token), {
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      }),
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      if (res.status === 404 || errText.includes("PGRST205") || errText.includes("user_progress")) {
+        sbTableMissing = true;
+      }
+      throw new Error(errText || `HTTP ${res.status}`);
+    }
+    sbTableMissing = false;
+    sbSyncState = "synced";
+    sbLastSyncText = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    sbUpdateUI();
+    return true;
+  } catch (e) {
+    sbSyncState = "error";
+    sbUpdateUI();
+    return false;
+  }
+}
+
+async function sbSyncMerge() {
+  const sess = await sbEnsureValidSession();
+  if (!sess) return;
+  sbSyncState = "syncing";
+  sbUpdateUI();
+  try {
+    const cloud = await sbPullProgress();
+    if (!cloud) {
+      if (sbHasLocalData()) {
+        await sbPushProgress();
+      } else {
+        sbSyncState = "synced";
+        sbLastSyncText = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        sbUpdateUI();
+      }
+      return;
+    }
+    const merged = {
+      records: sbMergeDicts(cloud.records, state.records),
+      bookmarks: sbMergeDicts(cloud.bookmarks, state.bookmarks),
+      memos: sbMergeDicts(cloud.memos, state.memos),
+      eliminated: sbMergeDicts(cloud.eliminated, state.eliminated),
+      flash_status: sbMergeDicts(cloud.flash_status, state.flashStatus)
+    };
+    sbApplyProgress(merged);
+    await sbPushProgress();
+  } catch (e) {
+    sbSyncState = "error";
+    sbUpdateUI();
+  }
+}
+
+function scheduleCloudSync() {
+  if (!sbSession) return;
+  if (sbSyncTimer) clearTimeout(sbSyncTimer);
+  sbSyncState = "syncing";
+  sbUpdateUI();
+  sbSyncTimer = setTimeout(() => {
+    sbSyncTimer = null;
+    sbPushProgress(false);
+  }, 1200);
+}
+
+function sbSetInlineMsg(elId, msg, type) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!msg) {
+    el.classList.add("hidden");
+    el.textContent = "";
+    return;
+  }
+  el.classList.remove("hidden", "bg-rose-50", "text-rose-700", "border-rose-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200", "bg-amber-50", "text-amber-800", "border-amber-200");
+  if (type === "error") el.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+  else if (type === "warn") el.classList.add("bg-amber-50", "text-amber-800", "border-amber-200");
+  else el.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+  el.textContent = msg;
+}
+
+function sbUpdateUI() {
+  const dot = document.getElementById("cloud-auth-dot");
+  const lbl = document.getElementById("cloud-auth-lbl");
+  const settingsDesc = document.getElementById("settings-cloud-desc");
+  const loggedOutView = document.getElementById("cloud-logged-out-view");
+  const loggedInView = document.getElementById("cloud-logged-in-view");
+  const userEmailEl = document.getElementById("cloud-user-email");
+  const syncBadge = document.getElementById("cloud-sync-badge");
+  const lastSyncEl = document.getElementById("cloud-last-sync");
+
+  if (!sbSession || !sbSession.user) {
+    if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-300/80 shrink-0";
+    if (lbl) lbl.textContent = "로그인";
+    if (settingsDesc) settingsDesc.textContent = "로그인되지 않음 · 로컬 저장만 사용";
+    loggedOutView?.classList.remove("hidden");
+    loggedInView?.classList.add("hidden");
+    return;
+  }
+
+  const email = sbSession.user.email || "계정";
+  loggedOutView?.classList.add("hidden");
+  loggedInView?.classList.remove("hidden");
+  if (userEmailEl) userEmailEl.textContent = email;
+
+  if (sbSyncState === "syncing") {
+    if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0";
+    if (lbl) lbl.textContent = "동기화 중";
+    if (syncBadge) syncBadge.textContent = "동기화 중...";
+    if (settingsDesc) settingsDesc.textContent = `${email} · 동기화 중...`;
+  } else if (sbSyncState === "error") {
+    if (dot) dot.className = "w-2 h-2 rounded-full bg-rose-400 shrink-0";
+    if (lbl) lbl.textContent = "동기화 오류";
+    if (syncBadge) syncBadge.textContent = sbTableMissing ? "테이블 필요" : "오류";
+    if (settingsDesc) settingsDesc.textContent = sbTableMissing ? `${email} · DB 테이블 생성 필요` : `${email} · 동기화 오류`;
+    if (sbTableMissing) {
+      sbSetInlineMsg("cloud-loggedin-msg", "Supabase에 user_progress 테이블이 아직 없습니다. 안내된 SQL을 SQL Editor에서 실행해 주세요.", "warn");
+    }
+  } else {
+    if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
+    if (lbl) lbl.textContent = "동기화됨";
+    if (syncBadge) syncBadge.textContent = "동기화됨";
+    if (settingsDesc) settingsDesc.textContent = `${email} · 클라우드 연동 중`;
+    if (!sbTableMissing) sbSetInlineMsg("cloud-loggedin-msg", "", "ok");
+  }
+  if (lastSyncEl) {
+    lastSyncEl.textContent = sbLastSyncText ? `최근 동기화: ${sbLastSyncText}` : "최근 동기화: 대기 중";
+  }
+}
+
+function initSupabaseSync() {
+  sbLoadSession();
+  sbUpdateUI();
+
+  const authBack = document.getElementById("cloud-auth-backdrop");
+  const openAuthSheet = () => {
+    sbSetInlineMsg("cloud-auth-msg", "", "ok");
+    sbUpdateUI();
+    authBack?.classList.remove("hidden");
+  };
+  document.getElementById("btn-cloud-auth")?.addEventListener("click", openAuthSheet);
+  document.getElementById("btn-settings-cloud")?.addEventListener("click", () => {
+    document.getElementById("settings-sheet-backdrop")?.classList.add("hidden");
+    openAuthSheet();
+  });
+  document.getElementById("btn-close-cloud-auth")?.addEventListener("click", () => authBack?.classList.add("hidden"));
+  authBack?.addEventListener("click", (e) => {
+    if (e.target === authBack) authBack.classList.add("hidden");
+  });
+
+  const tabSignIn = document.getElementById("cloud-tab-signin");
+  const tabSignUp = document.getElementById("cloud-tab-signup");
+  const submitBtn = document.getElementById("cloud-auth-submit");
+  const setAuthMode = (mode) => {
+    sbAuthMode = mode;
+    const isIn = mode === "signin";
+    if (tabSignIn) tabSignIn.className = isIn
+      ? "py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition"
+      : "py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+    if (tabSignUp) tabSignUp.className = !isIn
+      ? "py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition"
+      : "py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+    if (submitBtn) submitBtn.textContent = isIn ? "이메일로 로그인" : "이메일로 회원가입";
+    sbSetInlineMsg("cloud-auth-msg", "", "ok");
+  };
+  tabSignIn?.addEventListener("click", () => setAuthMode("signin"));
+  tabSignUp?.addEventListener("click", () => setAuthMode("signup"));
+
+  document.getElementById("cloud-auth-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = (document.getElementById("cloud-email")?.value || "").trim();
+    const password = document.getElementById("cloud-password")?.value || "";
+    if (!email || password.length < 6) {
+      sbSetInlineMsg("cloud-auth-msg", "이메일과 6자 이상의 비밀번호를 입력해 주세요.", "error");
+      return;
+    }
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = sbAuthMode === "signin" ? "로그인 중..." : "가입 처리 중...";
+    }
+    sbSetInlineMsg("cloud-auth-msg", "", "ok");
+
+    try {
+      const endpoint = sbAuthMode === "signin"
+        ? `${SUPABASE_URL}/auth/v1/token?grant_type=password`
+        : `${SUPABASE_URL}/auth/v1/signup`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const rawMsg = data.error_description || data.msg || data.message || "인증에 실패했습니다.";
+        let koMsg = rawMsg;
+        if (rawMsg.includes("Invalid login credentials")) koMsg = "이메일 또는 비밀번호가 올바르지 않습니다.";
+        else if (rawMsg.includes("Email not confirmed")) koMsg = "이메일 인증이 완료되지 않았습니다. 받은편지함을 확인해 주세요.";
+        else if (rawMsg.includes("User already registered")) koMsg = "이미 가입된 이메일입니다. 로그인 탭을 이용해 주세요.";
+        sbSetInlineMsg("cloud-auth-msg", koMsg, "error");
+        return;
+      }
+      if (!data.access_token) {
+        sbSetInlineMsg("cloud-auth-msg", "가입 확인 메일을 발송했습니다. 이메일 인증 후 로그인해 주세요.", "ok");
+        setAuthMode("signin");
+        return;
+      }
+      sbSaveSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600),
+        user: data.user
+      });
+      await sbSyncMerge();
+      showToast("로그인 및 클라우드 동기화가 완료되었습니다.");
+    } catch (err) {
+      sbSetInlineMsg("cloud-auth-msg", "네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", "error");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = sbAuthMode === "signin" ? "이메일로 로그인" : "이메일로 회원가입";
+      }
+    }
+  });
+
+  document.getElementById("btn-cloud-sync-now")?.addEventListener("click", async () => {
+    await sbSyncMerge();
+    if (sbSyncState === "synced") showToast("클라우드 양방향 동기화가 완료되었습니다.");
+  });
+
+  document.getElementById("btn-cloud-push-overwrite")?.addEventListener("click", async () => {
+    const ok = await sbPushProgress(false);
+    if (ok) showToast("현재 기기 기록을 서버에 덮어썼습니다.");
+  });
+
+  document.getElementById("btn-cloud-pull-overwrite")?.addEventListener("click", async () => {
+    try {
+      sbSyncState = "syncing";
+      sbUpdateUI();
+      const cloud = await sbPullProgress();
+      if (!cloud) {
+        sbSyncState = "synced";
+        sbUpdateUI();
+        showToast("서버에 저장된 학습 기록이 아직 없습니다.");
+        return;
+      }
+      sbApplyProgress(cloud);
+      sbSyncState = "synced";
+      sbLastSyncText = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      sbUpdateUI();
+      showToast("서버 학습 기록을 불러왔습니다.");
+    } catch (e) {
+      sbSyncState = "error";
+      sbUpdateUI();
+    }
+  });
+
+  document.getElementById("btn-cloud-logout")?.addEventListener("click", async () => {
+    const tok = sbSession?.access_token;
+    if (sbSyncTimer) {
+      clearTimeout(sbSyncTimer);
+      sbSyncTimer = null;
+      await sbPushProgress(false);
+    }
+    sbSaveSession(null);
+    sbSyncState = "idle";
+    sbLastSyncText = "";
+    sbTableMissing = false;
+    sbUpdateUI();
+    if (tok) {
+      fetch(`${SUPABASE_URL}/auth/v1/logout`, { method: "POST", headers: sbHeaders(tok) }).catch(() => {});
+    }
+    showToast("로그아웃되었습니다. 로컬 기록은 그대로 유지됩니다.");
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && sbSyncTimer && sbSession) {
+      clearTimeout(sbSyncTimer);
+      sbSyncTimer = null;
+      sbPushProgress(true);
+    }
+  });
+
+  if (sbSession) {
+    sbSyncMerge();
+  }
+}
 
 </script>
 </body>
