@@ -1144,6 +1144,215 @@
   }
 </style>
 <!-- PDF_HUB_CSS_END -->
+<!-- PHONE_LITE_GLASS_CSS_START -->
+<style>
+  /* Phone-only lightweight glass mode: tablets (>=768px) and PCs keep full Liquid Glass unchanged */
+  @media (max-width: 767px), (max-height: 480px) and (pointer: coarse) {
+    .lg-orb {
+      display: none !important;
+      animation: none !important;
+      will-change: auto !important;
+    }
+
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.94);
+      --glass-bg-strong: rgba(255, 255, 255, 0.98);
+      --glass-bg-subtle: rgba(255, 255, 255, 0.90);
+      --glass-border: rgba(203, 213, 225, 0.78);
+      --glass-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.07);
+      --glass-shadow-sm: 0 1px 4px -1px rgba(15, 23, 42, 0.06);
+    }
+    html.dark {
+      --glass-bg: rgba(17, 26, 48, 0.95);
+      --glass-bg-strong: rgba(15, 23, 42, 0.98);
+      --glass-bg-subtle: rgba(24, 35, 60, 0.92);
+      --glass-border: rgba(148, 163, 184, 0.22);
+      --glass-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.32);
+      --glass-shadow-sm: 0 1px 4px -1px rgba(0, 0, 0, 0.26);
+    }
+
+    .app-header,
+    .app-header button:not(.mode-btn):not(.mode-extra-btn),
+    .lg-stats-strip,
+    .card-surface,
+    aside > div.bg-white,
+    #filter-bar,
+    #view-quiz > div.bg-white,
+    #view-study > div.bg-white,
+    #view-mock > div.bg-white,
+    #view-review > div.bg-white,
+    #view-quiz article.bg-white,
+    #view-study article.bg-white,
+    #view-mock article.bg-white,
+    #view-review article.bg-white,
+    #shuffle-menu,
+    #retry-menu,
+    #modal-backdrop,
+    #modal-backdrop > div,
+    .sheet-backdrop,
+    .sheet-panel,
+    #pdf-hub-backdrop,
+    .backdrop-blur-sm,
+    .backdrop-blur-xs,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    textarea,
+    select,
+    #btn-shuffle,
+    #btn-retry-scope,
+    .opt-btn,
+    .bg-emerald-50,
+    .bg-emerald-50\/70,
+    .bg-rose-50,
+    .bg-rose-50\/70,
+    .bg-indigo-50,
+    .bg-indigo-50\/40,
+    .bg-amber-50,
+    #toast,
+    .app-bottom-bar,
+    .lg-glass-slider,
+    .lg-select-trigger,
+    #lg-select-portal-menu,
+    .memo-preview-strip {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .app-header {
+      background: rgba(15, 23, 42, 0.95) !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16) !important;
+    }
+    .lg-stats-strip {
+      background: rgba(248, 250, 252, 0.95) !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05) !important;
+    }
+    .card-surface,
+    aside > div.bg-white,
+    #filter-bar,
+    #view-quiz > div.bg-white,
+    #view-study > div.bg-white,
+    #view-mock > div.bg-white,
+    #view-review > div.bg-white,
+    #view-quiz article.bg-white,
+    #view-study article.bg-white,
+    #view-mock article.bg-white,
+    #view-review article.bg-white {
+      background: rgba(255, 255, 255, 0.94) !important;
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.07) !important;
+    }
+    .opt-btn {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(203, 213, 225, 0.85) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+    .app-bottom-bar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(203, 213, 225, 0.85) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.14) !important;
+    }
+    #shuffle-menu,
+    #retry-menu,
+    #modal-backdrop > div,
+    .sheet-panel,
+    #lg-select-portal-menu {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border-color: rgba(203, 213, 225, 0.90) !important;
+      box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.18) !important;
+    }
+    #pdf-hub-sheet {
+      background: rgba(255, 255, 255, 0.98) !important;
+      box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.22) !important;
+    }
+    .sheet-backdrop,
+    #modal-backdrop,
+    #pdf-hub-backdrop {
+      background: rgba(15, 23, 42, 0.52) !important;
+    }
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    textarea,
+    select,
+    #btn-shuffle,
+    #btn-retry-scope,
+    .lg-select-trigger {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-color: rgba(203, 213, 225, 0.88) !important;
+      box-shadow: none !important;
+    }
+    #toast {
+      background: rgba(15, 23, 42, 0.95) !important;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24) !important;
+    }
+    .lg-glass-slider {
+      box-shadow: 0 1px 4px rgba(79, 70, 229, 0.14) !important;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), width 0.20s ease, height 0.20s ease !important;
+    }
+    .lg-glass-slider::after {
+      display: none !important;
+    }
+    .lg-glass-slider.is-sliding {
+      filter: none !important;
+    }
+
+    html.dark .app-header {
+      background: rgba(9, 14, 28, 0.96) !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36) !important;
+    }
+    html.dark .lg-stats-strip {
+      background: rgba(15, 23, 42, 0.95) !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.24) !important;
+    }
+    html.dark .card-surface,
+    html.dark aside > div.bg-white,
+    html.dark #filter-bar,
+    html.dark #view-quiz > div.bg-white,
+    html.dark #view-study > div.bg-white,
+    html.dark #view-mock > div.bg-white,
+    html.dark #view-review > div.bg-white,
+    html.dark #view-quiz article.bg-white,
+    html.dark #view-study article.bg-white,
+    html.dark #view-mock article.bg-white,
+    html.dark #view-review article.bg-white {
+      background: rgba(17, 26, 48, 0.95) !important;
+      box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.30) !important;
+    }
+    html.dark .opt-btn {
+      background: rgba(26, 38, 66, 0.95) !important;
+      border-color: rgba(148, 163, 184, 0.20) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22) !important;
+    }
+    html.dark .app-bottom-bar {
+      background: rgba(15, 23, 42, 0.96) !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.44) !important;
+    }
+    html.dark #shuffle-menu,
+    html.dark #retry-menu,
+    html.dark #modal-backdrop > div,
+    html.dark .sheet-panel,
+    html.dark #lg-select-portal-menu {
+      background: rgba(15, 23, 42, 0.98) !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.50) !important;
+    }
+    html.dark input[type="text"],
+    html.dark input[type="search"],
+    html.dark input[type="number"],
+    html.dark textarea,
+    html.dark select,
+    html.dark #btn-shuffle,
+    html.dark #btn-retry-scope,
+    html.dark .lg-select-trigger {
+      background: rgba(24, 36, 62, 0.96) !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+      box-shadow: none !important;
+    }
+  }
+</style>
+<!-- PHONE_LITE_GLASS_CSS_END -->
+
 
 
 </head>
@@ -1388,6 +1597,8 @@
       </div>
       <span class="text-[11px] text-slate-500">현재 학습 과목이 최상단에 표시됩니다</span>
     </div>
+
+    <div id="pdf-hub-mobile-tip" class="hidden px-4 sm:px-6 py-2 bg-indigo-50/90 dark:bg-indigo-950/60 border-b border-indigo-200/70 dark:border-indigo-800/50 text-[11px] text-indigo-800 dark:text-indigo-200 font-medium shrink-0"></div>
 
     <div id="pdf-hub-grid" class="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
   </div>
@@ -3695,7 +3906,20 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.13 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.14 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">모바일(스마트폰) 전용 UI 경량화 및 렌더링 최적화</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>스마트폰 전용 경량 글래스 모드 적용</strong>: 스마트폰 화면(폭 767px 이하 및 모바일 가로 모드)에서만 배경 라이트 오브 애니메이션과 과도한 <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">backdrop-filter</code> 블러 연산을 해제하고, 깔끔한 고불투명 표면과 간소화된 그림자로 대체해 스크롤·터치 반응 속도를 개선했습니다.</li>
+          <li><strong>태블릿·PC 원본 Liquid Glass 유지</strong>: 태블릿(768px 이상)과 데스크톱 환경에서는 기존 Liquid Glass 효과와 애니메이션이 변경 없이 그대로 유지됩니다.</li>
+          <li><strong>라이트·다크 모드 주요 UI 일괄 경량화</strong>: 상단 헤더, 하단 탭 바, 문항 카드, 선택지 버튼, 모달·바텀시트, 드롭다운 메뉴 및 토스트 알림의 모바일 라이트·다크 모드 렌더링 부하를 함께 최적화했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.13</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">기출분석서 · 실전 N제 PDF 자료실(총 21종) 신설</h4>
@@ -4520,11 +4744,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 /* PDF_HUB_JS_START */
-(function() {
+(() => {
   const PDF_CATALOG = [{"id": "immuno", "name": "면역학개론", "icon": "🛡️", "color": "#0284c7", "updated": false, "updateNote": "", "exam": {"href": "pdfs/immuno_exam_341.pdf", "downloadName": "면역학개론_기출문제_통합분석서_341제.pdf", "count": 341, "sizeMB": "3.6MB"}, "nje": {"href": "pdfs/immuno_nje_66.pdf", "downloadName": "면역학개론_강의록별_실전_N제_66제.pdf", "count": 66, "sizeMB": "1.4MB"}}, {"id": "bmed", "name": "의생명과학", "icon": "🧬", "color": "#0d9488", "updated": false, "updateNote": "", "exam": {"href": "pdfs/bmed_exam_225.pdf", "downloadName": "의생명과학_기출문제_통합분석서_225제.pdf", "count": 225, "sizeMB": "2.3MB"}, "nje": {"href": "pdfs/bmed_nje_60.pdf", "downloadName": "의생명과학_강의록별_실전_N제_60제.pdf", "count": 60, "sizeMB": "1.1MB"}}, {"id": "path", "name": "기초병리학", "icon": "🔬", "color": "#be123c", "updated": true, "updateNote": "+37문항 (19·20·시기불명 추가)", "exam": {"href": "pdfs/path_exam_117.pdf", "downloadName": "기초병리학_기출문제_통합분석서_117제.pdf", "count": 117, "sizeMB": "2.1MB"}, "nje": {"href": "pdfs/path_nje_128.pdf", "downloadName": "기초병리학_실전_N제_128제.pdf", "count": 128, "sizeMB": "1.6MB"}}, {"id": "anat", "name": "기초해부학", "icon": "🦴", "color": "#0f766e", "updated": true, "updateNote": "+5문항 (23 기말 오르페우스 추가)", "exam": {"href": "pdfs/anat_exam_72.pdf", "downloadName": "기초해부학_기출문제_통합분석서_72제.pdf", "count": 72, "sizeMB": "1.2MB"}, "nje": null}, {"id": "drug", "name": "약물오남용", "icon": "💊", "color": "#7c3aed", "updated": false, "updateNote": "", "exam": {"href": "pdfs/drug_exam_74.pdf", "downloadName": "약물오남용_기출문제_통합분석서_74제.pdf", "count": 74, "sizeMB": "1.7MB"}, "nje": {"href": "pdfs/drug_nje_144.pdf", "downloadName": "약물오남용_실전_N제_분석서_144제.pdf", "count": 144, "sizeMB": "2.4MB"}}, {"id": "medeng", "name": "의학영어", "icon": "📘", "color": "#2563eb", "updated": false, "updateNote": "", "exam": {"href": "pdfs/medeng_exam_122.pdf", "downloadName": "의학영어_기출문제_통합분석서_122제.pdf", "count": 122, "sizeMB": "1.7MB"}, "nje": {"href": "pdfs/medeng_nje_112.pdf", "downloadName": "의학영어_실전_N제_112제.pdf", "count": 112, "sizeMB": "1.8MB"}}, {"id": "behav", "name": "행동과학", "icon": "🧠", "color": "#4338ca", "updated": true, "updateNote": "+4문항 (23 기말 오르페우스 추가)", "exam": {"href": "pdfs/behav_exam_40.pdf", "downloadName": "행동과학_기출문제_통합분석서_40제.pdf", "count": 40, "sizeMB": "1.1MB"}, "nje": {"href": "pdfs/behav_nje_36.pdf", "downloadName": "행동과학_실전_N제_분석서_36제.pdf", "count": 36, "sizeMB": "0.9MB"}}, {"id": "segugi", "name": "세구기(세포구조와기능)", "icon": "🧫", "color": "#0369a1", "updated": false, "updateNote": "", "exam": {"href": "pdfs/segugi_exam_131.pdf", "downloadName": "세구기_기출문제_통합분석서_131제.pdf", "count": 131, "sizeMB": "2.4MB"}, "nje": {"href": "pdfs/segugi_nje_96.pdf", "downloadName": "세구기_실전_N제_96제.pdf", "count": 96, "sizeMB": "1.9MB"}}, {"id": "euisil", "name": "의실방론", "icon": "🧪", "color": "#0891b2", "updated": false, "updateNote": "", "exam": {"href": "pdfs/euisil_exam_83.pdf", "downloadName": "의실방론_기출문제_통합분석서_83제.pdf", "count": 83, "sizeMB": "1.3MB"}, "nje": null}, {"id": "segugisil2", "name": "세구기실2", "icon": "⚗️", "color": "#4f46e5", "updated": false, "updateNote": "", "exam": {"href": "pdfs/segugisil2_exam_90.pdf", "downloadName": "세구기실2_기출문제_통합분석서_90제.pdf", "count": 90, "sizeMB": "1.9MB"}, "nje": {"href": "pdfs/segugisil2_nje_72.pdf", "downloadName": "세구기실2_실전_N제_72제.pdf", "count": 72, "sizeMB": "1.6MB"}}, {"id": "nutrition", "name": "영양학", "icon": "🥗", "color": "#15803d", "updated": false, "updateNote": "", "exam": {"href": "pdfs/nutrition_exam_87.pdf", "downloadName": "영양학_기출문제_통합분석서_87제.pdf", "count": 87, "sizeMB": "1.4MB"}, "nje": {"href": "pdfs/nutrition_nje_105.pdf", "downloadName": "영양학_실전_N제_105제.pdf", "count": 105, "sizeMB": "1.5MB"}}, {"id": "stat", "name": "기초통계학", "icon": "📊", "color": "#475569", "updated": false, "updateNote": "", "exam": {"href": "pdfs/stat_exam_10.pdf", "downloadName": "기초통계학_기출문제_통합분석서_10제.pdf", "count": 10, "sizeMB": "0.5MB"}, "nje": null}];
   let pdfFilter = "all";
   const backdrop = document.getElementById("pdf-hub-backdrop");
   const grid = document.getElementById("pdf-hub-grid");
+  const mobileTipEl = document.getElementById("pdf-hub-mobile-tip");
+
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|; wv\)/i.test(ua);
+  const isMobile = isIOS || isAndroid || isInApp || /Mobile/i.test(ua);
 
   function dlIconSvg() {
     return '<svg class="w-3.5 h-3.5 shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>';
@@ -4547,7 +4778,7 @@ document.addEventListener("DOMContentLoaded", () => {
       case "root_kor": return "./" + encKor;
       case "abs_pdfs_slug": return "/pdfs/" + slug;
       case "abs_root_slug": return "/" + slug;
-      default: return href;
+      default: return "./pdfs/" + slug;
     }
   }
 
@@ -4571,6 +4802,19 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function isValidPdfUrl(url) {
+    // 1) Fast HEAD check (avoids Range-header rejection on some mobile proxies/hosts)
+    try {
+      const headRes = await fetch(url, { method: "HEAD", cache: "no-store" });
+      if (headRes.ok) {
+        const ct = (headRes.headers.get("content-type") || "").toLowerCase();
+        if (ct.includes("application/pdf")) return true;
+        if (ct && !ct.includes("text/html")) {
+          const cl = parseInt(headRes.headers.get("content-length") || "0", 10);
+          if (cl > 10000) return true;
+        }
+      }
+    } catch (_) {}
+    // 2) Fallback: lightweight Range GET magic-bytes check
     try {
       const res = await fetch(url, {
         method: "GET",
@@ -4582,7 +4826,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (ct.includes("text/html")) return false;
       const buf = new Uint8Array(await res.arrayBuffer());
       if (buf.length >= 4 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) {
-        return true; // "%PDF" magic bytes confirmed
+        return true;
       }
       if (ct.includes("application/pdf")) return true;
       return false;
@@ -4591,12 +4835,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function configureLinkForDevice(aEl, url, downloadName) {
+    aEl.href = url;
+    if (isInApp) {
+      // In-app WebViews (KakaoTalk/Naver/etc.): remove download & target so native handler opens/downloads synchronously
+      aEl.removeAttribute("download");
+      aEl.removeAttribute("target");
+      aEl.removeAttribute("rel");
+    } else if (isIOS) {
+      // iOS Safari / Chrome / PWA: open PDF natively in new tab without download attribute (prevents silent tap failures)
+      aEl.removeAttribute("download");
+      aEl.setAttribute("target", "_blank");
+      aEl.setAttribute("rel", "noopener noreferrer");
+    } else if (isAndroid) {
+      // Android Chrome / Samsung Internet: native synchronous download attribute works directly with Korean filename
+      aEl.setAttribute("download", downloadName);
+      aEl.removeAttribute("target");
+      aEl.removeAttribute("rel");
+    } else {
+      // Desktop browsers
+      aEl.setAttribute("download", downloadName);
+      aEl.removeAttribute("target");
+    }
+  }
+
   function applyDetectedLayoutToButtons() {
     if (!detectedLayout || !grid) return;
     grid.querySelectorAll("a.pdf-dl-btn[data-orig-href]").forEach(a => {
       const origHref = a.dataset.origHref;
       const dlName = a.dataset.dlName;
-      a.href = buildUrlForLayout(detectedLayout, origHref, dlName);
+      configureLinkForDevice(a, buildUrlForLayout(detectedLayout, origHref, dlName), dlName);
       a.dataset.verified = "1";
     });
   }
@@ -4630,9 +4898,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function handlePdfDownload(e, aEl, href, downloadName) {
     if (window.location.protocol === "file:") {
-      return; // Let native <a download> handle local folder
+      return;
     }
-    // If already verified by background layout probe, let native <a href download> run synchronously (preserves Safari/iOS user gesture)
+
+    // CRITICAL FOR MOBILE: Never call e.preventDefault() + async fetch/blob on phones!
+    // Mobile browsers & in-app WebViews drop user-gesture activation after await and block blob: downloads.
+    if (isMobile) {
+      const targetUrl = detectedLayout ? buildUrlForLayout(detectedLayout, href, downloadName) : buildUrlForLayout("pdfs_slug", href, downloadName);
+      if (aEl) configureLinkForDevice(aEl, targetUrl, downloadName);
+      if (typeof showToast === "function") {
+        showToast((isIOS || isInApp) ? ("PDF 열기: " + downloadName) : ("다운로드 시작: " + downloadName));
+      }
+      return; // Allow native synchronous browser navigation/download immediately
+    }
+
+    // Desktop: if layout already verified, run synchronous native download
     if (aEl && aEl.dataset.verified === "1") {
       if (typeof showToast === "function") showToast("다운로드 시작: " + downloadName);
       return;
@@ -4657,7 +4937,6 @@ document.addEventListener("DOMContentLoaded", () => {
       detectedLayout = found.layout;
       applyDetectedLayoutToButtons();
 
-      // Fetch full PDF blob so download works reliably with exact Korean filename even across CDNs/redirects
       const res = await fetch(found.url);
       if (!res.ok) throw new Error("HTTP " + res.status);
       const blob = await res.blob();
@@ -4671,8 +4950,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       if (typeof showToast === "function") showToast("다운로드 시작: " + downloadName);
     } catch (err) {
-      // Fallback: open direct link in new tab if blob download is blocked
-      const fallbackUrl = detectedLayout ? buildUrlForLayout(detectedLayout, href, downloadName) : href;
+      const fallbackUrl = detectedLayout ? buildUrlForLayout(detectedLayout, href, downloadName) : buildUrlForLayout("pdfs_slug", href, downloadName);
       window.open(fallbackUrl, "_blank", "noopener");
       if (typeof showToast === "function") {
         showToast("새 탭에서 PDF를 엽니다: " + downloadName);
@@ -4682,14 +4960,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function updateMobileTip() {
+    if (!mobileTipEl) return;
+    if (isInApp) {
+      mobileTipEl.textContent = "📱 인앱 브라우저(카톡·네이버 등)에서는 PDF 저장이 제한될 수 있습니다. 우측 상단 메뉴 → 'Safari / Chrome으로 열기' 후 이용하시면 가장 안정적입니다.";
+      mobileTipEl.classList.remove("hidden");
+    } else if (isIOS) {
+      mobileTipEl.textContent = "📱 iOS에서는 버튼 터치 시 새 탭으로 PDF가 열립니다. 하단 공유 버튼(↑) → '파일에 저장'으로 기기에 저장할 수 있습니다.";
+      mobileTipEl.classList.remove("hidden");
+    } else if (isAndroid) {
+      mobileTipEl.textContent = "📱 버튼 터치 시 기기 다운로드 폴더로 PDF가 바로 저장됩니다.";
+      mobileTipEl.classList.remove("hidden");
+    } else {
+      mobileTipEl.classList.add("hidden");
+    }
+  }
+
   function renderPdfHub() {
     if (!grid) return;
+    updateMobileTip();
     const curId = (typeof state !== "undefined" && state.subjectId) ? state.subjectId : null;
     let list = PDF_CATALOG.slice();
     if (pdfFilter === "updated") list = list.filter(x => x.updated);
     else if (pdfFilter === "nje") list = list.filter(x => !!x.nje);
 
-    // Put active subject first
     list.sort((a, b) => {
       if (a.id === curId) return -1;
       if (b.id === curId) return 1;
@@ -4725,9 +5019,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const aExam = document.createElement("a");
         aExam.dataset.origHref = item.exam.href;
         aExam.dataset.dlName = item.exam.downloadName;
-        aExam.href = detectedLayout ? buildUrlForLayout(detectedLayout, item.exam.href, item.exam.downloadName) : item.exam.href;
+        const examUrl = detectedLayout ? buildUrlForLayout(detectedLayout, item.exam.href, item.exam.downloadName) : buildUrlForLayout("pdfs_slug", item.exam.href, item.exam.downloadName);
+        configureLinkForDevice(aExam, examUrl, item.exam.downloadName);
         if (detectedLayout) aExam.dataset.verified = "1";
-        aExam.download = item.exam.downloadName;
         aExam.className = "pdf-dl-btn pdf-dl-exam";
         aExam.innerHTML = `<span class="truncate">기출분석서 (${item.exam.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.exam.sizeMB} ${dlIconSvg()}</span>`;
         aExam.addEventListener("click", ev => handlePdfDownload(ev, aExam, item.exam.href, item.exam.downloadName));
@@ -4738,9 +5032,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const aNje = document.createElement("a");
         aNje.dataset.origHref = item.nje.href;
         aNje.dataset.dlName = item.nje.downloadName;
-        aNje.href = detectedLayout ? buildUrlForLayout(detectedLayout, item.nje.href, item.nje.downloadName) : item.nje.href;
+        const njeUrl = detectedLayout ? buildUrlForLayout(detectedLayout, item.nje.href, item.nje.downloadName) : buildUrlForLayout("pdfs_slug", item.nje.href, item.nje.downloadName);
+        configureLinkForDevice(aNje, njeUrl, item.nje.downloadName);
         if (detectedLayout) aNje.dataset.verified = "1";
-        aNje.download = item.nje.downloadName;
         aNje.className = "pdf-dl-btn pdf-dl-nje";
         aNje.innerHTML = `<span class="truncate">실전 N제 (${item.nje.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.nje.sizeMB} ${dlIconSvg()}</span>`;
         aNje.addEventListener("click", ev => handlePdfDownload(ev, aNje, item.nje.href, item.nje.downloadName));
@@ -4783,6 +5077,9 @@ document.addEventListener("DOMContentLoaded", () => {
       renderPdfHub();
     });
   });
+
+  // Warm-probe PDF folder layout silently in the background after initial render
+  setTimeout(() => { detectPdfLayout(); }, 1500);
 })();
 /* PDF_HUB_JS_END */
 
