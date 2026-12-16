@@ -4838,7 +4838,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="px-5 pt-4 pb-3 border-b border-slate-200 flex items-center justify-between shrink-0">
       <div>
         <h3 class="text-base font-extrabold text-slate-900">CAU Archive 공지</h3>
-        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,211문항)</p>
+        <p class="text-xs text-slate-500 mt-0.5">이용 가이드라인 · 업데이트 내역 (12과목 · 총 2,311문항)</p>
       </div>
       <button type="button" id="btn-close-notice" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">닫기</button>
     </div>
@@ -4850,12 +4850,13 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>
     <div id="notice-panel-guide" class="flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-4 text-sm text-slate-700 leading-relaxed" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <section class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. 4가지 학습 모드 안내</h4>
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">1. 5가지 학습 모드 안내</h4>
         <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-4">
           <li><strong>문제풀이:</strong> 과목·단원·유형(기출/N제)·상태 필터로 원하는 문항만 골라 풀 수 있습니다. 단일선택은 클릭 즉시 채점, 복수선택은 해당 선지를 모두 토글한 뒤 <strong>[선택 완료 · 채점하기]</strong>로 채점합니다.</li>
           <li><strong>기출·해설:</strong> 정답, 핵심 해설, 오답 선지 분석, 강의록 근거 페이지를 한눈에 열람합니다. 공통 그림을 참조하는 연계 문항은 자동으로 묶여 표시됩니다.</li>
           <li><strong>모의고사:</strong> 과목, 문항 수, 제한 시간, 출제 비율(N제 단독 / 기출 단독 / 기출+N제 혼합)을 자유롭게 설정해 실전처럼 응시할 수 있습니다.</li>
-          <li><strong>오답·북마크:</strong> 틀린 문항과 별표(북마크)한 문항만 모아 시험 직전 약점 회독용으로 활용하세요.</li>
+          <li><strong>암기카드:</strong> 문항을 앞면(질문)·뒷면(정답 및 핵심 해설)으로 뒤집으며 빠르게 회독할 수 있는 플래시카드 학습 모드입니다.</li>
+          <li><strong>오답·북마크:</strong> 틀린 문항, 북마크한 문항, 메모를 남긴 문항만 모아 시험 직전 약점 회독용으로 활용하세요.</li>
         </ul>
       </section>
 
@@ -4873,7 +4874,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <ul class="space-y-1.5 text-xs sm:text-sm list-disc pl-4">
           <li><strong>이미지 확대:</strong> 문제 그림 및 강의록 슬라이드 이미지를 클릭하면 고해상도 확대 보기 창이 열립니다.</li>
           <li><strong>셔플 기능:</strong> 상단 필터 바의 <strong>셔플</strong> 메뉴에서 <strong>문제 번호 셔플</strong>(공통 그림 연계 문항 순서 유지)과 <strong>선택지 셔플</strong>(객관식 보기 순서 랜덤 배치)을 각각 켜고 끌 수 있습니다.</li>
-          <li><strong>단축키 (PC):</strong> 문제풀이 화면에서 <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">1~5</code> 선지 선택, <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">← / →</code> 이전·다음 문항 이동, <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">B</code> 북마크 토글을 지원합니다.</li>
+          <li><strong>선지 소거 &amp; 단축키:</strong> 객관식 오답 선지는 우측 소거 버튼·PC 우클릭·모바일 길게 누르기로 취소선 처리할 수 있습니다. PC 단축키로 <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">1~5</code> 선지 선택, <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">← / →</code> 이동, <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">B</code> 북마크, <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">M</code> 메모, 암기카드 <code class="px-1 py-0.5 rounded bg-slate-200 text-slate-800 text-[11px]">Space</code> 뒤집기를 지원합니다.</li>
           <li><strong>학습 기록 저장:</strong> 풀이 기록·오답·북마크는 현재 브라우저에 자동 저장됩니다. 기기나 브라우저를 바꿀 때는 상단 <strong>설정 → 학습 기록 백업·복원</strong> 기능을 이용하세요.</li>
         </ul>
       </section>
@@ -4885,7 +4886,57 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.14 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.18 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">학습 UX 4대 업그레이드 (단원별 약점 대시보드 · 선지 소거 · 암기카드 · 모바일 접이식 필터)</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>단원별 약점 대시보드 신설</strong>: 과목별 단원 정답률과 풀이 진행도를 한눈에 확인하고, 취약 단원을 클릭해 해당 단원 문항만 바로 필터링할 수 있습니다.</li>
+          <li><strong>객관식 선지 소거(취소선) 기능</strong>: 문제풀이·모의고사 모드에서 오답 선지를 취소선으로 지울 수 있습니다(선지 우측 소거 버튼, PC 우클릭, 모바일 길게 누르기 지원).</li>
+          <li><strong>암기카드(플래시카드) 모드 추가</strong>: 상단 모드 탭, 모바일 하단 5탭, 해설 열람 화면에서 바로 진입해 카드 뒤집기(<code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">Space</code>)와 자가 평가로 회독할 수 있습니다.</li>
+          <li><strong>모바일 접이식 필터 바</strong>: 스마트폰 화면에서 검색·단원·상태 필터를 접고 펼칠 수 있도록 개편해 문제 본문 가독성을 높였습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.17</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">세포 구조와 기능 실험 (2) PhysioEx 실전 N제 110문항 대폭 확충 (N제 162문항)</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>PhysioEx 전 활동 실전 N제 구축 (+90문항 순증)</strong>: 기존 20문항이던 PhysioEx N제를 <strong>Exercise 1: 세포막 물질이동(Act 1~5 · 40문항)</strong>과 <strong>Exercise 3: 신경생리·활동전위·시냅스(Act 1~9 · 70문항)</strong> 총 110문항으로 전면 확충했습니다(세포 구조와 기능 실험 (2) N제 162문항 · 전체 12과목 총 <strong>2,311문항</strong>).</li>
+          <li><strong>PDF 자료실 최신 개정판 반영</strong>: 자료실의 <strong>세포 구조와 기능 실험 (2) 실전 N제 분석서</strong>를 최신 162제 개정판으로 교체했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.16</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">세포 구조와 기능 (2) 23학번 기말 기출 10문항 보강 (기출 141문항)</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>23학번 기말 미수록 10문항 추가</strong>: 현행 시험범위에 해당하는 송진호 교수님 파트 4문항과 고재홍 교수님 파트 6문항(7번 그림 포함)을 추가하고, 기존 중복 출제 8문항에 <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">23기말</code> 출처를 보강했습니다.</li>
+          <li><strong>PDF 자료실 최신 개정판 반영</strong>: 자료실의 <strong>세포 구조와 기능 (2) 기출문제 통합분석서</strong>를 최신 141제 개정판으로 교체했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.15</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">공식 교과목명 정비 및 학년·시험기 선택 탭 신설</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>5개 공식 교과목명 통일</strong>: <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">의학영어 (2)</code>, <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">의사와 사회 (4): 행동과학</code>, <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">의과학자를 위한 실험방법론 (2)</code>, <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">세포 구조와 기능 (2)</code>, <code class="px-1 py-0.5 rounded bg-white text-slate-700 text-[11px]">세포 구조와 기능 실험 (2)</code>로 표기와 PDF 다운로드 파일명을 일괄 정비했습니다.</li>
+          <li><strong>학년·시험기 선택 탭 신설</strong>: 데스크톱 좌측 레일과 모바일 과목 선택 시트에 예과 1·2학년 중간·기말고사 전환 탭을 추가했습니다.</li>
+        </ul>
+      </div>
+
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.14</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.16</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">모바일(스마트폰) 전용 UI 경량화 및 렌더링 최적화</h4>
