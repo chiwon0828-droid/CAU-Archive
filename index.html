@@ -4530,25 +4530,155 @@ document.addEventListener("DOMContentLoaded", () => {
     return '<svg class="w-3.5 h-3.5 shrink-0 opacity-85" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>';
   }
 
-  async function handlePdfDownload(e, href, downloadName) {
+  let detectedLayout = null; // "pdfs_slug" | "root_slug" | "pdfs_kor" | "root_kor" | "abs_pdfs_slug" | "abs_root_slug"
+  let layoutDetectPromise = null;
+
+  function getSlugFromHref(href) {
+    return href.replace(/^(\.\/|\/)?pdfs\//, "");
+  }
+
+  function buildUrlForLayout(layout, href, downloadName) {
+    const slug = getSlugFromHref(href);
+    const encKor = encodeURIComponent(downloadName);
+    switch (layout) {
+      case "pdfs_slug": return "./pdfs/" + slug;
+      case "root_slug": return "./" + slug;
+      case "pdfs_kor": return "./pdfs/" + encKor;
+      case "root_kor": return "./" + encKor;
+      case "abs_pdfs_slug": return "/pdfs/" + slug;
+      case "abs_root_slug": return "/" + slug;
+      default: return href;
+    }
+  }
+
+  function getCandidateUrls(href, downloadName) {
+    const order = ["pdfs_slug", "root_slug", "pdfs_kor", "root_kor", "abs_pdfs_slug", "abs_root_slug"];
+    const seen = new Set();
+    const out = [];
+    if (detectedLayout) {
+      const u = buildUrlForLayout(detectedLayout, href, downloadName);
+      seen.add(u);
+      out.push({ layout: detectedLayout, url: u });
+    }
+    for (const lay of order) {
+      const u = buildUrlForLayout(lay, href, downloadName);
+      if (!seen.has(u)) {
+        seen.add(u);
+        out.push({ layout: lay, url: u });
+      }
+    }
+    return out;
+  }
+
+  async function isValidPdfUrl(url) {
+    try {
+      const res = await fetch(url, {
+        method: "GET",
+        headers: { Range: "bytes=0-4" },
+        cache: "no-store"
+      });
+      if (!res.ok) return false;
+      const ct = (res.headers.get("content-type") || "").toLowerCase();
+      if (ct.includes("text/html")) return false;
+      const buf = new Uint8Array(await res.arrayBuffer());
+      if (buf.length >= 4 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) {
+        return true; // "%PDF" magic bytes confirmed
+      }
+      if (ct.includes("application/pdf")) return true;
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyDetectedLayoutToButtons() {
+    if (!detectedLayout || !grid) return;
+    grid.querySelectorAll("a.pdf-dl-btn[data-orig-href]").forEach(a => {
+      const origHref = a.dataset.origHref;
+      const dlName = a.dataset.dlName;
+      a.href = buildUrlForLayout(detectedLayout, origHref, dlName);
+      a.dataset.verified = "1";
+    });
+  }
+
+  async function detectPdfLayout() {
+    if (window.location.protocol === "file:") return null;
+    if (detectedLayout) {
+      applyDetectedLayoutToButtons();
+      return detectedLayout;
+    }
+    if (layoutDetectPromise) return layoutDetectPromise;
+    layoutDetectPromise = (async () => {
+      const sample = PDF_CATALOG.find(x => x.exam)?.exam;
+      if (!sample) return null;
+      const candidates = getCandidateUrls(sample.href, sample.downloadName);
+      for (const c of candidates) {
+        if (await isValidPdfUrl(c.url)) {
+          detectedLayout = c.layout;
+          applyDetectedLayoutToButtons();
+          return detectedLayout;
+        }
+      }
+      return null;
+    })();
+    try {
+      return await layoutDetectPromise;
+    } finally {
+      layoutDetectPromise = null;
+    }
+  }
+
+  async function handlePdfDownload(e, aEl, href, downloadName) {
     if (window.location.protocol === "file:") {
-      return; // Let native <a download> handle local unzipped folder
+      return; // Let native <a download> handle local folder
+    }
+    // If already verified by background layout probe, let native <a href download> run synchronously (preserves Safari/iOS user gesture)
+    if (aEl && aEl.dataset.verified === "1") {
+      if (typeof showToast === "function") showToast("다운로드 시작: " + downloadName);
+      return;
     }
     e.preventDefault();
+    if (aEl) aEl.style.opacity = "0.65";
     try {
-      const res = await fetch(href, { method: "HEAD" });
+      const candidates = getCandidateUrls(href, downloadName);
+      let found = null;
+      for (const c of candidates) {
+        if (await isValidPdfUrl(c.url)) {
+          found = c;
+          break;
+        }
+      }
+      if (!found) {
+        if (typeof showToast === "function") {
+          showToast("PDF 파일을 찾을 수 없습니다. index.html과 같은 위치에 pdfs 폴더(또는 PDF 파일)를 함께 업로드해 주세요.");
+        }
+        return;
+      }
+      detectedLayout = found.layout;
+      applyDetectedLayoutToButtons();
+
+      // Fetch full PDF blob so download works reliably with exact Korean filename even across CDNs/redirects
+      const res = await fetch(found.url);
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const a = document.createElement("a");
-      a.href = href;
-      a.download = downloadName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const tmp = document.createElement("a");
+      tmp.href = blobUrl;
+      tmp.download = downloadName;
+      document.body.appendChild(tmp);
+      tmp.click();
+      tmp.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
       if (typeof showToast === "function") showToast("다운로드 시작: " + downloadName);
     } catch (err) {
+      // Fallback: open direct link in new tab if blob download is blocked
+      const fallbackUrl = detectedLayout ? buildUrlForLayout(detectedLayout, href, downloadName) : href;
+      window.open(fallbackUrl, "_blank", "noopener");
       if (typeof showToast === "function") {
-        showToast("배포용 압축파일(cau_archive_deploy.zip)로 배포된 사이트에서 바로 다운로드됩니다.");
+        showToast("새 탭에서 PDF를 엽니다: " + downloadName);
       }
+    } finally {
+      if (aEl) aEl.style.opacity = "";
     }
   }
 
@@ -4593,21 +4723,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (item.exam) {
         const aExam = document.createElement("a");
-        aExam.href = item.exam.href;
+        aExam.dataset.origHref = item.exam.href;
+        aExam.dataset.dlName = item.exam.downloadName;
+        aExam.href = detectedLayout ? buildUrlForLayout(detectedLayout, item.exam.href, item.exam.downloadName) : item.exam.href;
+        if (detectedLayout) aExam.dataset.verified = "1";
         aExam.download = item.exam.downloadName;
         aExam.className = "pdf-dl-btn pdf-dl-exam";
         aExam.innerHTML = `<span class="truncate">기출분석서 (${item.exam.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.exam.sizeMB} ${dlIconSvg()}</span>`;
-        aExam.addEventListener("click", ev => handlePdfDownload(ev, item.exam.href, item.exam.downloadName));
+        aExam.addEventListener("click", ev => handlePdfDownload(ev, aExam, item.exam.href, item.exam.downloadName));
         btnsWrap.appendChild(aExam);
       }
 
       if (item.nje) {
         const aNje = document.createElement("a");
-        aNje.href = item.nje.href;
+        aNje.dataset.origHref = item.nje.href;
+        aNje.dataset.dlName = item.nje.downloadName;
+        aNje.href = detectedLayout ? buildUrlForLayout(detectedLayout, item.nje.href, item.nje.downloadName) : item.nje.href;
+        if (detectedLayout) aNje.dataset.verified = "1";
         aNje.download = item.nje.downloadName;
         aNje.className = "pdf-dl-btn pdf-dl-nje";
         aNje.innerHTML = `<span class="truncate">실전 N제 (${item.nje.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.nje.sizeMB} ${dlIconSvg()}</span>`;
-        aNje.addEventListener("click", ev => handlePdfDownload(ev, item.nje.href, item.nje.downloadName));
+        aNje.addEventListener("click", ev => handlePdfDownload(ev, aNje, item.nje.href, item.nje.downloadName));
         btnsWrap.appendChild(aNje);
       } else {
         const spanNo = document.createElement("span");
@@ -4625,6 +4761,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function openPdfHub() {
     renderPdfHub();
     backdrop?.classList.remove("hidden");
+    detectPdfLayout();
   }
   function closePdfHub() {
     backdrop?.classList.add("hidden");
