@@ -1,5 +1,5 @@
-const CACHE_NAME = "cau-archive-pwa-v1";
-const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png"];
+const CACHE_NAME = "cau-archive-pwa-v2";
+const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,10 +21,8 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // Never intercept cross-origin APIs (Supabase Auth/DB, CDNs, fonts)
   if (url.origin !== self.location.origin) return;
 
-  // Network-first strategy so site updates appear immediately while keeping PWA installable & offline-capable
   event.respondWith(
     fetch(req)
       .then((res) => {
