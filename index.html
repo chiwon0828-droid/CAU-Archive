@@ -4137,6 +4137,7 @@ function renderQuiz() {
         return;
       }
       const ok = (ansIdx >= 0) ? (oi === ansIdx) : false;
+      if (typeof playSfx === "function") playSfx(ok ? "correct" : "wrong");
       state.records[it.id] = { ok, picked: String(oi) };
       saveProgress();
       updateStats();
@@ -4160,6 +4161,7 @@ function renderQuiz() {
       if (!picked.length) { showToast("하나 이상의 선지를 선택하세요."); return; }
       const expected = ansIndices.slice().sort((a, b) => a - b);
       const ok = picked.length === expected.length && picked.every((v, idx) => v === expected[idx]);
+      if (typeof playSfx === "function") playSfx(ok ? "correct" : "wrong");
       state.records[it.id] = { ok, picked: picked.join(",") };
       delete quizMultiDraft[it.id];
       saveProgress();
@@ -4185,6 +4187,7 @@ function renderQuiz() {
     const doCheck = () => {
       const val = readShortValue();
       const ok = checkShortAnswer(val, it.a, it);
+      if (typeof playSfx === "function") playSfx(ok ? "correct" : "wrong");
       state.records[it.id] = { ok, picked: val };
       saveProgress();
       updateStats();
@@ -4217,8 +4220,8 @@ function renderQuiz() {
   }
   const okBtn = document.getElementById("btn-mark-ok");
   const noBtn = document.getElementById("btn-mark-no");
-  if (okBtn) okBtn.addEventListener("click", () => { state.records[it.id].ok = true; saveProgress(); updateStats(); renderUnitDashboard(); renderQuiz(); });
-  if (noBtn) noBtn.addEventListener("click", () => { state.records[it.id].ok = false; saveProgress(); updateStats(); renderUnitDashboard(); renderQuiz(); });
+  if (okBtn) okBtn.addEventListener("click", () => { if (typeof playSfx === "function") playSfx("correct"); state.records[it.id].ok = true; saveProgress(); updateStats(); renderUnitDashboard(); renderQuiz(); });
+  if (noBtn) noBtn.addEventListener("click", () => { if (typeof playSfx === "function") playSfx("wrong"); state.records[it.id].ok = false; saveProgress(); updateStats(); renderUnitDashboard(); renderQuiz(); });
 
   document.getElementById("btn-bm").addEventListener("click", () => {
     if (state.bookmarks[it.id]) delete state.bookmarks[it.id];
@@ -4687,6 +4690,10 @@ function finishMockExam() {
     }
     state.records[it.id] = { ok, picked: uAns !== undefined ? String(uAns) : "" };
   });
+  const mockOkCnt = m.items.filter(it => state.records[it.id] && state.records[it.id].ok).length;
+  if (typeof playSfx === "function" && m.items.length > 0) {
+    playSfx((mockOkCnt / m.items.length) >= 0.6 ? "complete" : "wrong");
+  }
   saveProgress();
   updateStats();
   renderSubjects();
@@ -5150,6 +5157,7 @@ function closeModal() {
 document.addEventListener("DOMContentLoaded", () => {
   loadProgress();
   if (typeof initSupabaseSync === "function") initSupabaseSync();
+  if (typeof initSfxControls === "function") initSfxControls();
 
   document.querySelectorAll(".mode-btn").forEach(btn => {
     btn.addEventListener("click", () => switchMode(btn.dataset.mode));
@@ -6019,6 +6027,17 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" id="btn-font-dec" class="px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">가-</button>
           <span id="font-scale-lbl" class="px-2 text-xs font-bold text-indigo-600">100%</span>
           <button type="button" id="btn-font-inc" class="px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100">가+</button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="min-w-0 pr-2">
+          <div class="text-xs font-bold text-slate-800">정답·오답 효과음</div>
+          <div id="sfx-status-desc" class="text-[11px] text-slate-500">현재 켜짐 · 문제풀이·모의고사</div>
+        </div>
+        <div class="inline-flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-sfx-test" title="정답 효과음 미리듣기" class="app-press px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">테스트</button>
+          <button type="button" id="btn-sfx-toggle" title="효과음 켜기/끄기" class="app-press px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap">끄기</button>
         </div>
       </div>
     </div>
@@ -7763,6 +7782,105 @@ window.renderExamScheduleCalendar = renderExamScheduleCalendar;
 document.addEventListener("DOMContentLoaded", () => {
   renderExamScheduleCalendar();
 });
+
+
+// === WEB AUDIO API SOUND EFFECTS ===
+const SFX_STORAGE_KEY = "cau_med_sfx";
+let sfxEnabled = true;
+let sfxAudioCtx = null;
+
+function loadSfxSetting() {
+  try {
+    const saved = localStorage.getItem(SFX_STORAGE_KEY);
+    if (saved === "0") sfxEnabled = false;
+    else if (saved === "1") sfxEnabled = true;
+  } catch (e) {}
+}
+
+function getSfxAudioCtx() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!sfxAudioCtx) sfxAudioCtx = new AC();
+    if (sfxAudioCtx.state === "suspended") {
+      sfxAudioCtx.resume().catch(() => {});
+    }
+    return sfxAudioCtx;
+  } catch (e) {
+    return null;
+  }
+}
+
+function playTone(ctx, freq, startOffset, duration, type, peakGain) {
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.014);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function playSfx(kind, force) {
+  if (!sfxEnabled && !force) return;
+  const ctx = getSfxAudioCtx();
+  if (!ctx) return;
+  try {
+    if (kind === "correct") {
+      // Crisp, pleasant two-note ascending chime (D5 -> A5)
+      playTone(ctx, 587.33, 0.00, 0.14, "sine", 0.14);
+      playTone(ctx, 880.00, 0.085, 0.22, "sine", 0.16);
+      playTone(ctx, 1174.66, 0.085, 0.18, "triangle", 0.04);
+    } else if (kind === "wrong") {
+      // Soft, non-harsh descending low tone (A3 -> F3)
+      playTone(ctx, 220.00, 0.00, 0.13, "triangle", 0.13);
+      playTone(ctx, 174.61, 0.10, 0.20, "sine", 0.14);
+    } else if (kind === "complete") {
+      // Bright three-note chord arpeggio (C5 -> E5 -> G5)
+      playTone(ctx, 523.25, 0.00, 0.14, "sine", 0.13);
+      playTone(ctx, 659.25, 0.08, 0.16, "sine", 0.14);
+      playTone(ctx, 783.99, 0.16, 0.28, "sine", 0.16);
+    }
+  } catch (e) {}
+}
+
+function updateSfxUI() {
+  const desc = document.getElementById("sfx-status-desc");
+  const toggleBtn = document.getElementById("btn-sfx-toggle");
+  if (desc) {
+    desc.textContent = sfxEnabled ? "현재 켜짐 · 문제풀이·모의고사" : "현재 꺼짐 (무음)";
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = sfxEnabled ? "끄기" : "켜기";
+    toggleBtn.className = sfxEnabled
+      ? "app-press px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap"
+      : "app-press px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 transition whitespace-nowrap";
+  }
+}
+
+function initSfxControls() {
+  loadSfxSetting();
+  updateSfxUI();
+  document.getElementById("btn-sfx-toggle")?.addEventListener("click", () => {
+    sfxEnabled = !sfxEnabled;
+    try { localStorage.setItem(SFX_STORAGE_KEY, sfxEnabled ? "1" : "0"); } catch (e) {}
+    updateSfxUI();
+    if (sfxEnabled) {
+      playSfx("correct", true);
+      showToast("정답·오답 효과음이 켜졌습니다.");
+    } else {
+      showToast("효과음이 꺼졌습니다.");
+    }
+  });
+  document.getElementById("btn-sfx-test")?.addEventListener("click", () => {
+    playSfx("correct", true);
+  });
+}
 
 </script>
 </body>
