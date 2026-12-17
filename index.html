@@ -1392,38 +1392,64 @@ html.dark .exam-cal-chip {
 /* === PC LIQUID GLASS ENHANCED TRANSPARENCY === */
 @media (min-width: 1024px) {
   :root {
-    --glass-bg: rgba(255, 255, 255, 0.36);
-    --glass-bg-strong: rgba(255, 255, 255, 0.56);
-    --glass-bg-subtle: rgba(255, 255, 255, 0.24);
-    --glass-border: rgba(255, 255, 255, 0.62);
-    --glass-shadow: 0 14px 40px -10px rgba(15, 23, 42, 0.12), 0 2px 10px rgba(15, 23, 42, 0.04), inset 0 1px 0 0 rgba(255, 255, 255, 0.88), inset 0 -1px 0 0 rgba(255, 255, 255, 0.26);
+    --glass-bg: rgba(255, 255, 255, 0.20);
+    --glass-bg-strong: rgba(255, 255, 255, 0.42);
+    --glass-bg-subtle: rgba(255, 255, 255, 0.12);
+    --glass-border: rgba(255, 255, 255, 0.68);
+    --glass-shadow: 0 18px 46px -12px rgba(15, 23, 42, 0.15), 0 4px 14px rgba(15, 23, 42, 0.05), inset 0 1.5px 0 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 0 rgba(255, 255, 255, 0.34);
   }
   html.dark {
-    --glass-bg: rgba(17, 26, 48, 0.36);
-    --glass-bg-strong: rgba(15, 23, 42, 0.58);
-    --glass-bg-subtle: rgba(30, 41, 68, 0.26);
-    --glass-border: rgba(255, 255, 255, 0.16);
-    --glass-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.52), 0 2px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+    --glass-bg: rgba(17, 26, 48, 0.22);
+    --glass-bg-strong: rgba(15, 23, 42, 0.44);
+    --glass-bg-subtle: rgba(30, 41, 68, 0.14);
+    --glass-border: rgba(255, 255, 255, 0.22);
+    --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.56), 0 4px 14px rgba(0, 0, 0, 0.30), inset 0 1.5px 0 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 0 rgba(255, 255, 255, 0.08);
+  }
+
+  /* Vivid Ambient Backdrop so transparent glass clearly refracts colors */
+  .lg-ambient-bg {
+    background:
+      radial-gradient(65% 55% at 10% 8%, rgba(99, 102, 241, 0.48) 0%, rgba(99, 102, 241, 0) 68%),
+      radial-gradient(58% 52% at 90% 10%, rgba(14, 165, 233, 0.44) 0%, rgba(14, 165, 233, 0) 66%),
+      radial-gradient(60% 58% at 78% 85%, rgba(16, 185, 129, 0.34) 0%, rgba(16, 185, 129, 0) 68%),
+      radial-gradient(55% 50% at 15% 84%, rgba(236, 72, 153, 0.30) 0%, rgba(236, 72, 153, 0) 66%),
+      linear-gradient(135deg, #dce8fc 0%, #e7eefb 48%, #d7eff3 100%) !important;
+  }
+  html.dark .lg-ambient-bg {
+    background:
+      radial-gradient(62% 55% at 12% 10%, rgba(99, 102, 241, 0.48) 0%, rgba(99, 102, 241, 0) 68%),
+      radial-gradient(56% 52% at 88% 12%, rgba(14, 165, 233, 0.40) 0%, rgba(14, 165, 233, 0) 66%),
+      radial-gradient(60% 56% at 80% 86%, rgba(16, 185, 129, 0.32) 0%, rgba(16, 185, 129, 0) 68%),
+      radial-gradient(52% 48% at 18% 86%, rgba(168, 85, 247, 0.36) 0%, rgba(168, 85, 247, 0) 66%),
+      linear-gradient(145deg, #040814 0%, #091229 50%, #061522 100%) !important;
+  }
+  .lg-orb {
+    opacity: 0.85 !important;
+    filter: blur(56px) !important;
   }
 
   /* Header */
   .app-header {
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.54) 0%, rgba(15, 23, 42, 0.42) 100%) !important;
-    backdrop-filter: blur(32px) saturate(215%) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(215%) !important;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.38) 0%, rgba(15, 23, 42, 0.26) 100%) !important;
+    backdrop-filter: blur(24px) saturate(235%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(235%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
   }
   html.dark .app-header {
-    background: linear-gradient(180deg, rgba(8, 13, 28, 0.54) 0%, rgba(10, 17, 36, 0.42) 100%) !important;
+    background: linear-gradient(180deg, rgba(8, 13, 28, 0.40) 0%, rgba(10, 17, 36, 0.26) 100%) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.18) !important;
   }
 
   /* Stats Ribbon */
   .lg-stats-strip {
-    background: rgba(255, 255, 255, 0.28) !important;
-    backdrop-filter: blur(26px) saturate(200%) !important;
-    -webkit-backdrop-filter: blur(26px) saturate(200%) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    backdrop-filter: blur(20px) saturate(225%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(225%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.55) !important;
   }
   html.dark .lg-stats-strip {
-    background: rgba(15, 23, 42, 0.30) !important;
+    background: rgba(15, 23, 42, 0.18) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.14) !important;
   }
 
   /* Primary Liquid Glass Cards, Sidebar & Filter Bar */
@@ -1438,9 +1464,10 @@ html.dark .exam-cal-chip {
   #view-study article.bg-white,
   #view-mock article.bg-white,
   #view-review article.bg-white {
-    background: linear-gradient(145deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.28) 100%) !important;
-    backdrop-filter: blur(28px) saturate(205%) !important;
-    -webkit-backdrop-filter: blur(28px) saturate(205%) !important;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.11) 100%) !important;
+    backdrop-filter: blur(20px) saturate(240%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(240%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.68) !important;
   }
   html.dark .card-surface,
   html.dark aside > div.bg-white,
@@ -1453,7 +1480,10 @@ html.dark .exam-cal-chip {
   html.dark #view-study article.bg-white,
   html.dark #view-mock article.bg-white,
   html.dark #view-review article.bg-white {
-    background: linear-gradient(145deg, rgba(23, 35, 62, 0.42) 0%, rgba(13, 21, 40, 0.28) 100%) !important;
+    background: linear-gradient(145deg, rgba(25, 38, 68, 0.26) 0%, rgba(12, 20, 40, 0.13) 100%) !important;
+    backdrop-filter: blur(20px) saturate(235%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(235%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
   }
 
   /* Popovers, Dropdowns & Modals */
@@ -1461,54 +1491,60 @@ html.dark .exam-cal-chip {
   #retry-menu,
   #modal-backdrop > div,
   .sheet-panel {
-    background: linear-gradient(155deg, rgba(255, 255, 255, 0.68) 0%, rgba(246, 250, 255, 0.54) 100%) !important;
-    backdrop-filter: blur(36px) saturate(220%) !important;
-    -webkit-backdrop-filter: blur(36px) saturate(220%) !important;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.50) 0%, rgba(246, 250, 255, 0.34) 100%) !important;
+    backdrop-filter: blur(30px) saturate(245%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(245%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
   }
   html.dark #shuffle-menu,
   html.dark #retry-menu,
   html.dark #modal-backdrop > div,
   html.dark .sheet-panel {
-    background: linear-gradient(155deg, rgba(20, 31, 56, 0.68) 0%, rgba(11, 18, 36, 0.56) 100%) !important;
+    background: linear-gradient(155deg, rgba(20, 31, 56, 0.52) 0%, rgba(11, 18, 36, 0.36) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
   }
 
   /* Generic Glass Surfaces & Controls */
   .bg-white {
-    background-color: rgba(255, 255, 255, 0.42);
+    background-color: rgba(255, 255, 255, 0.22);
   }
   .bg-slate-50, .bg-slate-100 {
-    background-color: rgba(241, 245, 249, 0.36);
+    background-color: rgba(241, 245, 249, 0.20);
   }
   html.dark .bg-white {
-    background-color: rgba(19, 30, 54, 0.38) !important;
+    background-color: rgba(19, 30, 54, 0.22) !important;
   }
   html.dark .bg-slate-50, html.dark .bg-slate-100 {
-    background-color: rgba(30, 44, 74, 0.30) !important;
+    background-color: rgba(30, 44, 74, 0.18) !important;
   }
 
   /* Option Tiles, Inputs & Toolbar Buttons */
   .opt-btn {
-    background: rgba(255, 255, 255, 0.36);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    background: rgba(255, 255, 255, 0.20);
+    backdrop-filter: blur(16px) saturate(200%);
+    -webkit-backdrop-filter: blur(16px) saturate(200%);
+    border-color: rgba(255, 255, 255, 0.65);
   }
   .opt-btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.66);
+    background: rgba(255, 255, 255, 0.48);
   }
   html.dark .opt-btn {
-    background: rgba(28, 41, 70, 0.30);
+    background: rgba(28, 41, 70, 0.18);
+    border-color: rgba(255, 255, 255, 0.18);
   }
   html.dark .opt-btn:hover:not(:disabled) {
-    background: rgba(38, 56, 94, 0.52);
+    background: rgba(38, 56, 94, 0.42);
   }
 
   input[type="text"], input[type="search"], input[type="number"], textarea, select,
   #btn-shuffle, #btn-retry-scope {
-    background: rgba(255, 255, 255, 0.38) !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-color: rgba(255, 255, 255, 0.65) !important;
   }
   html.dark input, html.dark textarea, html.dark select,
   html.dark #btn-shuffle, html.dark #btn-retry-scope {
-    background: rgba(15, 23, 42, 0.38) !important;
+    background: rgba(15, 23, 42, 0.22) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
   }
 }
 
