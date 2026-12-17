@@ -1566,7 +1566,18 @@ html.dark .exam-cal-chip {
   opacity: 0;
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
-#bday-celebration-overlay.is-visible { opacity: 1; }
+#bday-celebration-overlay.hidden,
+#live-chat-drawer.hidden {
+  display: none !important;
+  pointer-events: none !important;
+}
+#bday-celebration-overlay:not(.is-visible) {
+  pointer-events: none;
+}
+#bday-celebration-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
 #bday-confetti-canvas {
   position: absolute;
   inset: 0;
