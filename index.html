@@ -6029,7 +6029,18 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-3.5 rounded-xl bg-gradient-to-br from-indigo-50/90 to-sky-50/70 border border-indigo-200 mb-3">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.22 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.23 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.18</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">모바일·설치 앱 알림 기능 추가 (실시간 채팅 · 업데이트 공지)</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>실시간 채팅 &amp; 업데이트 공지 푸시 알림</strong>: 설정 메뉴 또는 실명 라운지 상단 벨 버튼에서 알림을 켜면, 다른 회원의 새 채팅 메시지나 새 업데이트 공지가 등록될 때 휴대폰·PC 알림 센터로 즉시 안내됩니다.</li>
+          <li><strong>알림 클릭 시 바로 이동</strong>: 채팅 알림을 누르면 실명 라운지가, 업데이트 알림을 누르면 공지·업데이트 내역 창이 자동으로 열리며, 설정에서 테스트 알림도 바로 확인할 수 있습니다.</li>
+        </ul>
+      </div>
+      <div class="p-3.5 rounded-xl bg-white/80 border border-slate-200 mb-3">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.22</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap shrink-0">2026.12.18</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">영양학 기출 2026 최신 강의록 범위 정비 (87제 → 66제) 및 문항 검수</h4>
@@ -6367,6 +6378,16 @@ document.addEventListener("DOMContentLoaded", () => {
           <button type="button" id="btn-sfx-toggle" title="효과음 켜기/끄기" class="app-press px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap">끄기</button>
         </div>
       </div>
+      <div class="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="min-w-0 pr-2">
+          <div class="text-xs font-bold text-slate-800">모바일·앱 알림 (채팅 · 업데이트 공지)</div>
+          <div id="notif-status-desc" class="text-[11px] text-slate-500">꺼짐 · 허용 시 새 채팅과 공지 알림 수신</div>
+        </div>
+        <div class="inline-flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-notif-test" title="테스트 알림 보내기" class="app-press px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">테스트</button>
+          <button type="button" id="btn-notif-toggle" title="알림 켜기/끄기" class="app-press px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition whitespace-nowrap">켜기</button>
+        </div>
+      </div>
     </div>
 
     <div class="grid grid-cols-2 gap-2">
@@ -6487,6 +6508,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p id="live-chat-sub" class="text-[10.5px] text-indigo-100/90 truncate mt-0.5">로그인 회원 전용 · 익명 불가</p>
     </div>
     <div class="flex items-center gap-1 shrink-0">
+      <button type="button" id="btn-chat-notif-bell" title="채팅·공지 알림 켜기/끄기" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition whitespace-nowrap shrink-0">🔕 알림 꺼짐</button>
       <button type="button" id="btn-live-chat-refresh" title="새로고침" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">새로고침</button>
       <button type="button" id="btn-live-chat-close" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">닫기</button>
     </div>
@@ -8618,8 +8640,11 @@ async function fetchChatMessages(forceFull) {
 
     const prevLastId = chatMessages.length ? chatMessages[chatMessages.length - 1].id : null;
     const newLast = rows.length ? rows[rows.length - 1] : null;
+    const myUid = sess.user.id;
+    if (typeof window.__cauHandleIncomingChatRows === "function") {
+      window.__cauHandleIncomingChatRows(rows, myUid, chatDrawerOpen);
+    }
     if (!chatDrawerOpen && chatLastSeenIso && rows.length) {
-      const myUid = sess.user.id;
       chatUnreadCount = rows.filter(r => r.created_at > chatLastSeenIso && r.user_id !== myUid).length;
       updateChatUnreadBadge();
     }
@@ -8819,5 +8844,335 @@ function initLiveChat() {
 }
 
 </script>
+
+<script>
+(function initCauAppNotifications() {
+  const CAU_APP_VERSION = "v2.23";
+  const CAU_LATEST_UPDATE_SUMMARY = "모바일·설치 앱 알림 기능(실시간 채팅 · 업데이트 공지)이 추가되었습니다.";
+  const NOTIF_PREF_KEY = "cau_notif_enabled_v1";
+  const NOTIF_VER_KEY = "cau_last_notified_ver_v1";
+  const NOTIF_ANN_KEY = "cau_last_ann_iso_v1";
+  const VAPID_PUBLIC_KEY = "";
+
+  let chatNotifBaselineIso = null;
+  let annPollTimer = null;
+
+  function isNotifSupported() {
+    return typeof window !== "undefined" && ("Notification" in window);
+  }
+  function isIosNonStandalone() {
+    const ua = navigator.userAgent || "";
+    const isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    return isIos && !standalone;
+  }
+  function isNotifEnabled() {
+    if (!isNotifSupported()) return false;
+    return Notification.permission === "granted" && localStorage.getItem(NOTIF_PREF_KEY) !== "0";
+  }
+
+  function updateNotifUi() {
+    const desc = document.getElementById("notif-status-desc");
+    const toggleBtn = document.getElementById("btn-notif-toggle");
+    const testBtn = document.getElementById("btn-notif-test");
+    const bellBtn = document.getElementById("btn-chat-notif-bell");
+
+    const supported = isNotifSupported();
+    const perm = supported ? Notification.permission : "unsupported";
+    const enabled = isNotifEnabled();
+
+    if (desc) {
+      if (!supported) {
+        desc.textContent = isIosNonStandalone()
+          ? "아이폰은 '홈 화면에 추가'로 설치한 앱에서만 알림을 켤 수 있습니다"
+          : "이 브라우저에서는 알림 기능을 지원하지 않습니다";
+      } else if (perm === "denied") {
+        desc.textContent = "알림이 차단되어 있습니다 · 기기/브라우저 설정에서 허용해 주세요";
+      } else if (enabled) {
+        desc.textContent = "켜짐 · 새 실명 채팅 & 업데이트 공지 알림 수신 중";
+      } else {
+        desc.textContent = "꺼짐 · 허용 시 새 채팅과 업데이트 공지 알림을 받습니다";
+      }
+    }
+
+    if (toggleBtn) {
+      if (!supported) {
+        toggleBtn.textContent = "미지원";
+        toggleBtn.disabled = true;
+      } else if (enabled) {
+        toggleBtn.textContent = "끄기";
+        toggleBtn.className = "app-press px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition whitespace-nowrap";
+      } else {
+        toggleBtn.textContent = "켜기";
+        toggleBtn.className = "app-press px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-700 hover:bg-emerald-100 transition whitespace-nowrap";
+      }
+    }
+    if (testBtn) {
+      testBtn.disabled = !supported;
+    }
+    if (bellBtn) {
+      bellBtn.textContent = enabled ? "🔔 알림 켜짐" : "🔕 알림 꺼짐";
+      bellBtn.className = enabled
+        ? "px-2 py-1 rounded-lg bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 text-[11px] font-bold transition whitespace-nowrap shrink-0"
+        : "px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition whitespace-nowrap shrink-0";
+    }
+  }
+
+  async function sendAppNotification({ title, body, tag, action }) {
+    if (!isNotifEnabled()) return false;
+    const payload = {
+      title: title || "CAU Archive 알림",
+      body: body || "",
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      tag: tag || "cau-archive-notif",
+      renotify: true,
+      data: { action: action || "updates", url: "./index.html" }
+    };
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(payload.title, {
+            body: payload.body,
+            icon: payload.icon,
+            badge: payload.badge,
+            tag: payload.tag,
+            renotify: payload.renotify,
+            data: payload.data
+          });
+          return true;
+        }
+      }
+    } catch (e) {}
+    try {
+      const n = new Notification(payload.title, { body: payload.body, icon: payload.icon, tag: payload.tag });
+      n.onclick = () => {
+        window.focus();
+        handleNotifAction(action);
+        n.close();
+      };
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function handleNotifAction(action) {
+    if (action === "chat") {
+      if (typeof openChatDrawer === "function") openChatDrawer();
+      else document.getElementById("btn-live-chat-fab")?.click();
+    } else if (action === "updates") {
+      if (typeof openNoticeModal === "function") openNoticeModal("updates");
+      else document.getElementById("btn-notice")?.click();
+    }
+  }
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const out = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) out[i] = rawData.charCodeAt(i);
+    return out;
+  }
+
+  async function syncPushSubscriptionIfConfigured() {
+    if (!VAPID_PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+      if (typeof sbEnsureValidSession === "function" && typeof SUPABASE_URL === "string") {
+        const sess = await sbEnsureValidSession();
+        if (sess && sess.user && sub) {
+          const j = sub.toJSON();
+          await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions`, {
+            method: "POST",
+            headers: Object.assign({}, sbHeaders(sess.access_token), { Prefer: "resolution=merge-duplicates" }),
+            body: JSON.stringify({
+              user_id: sess.user.id,
+              endpoint: j.endpoint,
+              p256dh: j.keys?.p256dh || "",
+              auth: j.keys?.auth || ""
+            })
+          }).catch(() => {});
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function toggleNotifications() {
+    if (!isNotifSupported()) {
+      alert(isIosNonStandalone()
+        ? "아이폰에서는 Safari 하단 공유 버튼 → '홈 화면에 추가'로 앱을 설치한 뒤, 설치된 앱에서 알림을 켜실 수 있습니다."
+        : "현재 브라우저에서는 알림 기능을 지원하지 않습니다.");
+      return;
+    }
+    if (isNotifEnabled()) {
+      localStorage.setItem(NOTIF_PREF_KEY, "0");
+      updateNotifUi();
+      return;
+    }
+    let perm = Notification.permission;
+    if (perm === "default") {
+      try {
+        perm = await Notification.requestPermission();
+      } catch (e) {
+        perm = Notification.permission;
+      }
+    }
+    if (perm === "granted") {
+      localStorage.setItem(NOTIF_PREF_KEY, "1");
+      localStorage.setItem(NOTIF_VER_KEY, CAU_APP_VERSION);
+      updateNotifUi();
+      syncPushSubscriptionIfConfigured();
+      sendAppNotification({
+        title: "🔔 CAU Archive 알림이 켜졌습니다",
+        body: "새 실명 채팅과 업데이트 공지가 올라오면 바로 알려드릴게요.",
+        tag: "cau-notif-on",
+        action: "updates"
+      });
+    } else if (perm === "denied") {
+      updateNotifUi();
+      alert("알림 권한이 차단되어 있습니다. 휴대폰 또는 브라우저 사이트 설정에서 CAU Archive 알림을 '허용'으로 변경해 주세요.");
+    }
+  }
+
+  async function sendTestNotification() {
+    if (!isNotifEnabled()) {
+      await toggleNotifications();
+      return;
+    }
+    await sendAppNotification({
+      title: "🔔 CAU Archive 알림 테스트",
+      body: "실시간 채팅 및 업데이트 공지 알림이 정상적으로 작동합니다!",
+      tag: "cau-notif-test",
+      action: "updates"
+    });
+  }
+
+  window.__cauHandleIncomingChatRows = function(rows, myUid, drawerOpen) {
+    if (!Array.isArray(rows) || !rows.length) return;
+    const latest = rows[rows.length - 1];
+    if (!chatNotifBaselineIso) {
+      chatNotifBaselineIso = latest.created_at;
+      return;
+    }
+    const freshOthers = rows.filter(r => r.created_at > chatNotifBaselineIso && r.user_id !== myUid);
+    if (latest.created_at > chatNotifBaselineIso) {
+      chatNotifBaselineIso = latest.created_at;
+    }
+    if (!freshOthers.length) return;
+    if (!isNotifEnabled()) return;
+    if (drawerOpen && !document.hidden) return;
+
+    const lastMsg = freshOthers[freshOthers.length - 1];
+    const extra = freshOthers.length > 1 ? ` 외 ${freshOthers.length - 1}건` : "";
+    sendAppNotification({
+      title: `💬 ${lastMsg.sender_name || "회원"} · CAU 실명 라운지${extra}`,
+      body: String(lastMsg.message || "").slice(0, 120),
+      tag: "cau-chat-msg",
+      action: "chat"
+    });
+  };
+
+  async function checkLiveAnnouncements() {
+    if (!isNotifEnabled()) return;
+    if (typeof SUPABASE_URL !== "string" || typeof SUPABASE_ANON_KEY !== "string") return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/app_announcements?select=id,title,body,created_at&order=created_at.desc&limit=1`, {
+        method: "GET",
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      const latest = rows[0];
+      const prevIso = localStorage.getItem(NOTIF_ANN_KEY);
+      if (!prevIso) {
+        localStorage.setItem(NOTIF_ANN_KEY, latest.created_at);
+        return;
+      }
+      if (latest.created_at > prevIso) {
+        localStorage.setItem(NOTIF_ANN_KEY, latest.created_at);
+        sendAppNotification({
+          title: `📢 ${latest.title || "CAU Archive 새 공지"}`,
+          body: String(latest.body || "").slice(0, 140),
+          tag: "cau-app-announcement",
+          action: "updates"
+        });
+      }
+    } catch (e) {}
+  }
+
+  function checkVersionUpdateNotif() {
+    const prevVer = localStorage.getItem(NOTIF_VER_KEY);
+    if (!prevVer) {
+      localStorage.setItem(NOTIF_VER_KEY, CAU_APP_VERSION);
+      return;
+    }
+    if (prevVer !== CAU_APP_VERSION) {
+      localStorage.setItem(NOTIF_VER_KEY, CAU_APP_VERSION);
+      if (isNotifEnabled()) {
+        sendAppNotification({
+          title: `📢 CAU Archive ${CAU_APP_VERSION} 업데이트`,
+          body: CAU_LATEST_UPDATE_SUMMARY,
+          tag: "cau-app-update",
+          action: "updates"
+        });
+      }
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "CAU_NOTIF_CLICK") {
+        handleNotifAction(event.data.action);
+      }
+    });
+    navigator.serviceWorker.ready.then((reg) => {
+      reg.addEventListener("updatefound", () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener("statechange", () => {
+          if (nw.state === "installed" && navigator.serviceWorker.controller && isNotifEnabled()) {
+            sendAppNotification({
+              title: "📢 CAU Archive 새 업데이트가 준비되었습니다",
+              body: "앱을 새로고침하면 최신 문제와 기능이 바로 반영됩니다.",
+              tag: "cau-sw-update",
+              action: "updates"
+            });
+          }
+        });
+      });
+    }).catch(() => {});
+  }
+
+  function bindUi() {
+    if (window.__cauNotifBound) return;
+    window.__cauNotifBound = true;
+    document.getElementById("btn-notif-toggle")?.addEventListener("click", toggleNotifications);
+    document.getElementById("btn-notif-test")?.addEventListener("click", sendTestNotification);
+    document.getElementById("btn-chat-notif-bell")?.addEventListener("click", toggleNotifications);
+    updateNotifUi();
+    checkVersionUpdateNotif();
+    checkLiveAnnouncements();
+    if (!annPollTimer) annPollTimer = setInterval(checkLiveAnnouncements, 60000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindUi);
+  } else {
+    bindUi();
+  }
+})();
+</script>
+
 </body>
 </html>
