@@ -6033,7 +6033,18 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.26 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.27 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">관리자 실명 관리 &amp; 기존 채팅 이름 일괄 동기화</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>관리자 전용 회원 실명 관리</strong>: 관리자 계정으로 로그인 시 전체 회원 목록 및 활동중 목록에서 학우들의 실명을 바로 수정할 수 있으며, 기존에 보낸 채팅 메시지의 이름도 함께 일괄 변경됩니다.</li>
+          <li><strong>실명 자동 동기화</strong>: 관리자가 실명을 수정하면 해당 회원이 다시 접속하거나 탭으로 돌아올 때 별도 재로그인 없이 새 실명이 자동 반영됩니다.</li>
+        </ul>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.26</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">실시간 활동중 확인 &amp; 실명 변경 기능 추가</h4>
@@ -6500,6 +6511,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <button type="button" id="btn-open-realname-edit" class="app-press px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-extrabold text-indigo-700 whitespace-nowrap shrink-0 transition">실명 설정/변경</button>
       </div>
+      <button type="button" id="btn-open-admin-realname" class="hidden app-press w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">👑 관리자 · 전체 회원 실명 관리</button>
       <div id="cloud-loggedin-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
       <div class="grid grid-cols-1 gap-2">
         <button type="button" id="btn-cloud-sync-now" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">지금 양방향 병합 동기화</button>
@@ -7652,6 +7664,7 @@ function sbSaveSession(sess) {
   sbUpdateUI();
   if (typeof refreshChatAuthUI === "function") refreshChatAuthUI();
   if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
+  if (typeof window.cauSyncAdminUI === "function") window.cauSyncAdminUI();
 }
 
 function sbHeaders(token) {
@@ -8902,8 +8915,8 @@ function initLiveChat() {
 
 <script>
 (function initCauAppNotifications() {
-  const CAU_APP_VERSION = "v2.26";
-  const CAU_LATEST_UPDATE_SUMMARY = "로그인·실명 회원 전용 실시간 활동중 확인 기능과 실명 변경 기능이 추가되었습니다.";
+  const CAU_APP_VERSION = "v2.27";
+  const CAU_LATEST_UPDATE_SUMMARY = "관리자 실명 관리 기능(기존 채팅 일괄 반영) 및 실명 자동 동기화가 추가되었습니다.";
   const NOTIF_PREF_KEY = "cau_notif_enabled_v1";
   const NOTIF_VER_KEY = "cau_last_notified_ver_v1";
   const NOTIF_ANN_KEY = "cau_last_ann_iso_v1";
@@ -9277,7 +9290,10 @@ function initLiveChat() {
           <div class="text-[10.5px] font-bold text-emerald-700">내 활동 표시</div>
           <div class="text-xs font-extrabold text-emerald-950 truncate" id="presence-my-status">-</div>
         </div>
-        <button type="button" id="btn-presence-change-realname" class="app-press px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100/70 border border-emerald-300 text-[11px] font-extrabold text-emerald-800 whitespace-nowrap shrink-0 transition">실명 변경</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-presence-open-admin" class="hidden app-press px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold whitespace-nowrap transition">👑 회원 관리</button>
+          <button type="button" id="btn-presence-change-realname" class="app-press px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100/70 border border-emerald-300 text-[11px] font-extrabold text-emerald-800 whitespace-nowrap transition">실명 변경</button>
+        </div>
       </div>
       <div id="presence-conn-status" class="text-[11px] text-slate-500 flex items-center justify-between px-1 shrink-0">
         <span id="presence-conn-text">실시간 연결 중...</span>
@@ -9491,9 +9507,19 @@ function initLiveChat() {
                   <div class="text-[11px] text-slate-500 truncate mt-0.5">${safeEsc(u.activity)}</div>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap shrink-0">${statusTxt}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>` : ""}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap">${statusTxt}</span>
+              </div>
             </div>`;
         }).join("");
+        listEl.querySelectorAll(".btn-presence-admin-edit").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (typeof window.openAdminQuickRename === "function") {
+              window.openAdminQuickRename(b.dataset.adminEditUid, b.dataset.adminEditName);
+            }
+          });
+        });
       }
     }
   }
@@ -9790,6 +9816,333 @@ function initLiveChat() {
     document.addEventListener("DOMContentLoaded", bindPresenceAndRealName);
   } else {
     bindPresenceAndRealName();
+  }
+})();
+</script>
+
+
+<!-- ADMIN REAL-NAME MANAGER MODAL (chiwen0828@naver.com 전용) -->
+<div id="admin-realname-backdrop" class="sheet-backdrop hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center sm:p-4">
+  <div class="sheet-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-3.5 max-h-[88vh] flex flex-col">
+    <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 sm:hidden shrink-0"></div>
+    <div class="flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-extrabold">ADMIN</span>
+          <h3 class="text-base font-extrabold text-slate-900">회원 실명 관리</h3>
+          <span id="admin-users-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">0명</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">실명 변경 시 계정 메타데이터와 기존 채팅 메시지 이름이 함께 수정됩니다</p>
+      </div>
+      <button type="button" id="btn-close-admin-realname" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <input id="admin-users-search" type="search" placeholder="실명 또는 이메일 검색..." class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+      <button type="button" id="btn-admin-users-refresh" class="app-press px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 whitespace-nowrap">새로고침</button>
+    </div>
+
+    <div id="admin-realname-banner" class="hidden text-xs rounded-xl px-3 py-2.5 border space-y-2 shrink-0"></div>
+
+    <div id="admin-users-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+      <div class="py-8 text-center text-xs text-slate-400">회원 목록을 불러오는 중...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initCauAdminRealNameManager() {
+  const CAU_ADMIN_EMAIL = "chiwen0828@naver.com";
+  let adminUsersCache = [];
+
+  const ADMIN_SQL_SNIPPET = `create or replace function public.admin_list_users()
+returns table (id uuid, email text, full_name text, created_at timestamptz, last_sign_in_at timestamptz)
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
+    raise exception '권한이 없습니다 (관리자 전용)';
+  end if;
+  return query
+  select u.id, u.email::text,
+    coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', '')::text as full_name,
+    u.created_at, u.last_sign_in_at
+  from auth.users u
+  order by u.last_sign_in_at desc nulls last, u.created_at desc;
+end; $$;
+
+create or replace function public.admin_update_user_realname(target_user_id uuid, new_name text)
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+declare clean_name text; updated_chats integer := 0;
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
+    raise exception '권한이 없습니다 (관리자 전용)';
+  end if;
+  clean_name := btrim(coalesce(new_name, ''));
+  if char_length(clean_name) < 2 or char_length(clean_name) > 10 then
+    raise exception '실명은 2~10자로 입력해 주세요.';
+  end if;
+  update auth.users
+  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('full_name', clean_name),
+      updated_at = now()
+  where id = target_user_id;
+  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
+  if to_regclass('public.chat_messages') is not null then
+    update public.chat_messages set sender_name = clean_name where user_id = target_user_id;
+    get diagnostics updated_chats = row_count;
+  end if;
+  return jsonb_build_object('ok', true, 'user_id', target_user_id, 'full_name', clean_name, 'updated_chats', updated_chats);
+end; $$;
+
+revoke all on function public.admin_list_users() from public;
+grant execute on function public.admin_list_users() to authenticated;
+revoke all on function public.admin_update_user_realname(uuid, text) from public;
+grant execute on function public.admin_update_user_realname(uuid, text) to authenticated;
+notify pgrst, 'reload schema';`;
+
+  function isCauAdmin() {
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return false;
+    return String(sbSession.user.email || "").trim().toLowerCase() === CAU_ADMIN_EMAIL;
+  }
+  window.isCauAdmin = isCauAdmin;
+
+  function syncAdminButtonsVisibility() {
+    const isAdmin = isCauAdmin();
+    document.getElementById("btn-open-admin-realname")?.classList.toggle("hidden", !isAdmin);
+    document.getElementById("btn-presence-open-admin")?.classList.toggle("hidden", !isAdmin);
+  }
+
+  function setAdminBanner(htmlContent, type) {
+    const el = document.getElementById("admin-realname-banner");
+    if (!el) return;
+    if (!htmlContent) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+    el.classList.remove("hidden", "bg-amber-50", "text-amber-900", "border-amber-200", "bg-rose-50", "text-rose-700", "border-rose-200", "bg-emerald-50", "text-emerald-800", "border-emerald-200");
+    if (type === "error") el.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+    else if (type === "warn") el.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
+    else el.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
+    el.innerHTML = htmlContent;
+  }
+
+  function fmtDateShort(iso) {
+    if (!iso) return "접속 기록 없음";
+    try {
+      const d = new Date(iso);
+      return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+    } catch (e) { return "-"; }
+  }
+
+  function renderAdminUsersList() {
+    const listEl = document.getElementById("admin-users-list");
+    const cntBadge = document.getElementById("admin-users-count-badge");
+    const q = (document.getElementById("admin-users-search")?.value || "").trim().toLowerCase();
+    if (!listEl) return;
+
+    const filtered = adminUsersCache.filter((u) => {
+      if (!q) return true;
+      return String(u.full_name || "").toLowerCase().includes(q) || String(u.email || "").toLowerCase().includes(q);
+    });
+    if (cntBadge) cntBadge.textContent = `${filtered.length}명`;
+
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">일치하는 회원이 없습니다.</div>';
+      return;
+    }
+
+    const safeEsc = (typeof escHtml === "function") ? escHtml : (s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])));
+    listEl.innerHTML = filtered.map((u) => {
+      const hasName = !!String(u.full_name || "").trim();
+      const nameBadge = hasName
+        ? `<span class="text-xs font-extrabold text-slate-900">${safeEsc(u.full_name)}</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">실명 미등록</span>`;
+      return `
+        <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${nameBadge}
+                <span class="text-[11px] text-slate-500 truncate">${safeEsc(u.email || "")}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">최근 로그인: ${fmtDateShort(u.last_sign_in_at)}</div>
+            </div>
+          </div>
+          <form class="admin-rename-row-form flex items-center gap-1.5" data-uid="${safeEsc(u.id)}">
+            <input type="text" maxlength="10" value="${safeEsc(u.full_name || "")}" placeholder="새 실명 입력 (2~10자)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <button type="submit" class="app-press px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold whitespace-nowrap transition">실명 변경</button>
+          </form>
+        </div>`;
+    }).join("");
+
+    listEl.querySelectorAll(".admin-rename-row-form").forEach((form) => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const uid = form.dataset.uid;
+        const inp = form.querySelector("input");
+        const btn = form.querySelector("button[type=submit]");
+        const newName = (inp?.value || "").trim();
+        if (newName.length < 2 || newName.length > 10) {
+          setAdminBanner("실명은 2~10자로 입력해 주세요.", "error");
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = "변경 중..."; }
+        await executeAdminRename(uid, newName);
+        if (btn) { btn.disabled = false; btn.textContent = "실명 변경"; }
+      });
+    });
+  }
+
+  async function loadAdminUsers() {
+    if (!isCauAdmin()) return;
+    const listEl = document.getElementById("admin-users-list");
+    if (listEl) listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">회원 목록을 불러오는 중...</div>';
+    setAdminBanner("", "ok");
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_list_users`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: "{}"
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        if (res.status === 404 || errTxt.includes("PGRST202") || errTxt.includes("admin_list_users")) {
+          setAdminBanner(
+            `<div class="font-extrabold">Supabase에 관리자 RPC 함수가 아직 등록되지 않았습니다.</div>
+             <div class="text-[11px] leading-relaxed">아래 버튼으로 SQL을 복사해 Supabase SQL Editor에서 1회 실행한 뒤 새로고침을 눌러 주세요.</div>
+             <button type="button" id="btn-copy-admin-sql" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold">관리자 SQL 복사하기</button>`,
+            "warn"
+          );
+          document.getElementById("btn-copy-admin-sql")?.addEventListener("click", () => {
+            navigator.clipboard?.writeText(ADMIN_SQL_SNIPPET).then(() => {
+              if (typeof showToast === "function") showToast("관리자 SQL을 클립보드에 복사했습니다!");
+            });
+          });
+          if (listEl) listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">SQL 등록 후 새로고침을 눌러주세요.</div>';
+          return;
+        }
+        throw new Error(errTxt);
+      }
+      const rows = await res.json();
+      adminUsersCache = Array.isArray(rows) ? rows : [];
+      renderAdminUsersList();
+    } catch (err) {
+      setAdminBanner("회원 목록 조회 중 오류가 발생했습니다.", "error");
+    }
+  }
+
+  async function executeAdminRename(targetUid, newName) {
+    if (!isCauAdmin()) return false;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return false;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_update_user_realname`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: JSON.stringify({ target_user_id: targetUid, new_name: newName })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        if (res.status === 404 || errTxt.includes("PGRST202")) {
+          openAdminRealNameModal();
+          return false;
+        }
+        setAdminBanner("실명 변경에 실패했습니다: " + errTxt.slice(0, 140), "error");
+        return false;
+      }
+      const result = await res.json();
+      const chatCnt = result?.updated_chats || 0;
+      // If admin renamed themselves, sync local session too
+      if (targetUid === sess.user.id) {
+        sess.user = Object.assign({}, sess.user, {
+          user_metadata: Object.assign({}, sess.user.user_metadata, { full_name: newName })
+        });
+        sbSaveSession(sess);
+      }
+      // Update cache
+      adminUsersCache = adminUsersCache.map((u) => u.id === targetUid ? Object.assign({}, u, { full_name: newName }) : u);
+      renderAdminUsersList();
+      if (typeof fetchChatMessages === "function") fetchChatMessages(true);
+      if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
+      const msg = `'${newName}'(으)로 변경 완료 (기존 채팅 ${chatCnt}건 함께 반영)`;
+      setAdminBanner(msg, "ok");
+      if (typeof showToast === "function") showToast(msg);
+      return true;
+    } catch (err) {
+      setAdminBanner("네트워크 오류로 변경하지 못했습니다.", "error");
+      return false;
+    }
+  }
+
+  function openAdminRealNameModal() {
+    if (!isCauAdmin()) return;
+    document.getElementById("cloud-auth-backdrop")?.classList.add("hidden");
+    document.getElementById("online-presence-backdrop")?.classList.add("hidden");
+    document.getElementById("admin-realname-backdrop")?.classList.remove("hidden");
+    loadAdminUsers();
+  }
+
+  function closeAdminRealNameModal() {
+    document.getElementById("admin-realname-backdrop")?.classList.add("hidden");
+  }
+
+  window.openAdminQuickRename = async function(targetUid, currentName) {
+    if (!isCauAdmin()) return;
+    const next = window.prompt(`'${currentName}' 회원의 새 실명을 입력해 주세요.\n(기존 채팅 메시지의 이름도 함께 변경됩니다)`, currentName || "");
+    if (next === null) return;
+    const clean = next.trim();
+    if (clean.length < 2 || clean.length > 10) {
+      if (typeof showToast === "function") showToast("실명은 2~10자로 입력해 주세요.");
+      return;
+    }
+    await executeAdminRename(targetUid, clean);
+  };
+
+  // Auto-refresh current user's metadata from server so admin-pushed renames take effect seamlessly
+  async function refreshOwnUserMetadataFromServer() {
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return;
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        method: "GET",
+        headers: sbHeaders(sess.access_token)
+      });
+      if (!res.ok) return;
+      const latestUser = await res.json();
+      if (!latestUser || !latestUser.id) return;
+      const prevName = String(sess.user.user_metadata?.full_name || "");
+      const nextName = String(latestUser.user_metadata?.full_name || "");
+      if (prevName !== nextName) {
+        sess.user = latestUser;
+        sbSaveSession(sess);
+      }
+    } catch (e) {}
+  }
+
+  window.cauSyncAdminUI = syncAdminButtonsVisibility;
+
+  function bindAdminUI() {
+    if (window.__cauAdminBound) return;
+    window.__cauAdminBound = true;
+    document.getElementById("btn-open-admin-realname")?.addEventListener("click", openAdminRealNameModal);
+    document.getElementById("btn-presence-open-admin")?.addEventListener("click", openAdminRealNameModal);
+    document.getElementById("btn-close-admin-realname")?.addEventListener("click", closeAdminRealNameModal);
+    document.getElementById("admin-realname-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "admin-realname-backdrop") closeAdminRealNameModal();
+    });
+    document.getElementById("btn-admin-users-refresh")?.addEventListener("click", loadAdminUsers);
+    document.getElementById("admin-users-search")?.addEventListener("input", renderAdminUsersList);
+
+    syncAdminButtonsVisibility();
+    refreshOwnUserMetadataFromServer();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshOwnUserMetadataFromServer();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindAdminUI);
+  } else {
+    bindAdminUI();
   }
 })();
 </script>
