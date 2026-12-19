@@ -2596,6 +2596,10 @@ body.cau-app-entering main {
         </nav>
         <!-- Tablet Notice Fallback (visible when #mode-tabs is hidden and mobile 2nd row is hidden) -->
         <button type="button" id="btn-open-notice-tab" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center gap-1 app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
+        <button type="button" id="btn-online-presence" title="현재 활동중인 학우 확인 (로그인·실명 회원 전용)" class="inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[11px] sm:text-xs font-semibold text-emerald-100 transition whitespace-nowrap">
+          <span id="online-presence-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span id="online-presence-lbl">활동중</span>
+        </button>
         <button type="button" id="btn-cloud-auth" title="클라우드 동기화 및 로그인" class="inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-300/35 text-[11px] sm:text-xs font-semibold text-white transition whitespace-nowrap">
           <span id="cloud-auth-dot" class="w-2 h-2 rounded-full bg-slate-300/80 shrink-0"></span>
           <span id="cloud-auth-lbl">로그인</span>
@@ -2611,7 +2615,7 @@ body.cau-app-entering main {
     <div class="flex sm:hidden items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-white/10">
       <span id="hdr-badge-mobile" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 whitespace-nowrap shrink-0">예과 2학년 2학기 기말고사 반영</span>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="btn-open-notice-mob" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-semibold text-slate-100">공지</button><!-- PDF_HUB_BTN_MOB_START --><button type="button" id="btn-open-pdf-mob" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[10px] font-semibold text-emerald-100"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_MOB_END -->
+        <button type="button" id="btn-online-presence-mob" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[10px] font-semibold text-emerald-100 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span id="online-presence-lbl-mob">활동중</span></button><button type="button" id="btn-open-notice-mob" class="px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-semibold text-slate-100">공지</button><!-- PDF_HUB_BTN_MOB_START --><button type="button" id="btn-open-pdf-mob" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[10px] font-semibold text-emerald-100"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_MOB_END -->
         <span class="text-[10.5px] text-slate-300 whitespace-nowrap"><span id="hdr-total-mobile" class="font-bold text-white">0</span>문항</span>
       </div>
     </div>
@@ -6029,7 +6033,18 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.25 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.26 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">실시간 활동중 확인 &amp; 실명 변경 기능 추가</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>현재 활동중인 학우 실시간 확인</strong>: 로그인 및 실명 등록을 완료한 회원에 한해 상단 <strong>활동중</strong> 버튼과 실명 라운지에서 현재 접속·학습 중인 학우 목록을 실시간으로 확인할 수 있습니다.</li>
+          <li><strong>실명 변경 기능 &amp; 실명 주의 문구</strong>: 계정 시트·채팅방·활동중 창에서 언제든 실명을 설정/변경할 수 있으며, 최초 설정 및 변경 시 실명 필수 주의 문구를 안내합니다.</li>
+        </ul>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.25</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-18</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">영양학 15주차 실전 N제 문항 추가 (105제 → 106제)</h4>
@@ -6450,6 +6465,10 @@ document.addEventListener("DOMContentLoaded", () => {
         <div id="cloud-realname-wrap" class="hidden">
           <label for="cloud-realname" class="block text-[11px] font-bold text-slate-700 mb-1">실명 (한글 2~5자 · 채팅방 표시)</label>
           <input id="cloud-realname" type="text" maxlength="5" autocomplete="name" placeholder="예: 홍길동 (익명 불가)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div class="mt-2"><div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
+            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
+          </div></div>
         </div>
         <div>
           <label for="cloud-email" class="block text-[11px] font-bold text-slate-700 mb-1">이메일</label>
@@ -6473,6 +6492,13 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0" id="cloud-sync-badge">동기화됨</span>
         </div>
         <div class="text-[11px] text-emerald-800/80" id="cloud-last-sync">최근 동기화: -</div>
+      </div>
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10.5px] font-bold text-slate-500">등록된 실명 (활동중 표시 · 채팅방)</div>
+          <div id="cloud-user-realname-display" class="text-xs font-extrabold text-slate-900 truncate mt-0.5">미등록</div>
+        </div>
+        <button type="button" id="btn-open-realname-edit" class="app-press px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-extrabold text-indigo-700 whitespace-nowrap shrink-0 transition">실명 설정/변경</button>
       </div>
       <div id="cloud-loggedin-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
       <div class="grid grid-cols-1 gap-2">
@@ -6530,6 +6556,8 @@ document.addEventListener("DOMContentLoaded", () => {
       <p id="live-chat-sub" class="text-[10.5px] text-indigo-100/90 truncate mt-0.5">로그인 회원 전용 · 익명 불가</p>
     </div>
     <div class="flex items-center gap-1 shrink-0">
+      <button type="button" id="btn-chat-online-open" title="현재 활동중인 학우 보기" class="px-2 py-1 rounded-lg bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 text-[11px] font-bold transition whitespace-nowrap shrink-0">🟢 <span id="chat-online-count">0</span>명</button>
+      <button type="button" id="btn-chat-change-realname" title="실명 변경" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition whitespace-nowrap shrink-0">실명 변경</button>
       <button type="button" id="btn-chat-notif-bell" title="채팅·공지 알림 켜기/끄기" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition whitespace-nowrap shrink-0">🔕 알림 꺼짐</button>
       <button type="button" id="btn-live-chat-refresh" title="새로고침" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">새로고침</button>
       <button type="button" id="btn-live-chat-close" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold">닫기</button>
@@ -6553,6 +6581,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="text-sm font-extrabold text-slate-900">채팅에 사용할 실명을 등록해 주세요</div>
       <p class="text-xs text-slate-500 leading-relaxed">익명이나 별명은 사용할 수 없습니다. 본인 한글 실명(2~5자)을 한 번 등록하면 계정에 저장됩니다.</p>
     </div>
+    <div class="w-full max-w-[280px]"><div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
+            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
+          </div></div>
     <form id="live-chat-realname-form" class="w-full max-w-[260px] space-y-2">
       <input id="live-chat-realname-input" type="text" maxlength="5" required placeholder="한글 실명 (예: 홍길동)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-center font-bold text-slate-900" />
       <div id="live-chat-realname-err" class="hidden text-[11px] text-rose-600 font-semibold"></div>
@@ -7619,6 +7651,7 @@ function sbSaveSession(sess) {
   } catch (e) {}
   sbUpdateUI();
   if (typeof refreshChatAuthUI === "function") refreshChatAuthUI();
+  if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
 }
 
 function sbHeaders(token) {
@@ -8869,8 +8902,8 @@ function initLiveChat() {
 
 <script>
 (function initCauAppNotifications() {
-  const CAU_APP_VERSION = "v2.25";
-  const CAU_LATEST_UPDATE_SUMMARY = "영양학 15주차 N제에 소아 성장도표 적용 기준(3세 미만 WHO / 3세 이상 2017 소아청소년 성장도표) 문항이 추가되어 106제로 업데이트되었습니다.";
+  const CAU_APP_VERSION = "v2.26";
+  const CAU_LATEST_UPDATE_SUMMARY = "로그인·실명 회원 전용 실시간 활동중 확인 기능과 실명 변경 기능이 추가되었습니다.";
   const NOTIF_PREF_KEY = "cau_notif_enabled_v1";
   const NOTIF_VER_KEY = "cau_last_notified_ver_v1";
   const NOTIF_ANN_KEY = "cau_last_ann_iso_v1";
@@ -9192,6 +9225,571 @@ function initLiveChat() {
     document.addEventListener("DOMContentLoaded", bindUi);
   } else {
     bindUi();
+  }
+})();
+</script>
+
+
+<!-- ONLINE ACTIVE USERS MODAL (로그인 + 실명 회원 전용) -->
+<div id="online-presence-backdrop" class="sheet-backdrop hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
+  <div class="sheet-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4 max-h-[85vh] flex flex-col">
+    <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 sm:hidden shrink-0"></div>
+    <div class="flex items-center justify-between gap-2 shrink-0">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <h3 class="text-base font-extrabold text-slate-900">현재 활동중인 학우</h3>
+          <span id="presence-modal-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">0명</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">로그인 및 실명 등록 완료 회원만 실시간으로 표시됩니다</p>
+      </div>
+      <button type="button" id="btn-close-online-presence" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
+    </div>
+
+    <!-- Gate 1: Not Logged In -->
+    <div id="presence-gate-login" class="hidden py-6 px-3 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 mx-auto flex items-center justify-center text-2xl">🔐</div>
+      <div class="space-y-1">
+        <div class="text-sm font-extrabold text-slate-900">로그인 및 실명 설정이 필요합니다</div>
+        <p class="text-xs text-slate-500 leading-relaxed">로그인하고 실명을 등록한 회원만 현재 사이트에서 활동 중인 학우 목록을 확인하고 함께 표시될 수 있습니다.</p>
+      </div>
+      <button type="button" id="btn-presence-open-login" class="app-press px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">로그인 / 회원가입하기</button>
+    </div>
+
+    <!-- Gate 2: Logged In, No Real Name -->
+    <div id="presence-gate-realname" class="hidden py-4 px-2 text-center space-y-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 mx-auto flex items-center justify-center text-lg font-extrabold">실명</div>
+      <div class="space-y-1">
+        <div class="text-sm font-extrabold text-slate-900">실명을 먼저 등록해 주세요</div>
+        <p class="text-xs text-slate-500 leading-relaxed">실명 설정을 완료해야 활동중 목록을 확인하고 내 접속 상태도 공유할 수 있습니다.</p>
+      </div>
+      <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
+            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
+          </div>
+      <button type="button" id="btn-presence-open-realname" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">지금 실명 등록하기</button>
+    </div>
+
+    <!-- Active Roster View -->
+    <div id="presence-active-view" class="hidden flex-1 min-h-0 flex flex-col space-y-3">
+      <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <div class="text-[10.5px] font-bold text-emerald-700">내 활동 표시</div>
+          <div class="text-xs font-extrabold text-emerald-950 truncate" id="presence-my-status">-</div>
+        </div>
+        <button type="button" id="btn-presence-change-realname" class="app-press px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100/70 border border-emerald-300 text-[11px] font-extrabold text-emerald-800 whitespace-nowrap shrink-0 transition">실명 변경</button>
+      </div>
+      <div id="presence-conn-status" class="text-[11px] text-slate-500 flex items-center justify-between px-1 shrink-0">
+        <span id="presence-conn-text">실시간 연결 중...</span>
+        <button type="button" id="btn-presence-reconnect" class="text-indigo-600 hover:text-indigo-800 font-bold">새로고침</button>
+      </div>
+      <div id="presence-users-list" class="flex-1 overflow-y-auto space-y-2 pr-0.5"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REAL NAME SETUP / CHANGE MODAL -->
+<div id="realname-edit-backdrop" class="sheet-backdrop hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4">
+  <div class="sheet-panel bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+    <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 sm:hidden"></div>
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 id="realname-edit-title" class="text-base font-extrabold text-slate-900">실명 설정 / 변경</h3>
+        <p id="realname-edit-sub" class="text-[11px] text-slate-500 mt-0.5">실명 채팅방과 현재 활동중인 학우 목록에 표시됩니다</p>
+      </div>
+      <button type="button" id="btn-close-realname-edit" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
+    </div>
+
+    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
+            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
+          </div>
+
+    <form id="realname-edit-form" class="space-y-3">
+      <div>
+        <label for="realname-edit-input" class="block text-[11px] font-bold text-slate-700 mb-1">본인 한글 실명 (2~5자)</label>
+        <input id="realname-edit-input" type="text" maxlength="5" required placeholder="예: 홍길동" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div id="realname-edit-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btn-cancel-realname-edit" class="flex-1 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">취소</button>
+        <button type="submit" id="btn-submit-realname-edit" class="app-press flex-[2] py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">실명 저장하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<script>
+(function initCauPresenceAndRealName() {
+  let ws = null;
+  let hbTimer = null;
+  let reconnectTimer = null;
+  let refCounter = 1;
+  let joined = false;
+  let connState = "disconnected"; // disconnected | connecting | connected
+  let presenceStateMap = {}; // key -> { metas: [...] }
+  let lastTrackedPayloadStr = "";
+
+  const MODE_LABELS = {
+    quiz: "문제풀이 중",
+    study: "기출·해설 열람 중",
+    flash: "암기카드 학습 중",
+    mock: "모의고사 응시 중",
+    review: "오답·북마크 복습 중"
+  };
+
+  function getMyActivityLabel() {
+    try {
+      const subj = (typeof SUBJ_MAP !== "undefined" && typeof state !== "undefined" && SUBJ_MAP[state.subjectId])
+        ? SUBJ_MAP[state.subjectId].name
+        : "CAU Archive";
+      const modeLbl = (typeof state !== "undefined" && MODE_LABELS[state.mode]) ? MODE_LABELS[state.mode] : "학습 중";
+      return `${subj} · ${modeLbl}`;
+    } catch (e) {
+      return "학습 중";
+    }
+  }
+
+  function getEligibleUser() {
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return null;
+    const realName = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    if (!realName) return null;
+    return {
+      userId: sbSession.user.id,
+      realName,
+      accessToken: sbSession.access_token
+    };
+  }
+
+  function getActiveUsersArray() {
+    const list = [];
+    const seen = new Set();
+    Object.keys(presenceStateMap).forEach((key) => {
+      const entry = presenceStateMap[key];
+      const metas = entry && Array.isArray(entry.metas) ? entry.metas : [];
+      if (!metas.length) return;
+      const latest = metas[metas.length - 1];
+      if (!latest || !latest.real_name) return;
+      const uid = latest.user_id || key;
+      if (seen.has(uid)) return;
+      seen.add(uid);
+      list.push({
+        user_id: uid,
+        real_name: String(latest.real_name),
+        activity: String(latest.activity || "학습 중"),
+        online_at: latest.online_at || "",
+        away: !!latest.away
+      });
+    });
+    const myUid = (typeof sbSession !== "undefined" && sbSession?.user?.id) ? sbSession.user.id : "";
+    list.sort((a, b) => {
+      if (a.user_id === myUid) return -1;
+      if (b.user_id === myUid) return 1;
+      return a.real_name.localeCompare(b.real_name, "ko");
+    });
+    return list;
+  }
+
+  function updateAccountRealNameDisplay() {
+    const el = document.getElementById("cloud-user-realname-display");
+    if (!el) return;
+    const rn = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    el.textContent = rn ? `${rn} (등록됨)` : "미등록 · 설정 필요";
+    el.className = rn
+      ? "text-xs font-extrabold text-emerald-800 truncate mt-0.5"
+      : "text-xs font-extrabold text-amber-700 truncate mt-0.5";
+  }
+
+  function renderPresenceUI() {
+    updateAccountRealNameDisplay();
+    const eligible = getEligibleUser();
+    const users = eligible ? getActiveUsersArray() : [];
+    const count = users.length;
+
+    const lblDesk = document.getElementById("online-presence-lbl");
+    const lblMob = document.getElementById("online-presence-lbl-mob");
+    const dotDesk = document.getElementById("online-presence-dot");
+    const chatCnt = document.getElementById("chat-online-count");
+    const modalBadge = document.getElementById("presence-modal-count-badge");
+
+    if (eligible) {
+      if (lblDesk) lblDesk.textContent = `활동중 ${count}명`;
+      if (lblMob) lblMob.textContent = `활동중 ${count}`;
+      if (dotDesk) dotDesk.className = connState === "connected"
+        ? "w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"
+        : "w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0";
+      if (chatCnt) chatCnt.textContent = String(count);
+      if (modalBadge) modalBadge.textContent = `${count}명`;
+    } else {
+      if (lblDesk) lblDesk.textContent = "활동중";
+      if (lblMob) lblMob.textContent = "활동중";
+      if (dotDesk) dotDesk.className = "w-2 h-2 rounded-full bg-slate-300/80 shrink-0";
+      if (chatCnt) chatCnt.textContent = "-";
+      if (modalBadge) modalBadge.textContent = "회원 전용";
+    }
+
+    const gateLogin = document.getElementById("presence-gate-login");
+    const gateRn = document.getElementById("presence-gate-realname");
+    const activeView = document.getElementById("presence-active-view");
+    const myStatusEl = document.getElementById("presence-my-status");
+    const connTextEl = document.getElementById("presence-conn-text");
+    const listEl = document.getElementById("presence-users-list");
+
+    const isLoggedIn = (typeof sbSession !== "undefined" && !!sbSession && !!sbSession.user);
+    if (!isLoggedIn) {
+      gateLogin?.classList.remove("hidden");
+      gateRn?.classList.add("hidden");
+      activeView?.classList.add("hidden");
+      return;
+    }
+    if (!eligible) {
+      gateLogin?.classList.add("hidden");
+      gateRn?.classList.remove("hidden");
+      activeView?.classList.add("hidden");
+      return;
+    }
+
+    gateLogin?.classList.add("hidden");
+    gateRn?.classList.add("hidden");
+    activeView?.classList.remove("hidden");
+
+    if (myStatusEl) {
+      myStatusEl.textContent = `${eligible.realName} · ${getMyActivityLabel()}`;
+    }
+    if (connTextEl) {
+      connTextEl.textContent = connState === "connected"
+        ? `실시간 연결됨 · 현재 ${count}명 활동 중`
+        : (connState === "connecting" ? "실시간 서버 연결 중..." : "연결 대기 중 (새로고침을 눌러주세요)");
+    }
+
+    if (listEl) {
+      if (!users.length) {
+        listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">접속 상태를 동기화하는 중입니다...</div>';
+      } else {
+        const safeEsc = (typeof escHtml === "function") ? escHtml : (s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])));
+        listEl.innerHTML = users.map((u) => {
+          const isMe = u.user_id === eligible.userId;
+          const initial = safeEsc(u.real_name.slice(0, 1));
+          const dotCls = u.away ? "bg-amber-400" : "bg-emerald-500 animate-pulse";
+          const statusTxt = u.away ? "자리 비움" : "활동 중";
+          const statusBadgeCls = u.away
+            ? "bg-amber-50 text-amber-700 border-amber-200"
+            : "bg-emerald-50 text-emerald-700 border-emerald-200";
+          return `
+            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl ${isMe ? "bg-indigo-50/70 border-indigo-200" : "bg-slate-50/80 border-slate-200"} border">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="relative w-9 h-9 rounded-full ${isMe ? "bg-indigo-600 text-white" : "bg-slate-700 text-white"} flex items-center justify-center text-xs font-extrabold shrink-0">
+                  ${initial}
+                  <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white ${dotCls}"></span>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold text-slate-900 truncate">${safeEsc(u.real_name)}</span>
+                    ${isMe ? '<span class="px-1.5 py-0.2 rounded text-[9.5px] font-extrabold bg-indigo-600 text-white">나</span>' : ""}
+                  </div>
+                  <div class="text-[11px] text-slate-500 truncate mt-0.5">${safeEsc(u.activity)}</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap shrink-0">${statusTxt}</span>
+            </div>`;
+        }).join("");
+      }
+    }
+  }
+
+  function sendWs(obj) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(obj));
+    }
+  }
+
+  function trackMyPresence(force) {
+    if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return;
+    const eligible = getEligibleUser();
+    if (!eligible) return;
+    const payload = {
+      user_id: eligible.userId,
+      real_name: eligible.realName,
+      activity: getMyActivityLabel(),
+      away: document.visibilityState === "hidden",
+      online_at: new Date().toISOString()
+    };
+    const keyStr = JSON.stringify([payload.user_id, payload.real_name, payload.activity, payload.away]);
+    if (!force && keyStr === lastTrackedPayloadStr) return;
+    lastTrackedPayloadStr = keyStr;
+    sendWs({
+      topic: "realtime:cau_archive_presence",
+      event: "presence",
+      payload: {
+        type: "presence",
+        event: "track",
+        payload
+      },
+      ref: String(refCounter++)
+    });
+  }
+
+  function disconnectPresence() {
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    joined = false;
+    lastTrackedPayloadStr = "";
+    presenceStateMap = {};
+    connState = "disconnected";
+    if (ws) {
+      try { ws.onclose = null; ws.close(); } catch (e) {}
+      ws = null;
+    }
+    renderPresenceUI();
+  }
+
+  function connectPresence() {
+    const eligible = getEligibleUser();
+    if (!eligible) {
+      disconnectPresence();
+      return;
+    }
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+      trackMyPresence(true);
+      renderPresenceUI();
+      return;
+    }
+    disconnectPresence();
+    connState = "connecting";
+    renderPresenceUI();
+
+    const wsUrl = SUPABASE_URL.replace(/^https:/, "wss:") + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch (e) {
+      connState = "disconnected";
+      renderPresenceUI();
+      return;
+    }
+
+    ws.onopen = () => {
+      const cur = getEligibleUser();
+      if (!cur) { disconnectPresence(); return; }
+      sendWs({
+        topic: "realtime:cau_archive_presence",
+        event: "phx_join",
+        payload: {
+          config: {
+            broadcast: { self: false },
+            presence: { key: cur.userId }
+          },
+          access_token: cur.accessToken || SUPABASE_ANON_KEY
+        },
+        ref: String(refCounter++)
+      });
+      hbTimer = setInterval(() => {
+        sendWs({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(refCounter++) });
+      }, 25000);
+    };
+
+    ws.onmessage = (evt) => {
+      let msg = null;
+      try { msg = JSON.parse(evt.data); } catch (e) { return; }
+      if (!msg) return;
+      if (msg.event === "phx_reply" && msg.topic === "realtime:cau_archive_presence" && msg.payload?.status === "ok" && !joined) {
+        joined = true;
+        connState = "connected";
+        trackMyPresence(true);
+        renderPresenceUI();
+      } else if (msg.event === "presence_state" && msg.payload) {
+        presenceStateMap = Object.assign({}, msg.payload);
+        renderPresenceUI();
+      } else if (msg.event === "presence_diff" && msg.payload) {
+        const joins = msg.payload.joins || {};
+        const leaves = msg.payload.leaves || {};
+        Object.keys(joins).forEach((k) => {
+          presenceStateMap[k] = joins[k];
+        });
+        Object.keys(leaves).forEach((k) => {
+          if (!joins[k]) delete presenceStateMap[k];
+        });
+        renderPresenceUI();
+      }
+    };
+
+    ws.onerror = () => {};
+
+    ws.onclose = () => {
+      if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+      joined = false;
+      ws = null;
+      connState = "disconnected";
+      renderPresenceUI();
+      if (getEligibleUser()) {
+        reconnectTimer = setTimeout(() => connectPresence(), 4000);
+      }
+    };
+  }
+
+  // Real-Name Setup / Change Modal Logic
+  function setRnMsg(msg, type) {
+    const el = document.getElementById("realname-edit-msg");
+    if (!el) return;
+    if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+    el.classList.remove("hidden", "bg-rose-50", "text-rose-700", "border-rose-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200");
+    if (type === "error") el.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+    else el.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+    el.textContent = msg;
+  }
+
+  function openRealNameEditModal() {
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) {
+      document.getElementById("btn-cloud-auth")?.click();
+      return;
+    }
+    const curName = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    const titleEl = document.getElementById("realname-edit-title");
+    const inp = document.getElementById("realname-edit-input");
+    const btn = document.getElementById("btn-submit-realname-edit");
+    if (titleEl) titleEl.textContent = curName ? "실명 변경" : "실명 최초 설정";
+    if (btn) btn.textContent = curName ? "실명 변경하기" : "실명 등록하기";
+    if (inp) inp.value = curName || "";
+    setRnMsg("", "ok");
+    document.getElementById("realname-edit-backdrop")?.classList.remove("hidden");
+    setTimeout(() => inp?.focus(), 60);
+  }
+
+  function closeRealNameEditModal() {
+    document.getElementById("realname-edit-backdrop")?.classList.add("hidden");
+  }
+
+  function openOnlinePresenceModal() {
+    renderPresenceUI();
+    document.getElementById("online-presence-backdrop")?.classList.remove("hidden");
+    if (getEligibleUser() && connState !== "connected") {
+      connectPresence();
+    }
+  }
+
+  function closeOnlinePresenceModal() {
+    document.getElementById("online-presence-backdrop")?.classList.add("hidden");
+  }
+
+  window.cauRefreshPresence = function() {
+    if (getEligibleUser()) {
+      if (connState === "connected") {
+        trackMyPresence(true);
+        renderPresenceUI();
+      } else {
+        connectPresence();
+      }
+    } else {
+      disconnectPresence();
+    }
+  };
+  window.openRealNameEditModal = openRealNameEditModal;
+  window.openOnlinePresenceModal = openOnlinePresenceModal;
+
+  function bindPresenceAndRealName() {
+    if (window.__cauPresenceBound) return;
+    window.__cauPresenceBound = true;
+
+    document.getElementById("btn-online-presence")?.addEventListener("click", openOnlinePresenceModal);
+    document.getElementById("btn-online-presence-mob")?.addEventListener("click", openOnlinePresenceModal);
+    document.getElementById("btn-chat-online-open")?.addEventListener("click", openOnlinePresenceModal);
+    document.getElementById("btn-close-online-presence")?.addEventListener("click", closeOnlinePresenceModal);
+    document.getElementById("online-presence-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "online-presence-backdrop") closeOnlinePresenceModal();
+    });
+    document.getElementById("btn-presence-reconnect")?.addEventListener("click", () => {
+      disconnectPresence();
+      connectPresence();
+    });
+    document.getElementById("btn-presence-open-login")?.addEventListener("click", () => {
+      closeOnlinePresenceModal();
+      document.getElementById("btn-cloud-auth")?.click();
+    });
+    document.getElementById("btn-presence-open-realname")?.addEventListener("click", () => {
+      openRealNameEditModal();
+    });
+    document.getElementById("btn-presence-change-realname")?.addEventListener("click", () => {
+      openRealNameEditModal();
+    });
+
+    document.getElementById("btn-open-realname-edit")?.addEventListener("click", openRealNameEditModal);
+    document.getElementById("btn-chat-change-realname")?.addEventListener("click", openRealNameEditModal);
+    document.getElementById("btn-close-realname-edit")?.addEventListener("click", closeRealNameEditModal);
+    document.getElementById("btn-cancel-realname-edit")?.addEventListener("click", closeRealNameEditModal);
+    document.getElementById("realname-edit-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "realname-edit-backdrop") closeRealNameEditModal();
+    });
+
+    document.getElementById("realname-edit-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("realname-edit-input");
+      const btn = document.getElementById("btn-submit-realname-edit");
+      const newName = (inp?.value || "").trim();
+      if (typeof validateRealName === "function" && !validateRealName(newName)) {
+        setRnMsg("한글 실명 2~5자로 입력해 주세요. (익명·별명 불가)", "error");
+        return;
+      }
+      setRnMsg("", "ok");
+      const prevTxt = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
+      try {
+        const sess = await sbEnsureValidSession();
+        if (!sess) {
+          setRnMsg("로그인 세션이 만료되었습니다. 다시 로그인해 주세요.", "error");
+          return;
+        }
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: sbHeaders(sess.access_token),
+          body: JSON.stringify({ data: { full_name: newName } })
+        });
+        if (!res.ok) throw new Error("update failed");
+        const updatedUser = await res.json();
+        sess.user = updatedUser.id
+          ? updatedUser
+          : Object.assign({}, sess.user, { user_metadata: Object.assign({}, sess.user.user_metadata, { full_name: newName }) });
+        sbSaveSession(sess);
+        closeRealNameEditModal();
+        if (typeof showToast === "function") {
+          showToast(`실명이 '${newName}'(으)로 저장되었습니다.`);
+        }
+        window.cauRefreshPresence();
+      } catch (err) {
+        setRnMsg("실명 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.", "error");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prevTxt || "실명 저장하기"; }
+      }
+    });
+
+    // Hook into sbSaveSession & renderAll so login/logout/name/subject changes sync presence immediately
+    if (typeof window.sbSaveSession === "function" && !window.__cauOrigSbSaveSession) {
+      window.__cauOrigSbSaveSession = window.sbSaveSession;
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (getEligibleUser()) {
+        if (document.visibilityState === "visible" && connState !== "connected") {
+          connectPresence();
+        } else {
+          trackMyPresence(true);
+        }
+      }
+    });
+
+    // Poll local activity label every 4s to re-track when subject/tab changes
+    setInterval(() => {
+      if (getEligibleUser()) {
+        if (connState === "connected") trackMyPresence(false);
+      }
+    }, 4000);
+
+    // Initial connection
+    window.cauRefreshPresence();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindPresenceAndRealName);
+  } else {
+    bindPresenceAndRealName();
   }
 })();
 </script>
