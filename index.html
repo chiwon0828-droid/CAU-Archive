@@ -180,7 +180,7 @@
     background: linear-gradient(135deg, rgba(99, 102, 241, 0.92), rgba(139, 92, 246, 0.88)) !important;
     box-shadow: 0 4px 14px -2px rgba(99, 102, 241, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
   }
-  .app-header button:not(.mode-btn):not(.mode-extra-btn) {
+  .app-header button:not(.mode-btn):not(.mode-extra-btn):not(.mob-util-btn) {
     background: rgba(255, 255, 255, 0.12) !important;
     border-color: rgba(255, 255, 255, 0.22) !important;
     border-radius: 9999px !important;
@@ -188,7 +188,7 @@
     -webkit-backdrop-filter: blur(12px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
   }
-  .app-header button:not(.mode-btn):not(.mode-extra-btn):hover {
+  .app-header button:not(.mode-btn):not(.mode-extra-btn):not(.mob-util-btn):hover {
     background: rgba(255, 255, 255, 0.22) !important;
     border-color: rgba(255, 255, 255, 0.36) !important;
   }
@@ -1824,7 +1824,7 @@ html.dark #live-chat-drawer {
     }
 
     .app-header,
-    .app-header button:not(.mode-btn):not(.mode-extra-btn),
+    .app-header button:not(.mode-btn):not(.mode-extra-btn):not(.mob-util-btn),
     .lg-stats-strip,
     .card-surface,
     aside > div.bg-white,
@@ -2214,7 +2214,7 @@ html.dark .mob-filter-chip {
   }
 
   /* Header secondary utility buttons (로그인, 설정, 태블릿 공지/PDF) */
-  .app-header button:not(.mode-btn):not(.mode-extra-btn) {
+  .app-header button:not(.mode-btn):not(.mode-extra-btn):not(.mob-util-btn) {
     background: rgba(255, 255, 255, 0.09) !important;
     border: 1px solid rgba(255, 255, 255, 0.15) !important;
     border-radius: 9999px !important;
@@ -2225,7 +2225,7 @@ html.dark .mob-filter-chip {
       inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
     transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.14s ease !important;
   }
-  .app-header button:not(.mode-btn):not(.mode-extra-btn):hover {
+  .app-header button:not(.mode-btn):not(.mode-extra-btn):not(.mob-util-btn):hover {
     background: rgba(255, 255, 255, 0.16) !important;
     border-color: rgba(255, 255, 255, 0.26) !important;
   }
@@ -2853,17 +2853,27 @@ body.cau-app-entering main {
   /* Unified Mobile Utility Segmented Bar (#mob-util-tabs) with Sliding Liquid Glass */
   #mob-util-tabs {
     position: relative;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+    background: rgba(5, 9, 19, 0.50) !important;
+    border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    border-radius: 9999px !important;
+    padding: 3px !important;
+    gap: 4px !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.32);
   }
-  .app-header #mob-util-tabs button.mob-util-btn {
+  .app-header #mob-util-tabs button.mob-util-btn,
+  .app-header #mob-util-tabs button.mob-util-btn:hover,
+  .app-header #mob-util-tabs button.mob-util-btn:active {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     position: relative;
     z-index: 2;
-    color: rgba(226, 232, 240, 0.86) !important;
+    color: rgba(203, 213, 225, 0.80) !important;
+    padding: 0.28rem 0.45rem !important;
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
     transition: color 0.22s ease;
   }
   .app-header #mob-util-tabs button.mob-util-btn.is-active {
@@ -2875,14 +2885,14 @@ body.cau-app-entering main {
     border-radius: 9999px !important;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.24) 0%,
-      rgba(255, 255, 255, 0.12) 100%
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.11) 100%
     ) !important;
-    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    border: 1px solid rgba(255, 255, 255, 0.26) !important;
     box-shadow:
-      0 4px 12px -2px rgba(0, 0, 0, 0.28),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
-      inset 0 -1px 0 0 rgba(0, 0, 0, 0.16) !important;
+      0 3px 10px -2px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.14) !important;
     transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), width 0.26s ease, height 0.26s ease !important;
   }
 </style>
@@ -2983,20 +2993,20 @@ body.cau-app-entering main {
           <button type="button" data-mode="mock" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">모의고사</button>
           <button type="button" data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white">오답·북마크</button>
           <span class="w-px h-3.5 bg-white/20 mx-0.5 shrink-0" aria-hidden="true"></span>
-          <button type="button" id="btn-open-notice" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="mode-extra-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_DESK_START --><button type="button" id="btn-open-pdf-hub" title="기출분석서 · 실전 N제 PDF 다운로드" class="mode-extra-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-200 hover:text-white whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_DESK_END -->
+          <button type="button" id="btn-open-notice" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="mode-extra-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-200 hover:text-white whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_DESK_START --><button type="button" id="btn-open-pdf-hub" title="기출분석서 · 실전 N제 PDF 다운로드" class="mode-extra-btn inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold transition text-emerald-200 hover:text-white whitespace-nowrap"><span>PDF</span></button><!-- PDF_HUB_BTN_DESK_END -->
         </nav>
         <!-- Tablet Notice Fallback (visible when #mode-tabs is hidden and mobile 2nd row is hidden) -->
-        <button type="button" id="btn-open-notice-tab" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center gap-1 app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
+        <button type="button" id="btn-open-notice-tab" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
         <button type="button" id="btn-online-presence" title="현재 활동중인 학우 확인 (로그인·실명 회원 전용)" class="hidden sm:inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[11px] sm:text-xs font-semibold text-emerald-100 transition whitespace-nowrap">
-          <span id="online-presence-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span id="online-presence-dot" class="hidden"></span>
           <span id="online-presence-lbl">활동중</span>
         </button>
         <button type="button" id="btn-cloud-auth" title="클라우드 동기화 및 로그인" class="inline-flex items-center gap-1 sm:gap-1.5 app-press px-2 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-300/35 text-[11px] sm:text-xs font-semibold text-white transition whitespace-nowrap">
-          <span id="cloud-auth-dot" class="w-2 h-2 rounded-full bg-slate-300/80 shrink-0"></span>
+          <span id="cloud-auth-dot" class="hidden"></span>
           <span id="cloud-auth-lbl">로그인</span>
         </button>
         <button type="button" id="btn-app-settings" title="앱 설정 (테마 · 전체화면 · 글자 크기 · 백업)" class="inline-flex items-center gap-1 sm:gap-1.5 app-press px-2 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] sm:text-xs font-semibold text-slate-100 transition whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 opacity-90 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          
           <span>설정</span>
         </button>
       </div>
@@ -3006,10 +3016,10 @@ body.cau-app-entering main {
     <div class="flex sm:hidden items-center justify-center mt-1.5 pt-1.5 border-t border-white/10">
       <span id="hdr-badge-mobile" class="hidden">예과 2학년 2학기 기말고사 반영</span>
       <span id="hdr-total-mobile" class="hidden">0</span>
-      <div id="mob-util-tabs" class="relative grid grid-cols-3 w-full items-center p-1 rounded-full bg-white/10 border border-white/15" role="group" aria-label="빠른 메뉴">
-        <button type="button" id="btn-online-presence-mob" class="mob-util-btn is-active relative z-[2] inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-[11px] font-semibold text-white transition whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="online-presence-lbl-mob">활동중</span></button>
-        <button type="button" id="btn-open-notice-mob" class="mob-util-btn relative z-[2] inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-full text-[11px] font-semibold text-slate-200 transition whitespace-nowrap">공지</button>
-        <!-- PDF_HUB_BTN_MOB_START --><button type="button" id="btn-open-pdf-mob" class="mob-util-btn relative z-[2] inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-full text-[11px] font-semibold text-emerald-200 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_MOB_END -->
+      <div id="mob-util-tabs" class="relative grid grid-cols-3 w-full items-center rounded-full" role="group" aria-label="빠른 메뉴">
+        <button type="button" id="btn-online-presence-mob" class="mob-util-btn is-active relative z-[2] inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap"><span id="online-presence-lbl-mob">활동중</span></button>
+        <button type="button" id="btn-open-notice-mob" class="mob-util-btn relative z-[2] inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap">공지</button>
+        <!-- PDF_HUB_BTN_MOB_START --><button type="button" id="btn-open-pdf-mob" class="mob-util-btn relative z-[2] inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap"><span>PDF</span></button><!-- PDF_HUB_BTN_MOB_END -->
       </div>
     </div>
   </div>
@@ -3021,14 +3031,14 @@ body.cau-app-entering main {
 <!-- COMPACT STATS STRIP -->
 <div class="lg-stats-strip border-b border-slate-200/80">
   <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
-    <div class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-5 gap-y-1 min-w-0 flex-1">
-      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0"></span>풀이 <strong id="stat-solved" class="text-slate-900">0</strong>/<span id="stat-all">0</span></span>
-      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>정답률 <strong id="stat-acc" class="text-emerald-600">0%</strong></span>
-      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>오답 <strong id="stat-wrong" class="text-rose-600">0</strong></span>
-      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>북마크 <strong id="stat-bm" class="text-amber-600">0</strong></span>
+    <div class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-5 gap-y-0.5 min-w-0 flex-1">
+      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap">풀이 <strong id="stat-solved" class="text-slate-900">0</strong>/<span id="stat-all">0</span></span>
+      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap">정답률 <strong id="stat-acc" class="text-emerald-600">0%</strong></span>
+      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap">오답 <strong id="stat-wrong" class="text-rose-600">0</strong></span>
+      <span class="inline-flex items-center gap-1 text-slate-600 whitespace-nowrap">북마크 <strong id="stat-bm" class="text-amber-600">0</strong></span>
     </div>
-    <button type="button" id="btn-open-subj-sheet" class="lg:hidden app-press shrink-0 max-w-[44%] inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-[11px]">
-      <span id="mobile-cur-subj" class="truncate">면역학개론</span>
+    <button type="button" id="btn-open-subj-sheet" class="lg:hidden app-press shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-[11px] whitespace-nowrap">
+      <span id="mobile-cur-subj">면역학개론</span>
       <span class="text-[10px] shrink-0">변경 ▾</span>
     </button>
   </div>
@@ -3042,7 +3052,7 @@ body.cau-app-entering main {
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sticky top-20">
       <div class="flex items-center justify-between gap-2 mb-2 px-1">
         <span class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">과목 선택 (<span id="subj-count-label">12</span>)</span>
-        <span id="cur-subj-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 max-w-[140px] truncate">전체</span>
+        <span id="cur-subj-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">전체</span>
       </div>
       <div id="term-selector" class="term-selector-grid mb-2.5" role="tablist" aria-label="학년·시험 선택"></div>
       <div id="subject-list" class="flex flex-col gap-1.5"></div>
@@ -3060,7 +3070,7 @@ body.cau-app-entering main {
       <!-- Mobile Compact Collapsed Filter Header -->
       <div id="mobile-filter-toggle-row" class="flex md:hidden items-center justify-between gap-2">
         <button type="button" id="btn-toggle-mobile-filter" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-800 shrink-0">
-          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          
           <span id="mobile-filter-btn-label">필터 ▾</span>
           <span id="mobile-filter-badge" class="hidden px-1.5 py-0.2 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">0</span>
         </button>
@@ -3137,14 +3147,14 @@ body.cau-app-entering main {
                 <span class="text-xs font-bold text-slate-800">현재 단원 다시 풀기</span>
                 <span id="retry-unit-cnt" class="text-[11px] font-semibold text-indigo-600">0문항</span>
               </div>
-              <div id="retry-unit-sub" class="text-[11px] text-slate-500 truncate mt-0.5">단원을 선택하면 활성화됩니다</div>
+              <div id="retry-unit-sub" class="text-[11px] text-slate-500 mt-0.5">단원 선택 시 활성</div>
             </button>
             <button type="button" id="btn-retry-filtered" class="w-full text-left px-2.5 py-2 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition disabled:opacity-45 disabled:pointer-events-none">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-800">현재 필터 범위 다시 풀기</span>
                 <span id="retry-filtered-cnt" class="text-[11px] font-semibold text-indigo-600">0문항</span>
               </div>
-              <div id="retry-filtered-sub" class="text-[11px] text-slate-500 truncate mt-0.5">현재 과목 · 기출/N제 · 단원</div>
+              <div id="retry-filtered-sub" class="text-[11px] text-slate-500 mt-0.5">현재 필터 문항만</div>
             </button>
             <button type="button" id="btn-retry-wrong" class="w-full text-left px-2.5 py-2 rounded-xl border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition disabled:opacity-45 disabled:pointer-events-none">
               <div class="flex items-center justify-between gap-2">
@@ -3158,7 +3168,7 @@ body.cau-app-entering main {
                 <span class="text-xs font-bold text-slate-800">현재 과목 전체 다시 풀기</span>
                 <span id="retry-subject-cnt" class="text-[11px] font-semibold text-rose-600">0문항</span>
               </div>
-              <div id="retry-subject-sub" class="text-[11px] text-slate-500 truncate mt-0.5">선택 과목 전체 풀이 기록 초기화</div>
+              <div id="retry-subject-sub" class="text-[11px] text-slate-500 mt-0.5">선택 과목 전체</div>
             </button>
           </div>
         </div>
@@ -3208,7 +3218,7 @@ body.cau-app-entering main {
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-extrabold shrink-0">PDF</span>
-          <h3 class="text-base sm:text-lg font-extrabold tracking-tight truncate">기출분석서 · 실전 N제 PDF 자료실</h3>
+          <h3 class="text-base sm:text-lg font-extrabold tracking-tight">PDF 자료실</h3>
         </div>
         <p class="text-[11.5px] sm:text-xs text-slate-500 mt-1">12개 과목 기출문제 통합분석서 · 9개 과목 실전 N제 최신판 (총 21종) 바로 다운로드</p>
       </div>
@@ -4149,8 +4159,8 @@ function renderSubjects() {
           ? "is-active text-indigo-800 font-bold"
           : "text-slate-700 hover:text-slate-900"
       }">
-        <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
-          <span class="truncate">${escHtml(name)}</span>
+        <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold">
+          <span>${escHtml(name)}</span>
         </span>
         <span class="shrink-0 whitespace-nowrap tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
           active ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
@@ -4168,8 +4178,8 @@ function renderSubjects() {
       const lockReason = isSlidesMode ? "slides" : "subject";
       html += `
         <button type="button" data-sid="${s.id}" data-locked="1" data-lock-reason="${lockReason}" title="${escHtml(s.name)}" class="subj-btn shrink-0 lg:w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 bg-slate-100/80 text-slate-400 border-slate-200 opacity-75 cursor-not-allowed">
-          <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
-            <span class="truncate">${escHtml(s.name)}</span>
+          <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold">
+            <span>${escHtml(s.name)}</span>
           </span>
           <span class="shrink-0 whitespace-nowrap text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-200/80 text-slate-500">잠금</span>
         </button>`;
@@ -4184,8 +4194,8 @@ function renderSubjects() {
             ? "is-active text-indigo-800 font-bold"
             : "text-slate-700 hover:text-slate-900"
         }">
-          <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold truncate">
-            <span class="truncate">${escHtml(s.name)}</span>
+          <span class="flex items-center gap-1.5 min-w-0 flex-1 text-xs sm:text-sm font-semibold">
+            <span>${escHtml(s.name)}</span>
           </span>
           <span class="shrink-0 whitespace-nowrap tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded-md ${
             active ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
@@ -4464,7 +4474,7 @@ function renderUnitDashboard() {
       <div class="ud-tile rounded-xl border p-2.5 flex flex-col gap-1.5 ${cardTint}">
         <div class="flex items-start justify-between gap-2">
           <button type="button" data-ud-unit="${escHtml(r.unit)}" data-ud-mode="${r.wrong > 0 ? "wrong" : (r.unsolved > 0 ? "unsolved" : "all")}" class="ud-jump-btn text-left flex-1 min-w-0">
-            <div class="text-xs font-extrabold text-slate-800 truncate" title="${escHtml(r.unit)}">${escHtml(r.unit)}</div>
+            <div class="text-xs font-extrabold text-slate-800 leading-snug" title="${escHtml(r.unit)}">${escHtml(r.unit)}</div>
           </button>
           <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${pillCls}">${accLabel}</span>
         </div>
@@ -4484,9 +4494,8 @@ function renderUnitDashboard() {
     <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 bg-slate-50/70">
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <button type="button" id="btn-toggle-unit-dash" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 hover:text-indigo-700 shrink-0">
-          <span class="w-2 h-2 rounded-full ${totWrong > 0 ? "bg-rose-500" : "bg-emerald-500"}"></span>
           <span>단원별 취약도</span>
-          <span class="text-[11px] font-semibold text-slate-500">(${escHtml(subjName)} · ${rows.length}단원)</span>
+          <span class="hidden sm:inline text-[11px] font-semibold text-slate-500">(${escHtml(subjName)} · ${rows.length}단원)</span>
         </button>
         <span class="hidden md:inline-flex items-center gap-1.5 text-[11px] text-slate-500 shrink-0">
           <span>정답률 <strong class="text-emerald-600">${totAcc}%</strong></span>
@@ -4590,7 +4599,7 @@ function renderMobileFilterBar() {
   }
 
   if (!chips.length) {
-    chipsEl.innerHTML = `<span class="text-[11px] text-slate-400 whitespace-nowrap">전체 문항 표시 중</span>`;
+    chipsEl.innerHTML = "";
   } else {
     chipsEl.innerHTML = chips.map(c => `
       <button type="button" data-clear-chip="${c.key}" class="mob-filter-chip" title="탭하여 필터 해제">
@@ -4661,7 +4670,7 @@ function renderQuiz() {
         if (rec) {
           if (ansSet.has(origI)) {
             cls = "bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold";
-            tag = pickedSet.has(origI) ? `<span class="ml-auto text-xs font-bold text-emerald-700">✓ 정답</span>` : `<span class="ml-auto text-xs font-bold text-emerald-700">✓ 정답(미선택)</span>`;
+            tag = pickedSet.has(origI) ? `<span class="ml-auto text-xs font-bold text-emerald-700">정답</span>` : `<span class="ml-auto text-xs font-bold text-emerald-700">정답(미선택)</span>`;
             numCls = "bg-emerald-600 text-white";
           } else if (pickedSet.has(origI) && !rec.ok) {
             cls = "bg-rose-50 border-rose-500 text-rose-900";
@@ -4727,7 +4736,7 @@ function renderQuiz() {
           </div>
           ${rec ? `
             <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "✓ 정답 처리됨" : "✕ 오답 처리됨"}</span>
+              <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "정답 처리됨" : "오답 처리됨"}</span>
               <span class="text-slate-400">|</span>
               <span class="text-slate-500">자가채점 변경:</span>
               <button type="button" id="btn-mark-ok" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200">맞았어요</button>
@@ -4744,7 +4753,7 @@ function renderQuiz() {
           </div>
           ${rec ? `
             <div class="flex items-center gap-2 text-xs">
-              <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "✓ 정답 처리됨" : "✕ 오답 처리됨"}</span>
+              <span class="font-bold ${rec.ok ? "text-emerald-700" : "text-rose-600"}">${rec.ok ? "정답 처리됨" : "오답 처리됨"}</span>
               <span class="text-slate-400">|</span>
               <span class="text-slate-500">자가채점 변경:</span>
               <button type="button" id="btn-mark-ok" class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold hover:bg-emerald-200">맞았어요</button>
@@ -4793,7 +4802,7 @@ function renderQuiz() {
           }">${isBm ? "북마크됨" : "북마크"}</button>
           <button type="button" id="btn-memo" title="이 문항에 메모 작성 (단축키 M)" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold transition ${
             isMemo ? "memo-btn-active" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-50"
-          }"><span>📝</span><span>${isMemo ? "메모됨" : "메모"}</span></button>
+          }"><span>${isMemo ? "메모됨" : "메모"}</span></button>
           ${rec ? `<button type="button" id="btn-retry-one" class="px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-semibold text-slate-600 hover:bg-slate-50">다시 풀기</button>` : ""}
         </div>
       </div>
@@ -4810,7 +4819,7 @@ function renderQuiz() {
       ${isMemo ? `
         <button type="button" id="btn-memo-preview" class="memo-preview-strip mt-4 w-full text-left px-3.5 py-2.5 rounded-xl transition hover:opacity-90">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300">📝 내 메모</span>
+            <span class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300">내 메모</span>
             <span class="text-[11px] font-semibold text-slate-500">눌러서 수정</span>
           </div>
           <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed line-clamp-3">${escHtml(memoTxt)}</p>
@@ -5011,7 +5020,7 @@ function renderStudy() {
               }">${isBm ? "★" : "☆"}</button>
               <button type="button" data-memo="${it.id}" title="문항 메모장" class="study-memo-btn inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-xs font-bold transition ${
                 isMemo ? "memo-btn-active" : "border-slate-200 text-slate-500 hover:bg-slate-50"
-              }"><span>📝</span><span>${isMemo ? "메모됨" : "메모"}</span></button>
+              }"><span>${isMemo ? "메모됨" : "메모"}</span></button>
             </div>
           </div>
           <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed whitespace-pre-line">${escHtml(it.q)}</h3>
@@ -5031,7 +5040,7 @@ function renderStudy() {
           ${isMemo ? `
             <button type="button" data-memo="${it.id}" class="study-memo-btn memo-preview-strip mt-2.5 w-full text-left px-3 py-2 rounded-xl transition hover:opacity-90">
               <div class="flex items-center justify-between gap-2 mb-0.5">
-                <span class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300">📝 내 메모</span>
+                <span class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300">내 메모</span>
                 <span class="text-[11px] text-slate-500">수정</span>
               </div>
               <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed line-clamp-2">${escHtml(memoTxt)}</p>
@@ -5183,7 +5192,7 @@ function renderFlash() {
         <div class="flex items-center gap-1.5">
           <span class="text-xs font-extrabold text-slate-500">${state.flashIdx + 1} / ${list.length}</span>
           <button type="button" id="btn-fc-bm" class="px-2.5 py-1 rounded-lg border text-xs font-bold transition ${isBm ? "bg-amber-100 border-amber-400 text-amber-800" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-50"}">${isBm ? "★ 북마크" : "☆ 북마크"}</button>
-          <button type="button" id="btn-fc-memo" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50">📝 메모</button>
+          <button type="button" id="btn-fc-memo" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50">메모</button>
         </div>
       </div>
 
@@ -5678,7 +5687,7 @@ function renderMock() {
     return `
       <div class="p-4 rounded-xl border ${ok ? "bg-emerald-50/50 border-emerald-200" : "bg-rose-50/50 border-rose-200"}">
         <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-xs font-extrabold ${ok ? "text-emerald-700" : "text-rose-700"}">${idx + 1}번 · ${ok ? "✓ 정답" : "✕ 오답"}</span>
+          <span class="text-xs font-extrabold ${ok ? "text-emerald-700" : "text-rose-700"}">${idx + 1}번 · ${ok ? "정답" : "오답"}</span>
           <span class="text-xs font-bold text-slate-700">정답: ${escHtml(it.a)}</span>
         </div>
         <p class="text-sm font-bold text-slate-900 mb-1 whitespace-pre-line">${escHtml(it.q)}</p>
@@ -5835,7 +5844,7 @@ function renderReview() {
             <span class="text-xs text-slate-500">${escHtml(it.u)}</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" data-memo="${it.id}" class="rv-memo-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold transition ${isMemo ? "memo-btn-active" : "border-slate-200 text-slate-600 hover:bg-slate-50"}"><span>📝</span><span>${isMemo ? "메모 수정" : "메모"}</span></button>
+            <button type="button" data-memo="${it.id}" class="rv-memo-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold transition ${isMemo ? "memo-btn-active" : "border-slate-200 text-slate-600 hover:bg-slate-50"}"><span>${isMemo ? "메모 수정" : "메모"}</span></button>
             <button type="button" data-rid="${it.id}" class="rv-clear-btn px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               ${state.reviewTab === "wrong" ? "✓ 마스터(오답제거)" : state.reviewTab === "memoed" ? "메모 삭제" : "북마크 해제"}
             </button>
@@ -5845,7 +5854,7 @@ function renderReview() {
         ${renderImgsHtml(it)}
         ${isMemo ? `
           <div class="memo-preview-strip mb-2.5 px-3 py-2 rounded-xl">
-            <div class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300 mb-0.5">📝 내 메모</div>
+            <div class="text-[11px] font-extrabold text-sky-700 dark:text-sky-300 mb-0.5">내 메모</div>
             <p class="text-xs text-slate-700 whitespace-pre-line leading-relaxed">${escHtml(memoTxt)}</p>
           </div>` : ""}
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 space-y-1">
@@ -5998,7 +6007,7 @@ function renderSourceHtml(s, variant) {
     : "inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700";
   const baseHtml = base ? `<span class="${baseCls}">${escHtml(base)}</span>` : "";
   const diffHtml = diffTag
-    ? `<span title="현재 담당 교수와 다른 교수님이 출제한 기출문항" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-800">⚠ ${escHtml(diffTag)}</span>`
+    ? `<span title="현재 담당 교수와 다른 교수님이 출제한 기출문항" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-800">${escHtml(diffTag)}</span>`
     : "";
   return baseHtml + (baseHtml && diffHtml ? " " : "") + diffHtml;
 }
@@ -6025,7 +6034,7 @@ function renderProfGuide() {
         </div>
       </div>
       <div class="text-[11px] font-semibold text-slate-500">담당 파트: ${escHtml(p.part)}</div>
-      ${p.prev ? `<div class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/90 rounded-lg px-2.5 py-1.5 leading-snug">⚠ ${escHtml(p.prev)}</div>` : ""}
+      ${p.prev ? `<div class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/90 rounded-lg px-2.5 py-1.5 leading-snug">${escHtml(p.prev)}</div>` : ""}
       <p class="text-xs text-slate-700 leading-relaxed">${escHtml(p.style)}</p>
     </div>
   `).join("");
@@ -6034,9 +6043,9 @@ function renderProfGuide() {
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
       <button type="button" id="btn-toggle-prof-guide" class="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-left hover:bg-slate-50/70 transition">
         <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span class="text-xs font-extrabold text-slate-800">👨‍🏫 ${escHtml(subj ? subj.name : "")} 교수별 출제 분석 · 진입 시기</span>
+          <span class="text-xs font-extrabold text-slate-800">${escHtml(subj ? subj.name : "")} 교수별 출제 분석<span class="hidden sm:inline"> · 진입 시기</span></span>
           <div class="hidden sm:flex flex-wrap items-center gap-1">${chips}</div>
-          ${hasDiff ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[10.5px] font-bold text-amber-800">⚠ 타교수 기출 구분 표시</span>` : ""}
+          ${hasDiff ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-50 border border-amber-300 text-[10.5px] font-bold text-amber-800">타교수 기출 구분 표시</span>` : ""}
         </div>
         <span class="text-xs font-bold text-indigo-600 shrink-0">${open ? "접기 ▴" : "자세히 보기 ▾"}</span>
       </button>
@@ -7173,7 +7182,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <label for="cloud-realname" class="block text-[11px] font-bold text-slate-700 mb-1">실명 (한글 2~5자 · 채팅방 표시)</label>
           <input id="cloud-realname" type="text" maxlength="5" autocomplete="name" placeholder="예: 홍길동 (익명 불가)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <div class="mt-2"><div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
-            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <div class="text-[11px] font-extrabold text-amber-900">꼭 본인 실명으로 설정해 주세요!</div>
             <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
           </div></div>
         </div>
@@ -7259,9 +7268,9 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="min-w-0">
       <div class="flex items-center gap-1.5">
         <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse shrink-0"></span>
-        <h3 class="text-xs sm:text-sm font-extrabold truncate">CAU Archive 실명 라운지</h3>
+        <h3 class="text-xs sm:text-sm font-extrabold">실명 라운지</h3>
       </div>
-      <p id="live-chat-sub" class="text-[10.5px] text-indigo-100/90 truncate mt-0.5">로그인 회원 전용 · 익명 불가</p>
+      <p id="live-chat-sub" class="hidden sm:block text-[10.5px] text-indigo-100/90 mt-0.5">로그인 회원 전용</p>
     </div>
     <div class="flex items-center gap-1.5 shrink-0 relative">
       <button type="button" id="btn-chat-online-open" title="현재 활동중인 학우 보기" class="px-2 py-1 rounded-lg bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 text-[11px] font-bold transition whitespace-nowrap shrink-0">🟢 <span id="chat-online-count">0</span>명</button>
@@ -7296,7 +7305,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <p class="text-xs text-slate-500 leading-relaxed">익명이나 별명은 사용할 수 없습니다. 본인 한글 실명(2~5자)을 한 번 등록하면 계정에 저장됩니다.</p>
     </div>
     <div class="w-full max-w-[280px]"><div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
-            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <div class="text-[11px] font-extrabold text-amber-900">꼭 본인 실명으로 설정해 주세요!</div>
             <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
           </div></div>
     <form id="live-chat-realname-form" class="w-full max-w-[260px] space-y-2">
@@ -8252,7 +8261,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <span class="text-lg leading-none shrink-0">${item.icon}</span>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-sm truncate">${item.name}</span>
+                <span class="font-extrabold text-sm">${item.name}</span>
                 ${isCur ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-indigo-600 text-white">현재 과목</span>' : ''}
                 ${item.updated ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-rose-500 text-white">NEW</span>' : ''}
               </div>
@@ -8273,7 +8282,7 @@ document.addEventListener("DOMContentLoaded", () => {
         configureLinkForDevice(aExam, examUrl, item.exam.downloadName);
         if (detectedLayout) aExam.dataset.verified = "1";
         aExam.className = "pdf-dl-btn pdf-dl-exam";
-        aExam.innerHTML = `<span class="truncate">기출분석서 (${item.exam.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.exam.sizeMB} ${dlIconSvg()}</span>`;
+        aExam.innerHTML = `<span>기출분석서 (${item.exam.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.exam.sizeMB} ${dlIconSvg()}</span>`;
         aExam.addEventListener("click", ev => handlePdfDownload(ev, aExam, item.exam.href, item.exam.downloadName));
         btnsWrap.appendChild(aExam);
       }
@@ -8286,7 +8295,7 @@ document.addEventListener("DOMContentLoaded", () => {
         configureLinkForDevice(aNje, njeUrl, item.nje.downloadName);
         if (detectedLayout) aNje.dataset.verified = "1";
         aNje.className = "pdf-dl-btn pdf-dl-nje";
-        aNje.innerHTML = `<span class="truncate">실전 N제 (${item.nje.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.nje.sizeMB} ${dlIconSvg()}</span>`;
+        aNje.innerHTML = `<span>실전 N제 (${item.nje.count}제)</span><span class="inline-flex items-center gap-1 text-[10.5px] opacity-80 shrink-0">${item.nje.sizeMB} ${dlIconSvg()}</span>`;
         aNje.addEventListener("click", ev => handlePdfDownload(ev, aNje, item.nje.href, item.nje.downloadName));
         btnsWrap.appendChild(aNje);
       } else {
@@ -8595,7 +8604,7 @@ function sbUpdateUI() {
   const lastSyncEl = document.getElementById("cloud-last-sync");
 
   if (!sbSession || !sbSession.user) {
-    if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-300/80 shrink-0";
+    if (dot) dot.className = "hidden";
     if (lbl) lbl.textContent = "로그인";
     if (settingsDesc) settingsDesc.textContent = "로그인되지 않음 · 로컬 저장만 사용";
     loggedOutView?.classList.remove("hidden");
@@ -8609,12 +8618,12 @@ function sbUpdateUI() {
   if (userEmailEl) userEmailEl.textContent = email;
 
   if (sbSyncState === "syncing") {
-    if (dot) dot.className = "w-2 h-2 rounded-full bg-amber-300 animate-pulse shrink-0";
+    if (dot) dot.className = "hidden";
     if (lbl) lbl.textContent = "동기화 중";
     if (syncBadge) syncBadge.textContent = "동기화 중...";
     if (settingsDesc) settingsDesc.textContent = `${email} · 동기화 중...`;
   } else if (sbSyncState === "error") {
-    if (dot) dot.className = "w-2 h-2 rounded-full bg-rose-400 shrink-0";
+    if (dot) dot.className = "hidden";
     if (lbl) lbl.textContent = "동기화 오류";
     if (syncBadge) syncBadge.textContent = sbTableMissing ? "테이블 필요" : "오류";
     if (settingsDesc) settingsDesc.textContent = sbTableMissing ? `${email} · DB 테이블 생성 필요` : `${email} · 동기화 오류`;
@@ -8624,7 +8633,7 @@ function sbUpdateUI() {
       sbSetInlineMsg("cloud-loggedin-msg", "동기화 오류: " + sbLastError, "error");
     }
   } else {
-    if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
+    if (dot) dot.className = "hidden";
     if (lbl) lbl.textContent = "동기화됨";
     if (syncBadge) syncBadge.textContent = "동기화됨";
     if (settingsDesc) settingsDesc.textContent = `${email} · 클라우드 연동 중`;
@@ -10067,7 +10076,7 @@ function initLiveChat() {
         <p class="text-xs text-slate-500 leading-relaxed">실명 설정을 완료해야 활동중 목록을 확인하고 내 접속 상태도 공유할 수 있습니다.</p>
       </div>
       <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
-            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <div class="text-[11px] font-extrabold text-amber-900">꼭 본인 실명으로 설정해 주세요!</div>
             <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
           </div>
       <button type="button" id="btn-presence-open-realname" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">지금 실명 등록하기</button>
@@ -10107,7 +10116,7 @@ function initLiveChat() {
     </div>
 
     <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300/90 text-left space-y-0.5">
-            <div class="text-[11px] font-extrabold text-amber-900">⚠️ 꼭 본인 실명으로 설정해 주세요!</div>
+            <div class="text-[11px] font-extrabold text-amber-900">꼭 본인 실명으로 설정해 주세요!</div>
             <p class="text-[11px] font-semibold text-rose-700 leading-snug">실명으로 하지 않을 경우 장치원과 새벽 4시까지 술을 먹는다 🍺🌙</p>
           </div>
 
