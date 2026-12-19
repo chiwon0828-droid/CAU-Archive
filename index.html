@@ -2596,20 +2596,20 @@ body.cau-app-entering main {
     html.dark .bg-slate-50, html.dark .bg-slate-50\/80, html.dark .bg-slate-50\/70 {
       background-color: rgba(22, 34, 64, 0.14) !important;
     }
-    .opt-btn, .choice-btn {
+    .opt-btn:not(.bg-emerald-50):not(.bg-rose-50):not(.bg-indigo-50), .choice-btn {
       background: rgba(255, 255, 255, 0.11) !important;
       border-color: rgba(255, 255, 255, 0.48) !important;
       backdrop-filter: blur(12px) saturate(210%) !important;
       -webkit-backdrop-filter: blur(12px) saturate(210%) !important;
     }
-    .opt-btn:hover, .choice-btn:hover {
+    .opt-btn:not(.bg-emerald-50):not(.bg-rose-50):not(.bg-indigo-50):hover, .choice-btn:hover {
       background: rgba(255, 255, 255, 0.28) !important;
     }
-    html.dark .opt-btn, html.dark .choice-btn {
+    html.dark .opt-btn:not(.bg-emerald-50):not(.bg-rose-50):not(.bg-indigo-50), html.dark .choice-btn {
       background: rgba(22, 35, 66, 0.15) !important;
       border-color: rgba(255, 255, 255, 0.17) !important;
     }
-    html.dark .opt-btn:hover, html.dark .choice-btn:hover {
+    html.dark .opt-btn:not(.bg-emerald-50):not(.bg-rose-50):not(.bg-indigo-50):hover, html.dark .choice-btn:hover {
       background: rgba(38, 56, 98, 0.32) !important;
     }
 
@@ -2681,6 +2681,40 @@ body.cau-app-entering main {
       background: rgba(20, 32, 60, 0.22) !important;
       border-color: rgba(255, 255, 255, 0.16) !important;
     }
+  }
+
+  /* Graded & Selected Answer Options: Lower transparency so correct/selected answers stand out clearly */
+  .opt-btn.bg-emerald-50 {
+    background: rgba(209, 250, 229, 0.84) !important;
+    border-color: #10b981 !important;
+    box-shadow: 0 4px 16px -4px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+  }
+  html.dark .opt-btn.bg-emerald-50 {
+    background: rgba(6, 95, 70, 0.68) !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 4px 18px -4px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(110, 231, 183, 0.25) !important;
+  }
+  .opt-btn.bg-rose-50 {
+    background: rgba(255, 228, 230, 0.82) !important;
+    border-color: #f43f5e !important;
+    box-shadow: 0 4px 16px -4px rgba(244, 63, 94, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.72) !important;
+  }
+  html.dark .opt-btn.bg-rose-50 {
+    background: rgba(136, 19, 55, 0.64) !important;
+    border-color: #fb7185 !important;
+    box-shadow: 0 4px 18px -4px rgba(244, 63, 94, 0.40), inset 0 1px 0 rgba(253, 164, 175, 0.22) !important;
+  }
+  .opt-btn.bg-indigo-50,
+  .mk-opt.bg-indigo-50 {
+    background: rgba(224, 231, 255, 0.84) !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 4px 16px -4px rgba(79, 70, 229, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+  }
+  html.dark .opt-btn.bg-indigo-50,
+  html.dark .mk-opt.bg-indigo-50 {
+    background: rgba(49, 46, 129, 0.68) !important;
+    border-color: #818cf8 !important;
+    box-shadow: 0 4px 18px -4px rgba(99, 102, 241, 0.42), inset 0 1px 0 rgba(165, 180, 252, 0.25) !important;
   }
 </style>
 
@@ -3117,11 +3151,14 @@ const ITEM_MAP = {};
 const SUBJ_MAP = {};
 DB.forEach(s => {
   SUBJ_MAP[s.id] = s;
-  s.items.forEach(it => {
+  let examNo = 0, njeNo = 0;
+  s.items.forEach((it, sIdx) => {
     it.sid = s.id;
     it.sname = s.name;
     it.sicon = s.icon;
     it.scolor = s.color;
+    it.subjNo = sIdx + 1;
+    it.kindNo = it.k === "exam" ? (++examNo) : (++njeNo);
     ALL_ITEMS.push(it);
     ITEM_MAP[it.id] = it;
   });
@@ -5497,6 +5534,30 @@ function renderMock() {
 }
 
 // ==================== VIEW 4: REVIEW (WRONG & BOOKMARKS) ====================
+function parseQuickBookmarkNumbers(raw) {
+  const cleaned = String(raw || "").replace(/번|#/g, " ").trim();
+  if (!cleaned) return [];
+  const nums = [];
+  const seen = new Set();
+  const tokens = cleaned.split(/[\s,;]+/).filter(Boolean);
+  for (const tok of tokens) {
+    const rangeMatch = tok.match(/^(\d+)\s*[-~]\s*(\d+)$/);
+    if (rangeMatch) {
+      let a = parseInt(rangeMatch[1], 10);
+      let b = parseInt(rangeMatch[2], 10);
+      if (a > b) [a, b] = [b, a];
+      const cap = Math.min(b, a + 200);
+      for (let n = a; n <= cap; n++) {
+        if (!seen.has(n)) { seen.add(n); nums.push(n); }
+      }
+    } else if (/^\d+$/.test(tok)) {
+      const n = parseInt(tok, 10);
+      if (!seen.has(n)) { seen.add(n); nums.push(n); }
+    }
+  }
+  return nums;
+}
+
 function renderReview() {
   const wrap = document.getElementById("view-review");
   const wrongList = ALL_ITEMS.filter(x => state.records[x.id] && !state.records[x.id].ok && (state.subjectId === "all" || x.sid === state.subjectId));
@@ -5514,23 +5575,87 @@ function renderReview() {
       ${list.length > 0 ? `<button type="button" id="btn-solve-review" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">이 목록 바로 문제풀기 →</button>` : ""}
     </div>`;
 
+  // Quick Bookmark by Number Panel (shown in 북마크 tab)
+  let quickBmHtml = "";
+  let quickTargetSubj = null;
+  let quickPool = [];
+  let quickKind = state.bmQuickKind || (state.kind && state.kind !== "all" ? state.kind : "all");
+  if (state.reviewTab === "bookmarked") {
+    const availSubjs = DB.filter(s => !LOCKED_SUBJECTS.has(s.id));
+    if (state.subjectId !== "all" && SUBJ_MAP[state.subjectId] && !LOCKED_SUBJECTS.has(state.subjectId)) {
+      quickTargetSubj = SUBJ_MAP[state.subjectId];
+    } else {
+      const savedSid = state.bmQuickSid && SUBJ_MAP[state.bmQuickSid] && !LOCKED_SUBJECTS.has(state.bmQuickSid)
+        ? state.bmQuickSid
+        : (availSubjs[0]?.id || "");
+      quickTargetSubj = SUBJ_MAP[savedSid] || null;
+    }
+
+    const subjAllItems = quickTargetSubj ? getAccessibleItems(quickTargetSubj.items) : [];
+    const subjExamItems = quickTargetSubj ? quickTargetSubj.items.filter(x => x.k === "exam") : [];
+    const subjNjeItems = quickTargetSubj ? quickTargetSubj.items.filter(x => x.k === "nje") : [];
+
+    if (quickKind === "exam" && !state.examUnlocked) quickKind = subjNjeItems.length ? "nje" : "all";
+    if (quickKind === "exam") quickPool = subjExamItems;
+    else if (quickKind === "nje") quickPool = subjNjeItems;
+    else quickPool = subjAllItems;
+    state.bmQuickKind = quickKind;
+
+    const kindLabel = quickKind === "exam" ? "기출분석" : (quickKind === "nje" ? "실전 N제" : "전체");
+    const rangeHint = quickPool.length > 0 ? `1~${quickPool.length}번` : "문항 없음";
+    const subjPickerHtml = state.subjectId === "all"
+      ? `<select id="rv-quick-bm-subj" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-700">
+           ${availSubjs.map(s => `<option value="${s.id}" ${quickTargetSubj && quickTargetSubj.id === s.id ? "selected" : ""}>${escHtml(s.name)}</option>`).join("")}
+         </select>`
+      : `<span class="text-xs font-extrabold px-2 py-0.5 rounded-md text-white" style="background:${quickTargetSubj ? quickTargetSubj.color : "#4f46e5"}">${escHtml(quickTargetSubj ? quickTargetSubj.name : "과목")}</span>`;
+
+    quickBmHtml = `
+      <div class="bg-white rounded-2xl border border-amber-200/90 p-3.5 sm:p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-extrabold text-amber-800">★ 번호로 빠른 북마크</span>
+            ${subjPickerHtml}
+            <span class="text-[11px] font-semibold text-slate-500">(${kindLabel} ${rangeHint})</span>
+          </div>
+          <div class="inline-flex items-center gap-1 bg-slate-100 p-0.5 rounded-lg">
+            <button type="button" data-qbk="all" class="rv-qbk-btn px-2 py-1 rounded-md text-[11px] font-bold transition ${quickKind === "all" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}">전체 (${subjAllItems.length})</button>
+            <button type="button" data-qbk="exam" class="rv-qbk-btn px-2 py-1 rounded-md text-[11px] font-bold transition ${quickKind === "exam" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}">기출 (${subjExamItems.length})</button>
+            <button type="button" data-qbk="nje" class="rv-qbk-btn px-2 py-1 rounded-md text-[11px] font-bold transition ${quickKind === "nje" ? "bg-white text-indigo-700 shadow-xs" : "text-slate-600 hover:text-slate-900"}">N제 (${subjNjeItems.length})</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+          <input type="text" id="rv-quick-bm-input" inputmode="text" placeholder="북마크할 번호 입력 (예: 12 또는 3, 15, 24-28)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-400">
+          <button type="button" id="rv-quick-bm-add" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold whitespace-nowrap transition shadow-xs">★ 북마크 추가</button>
+          <button type="button" id="rv-quick-bm-del" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold whitespace-nowrap transition">해제</button>
+        </div>
+        <p class="text-[11px] text-slate-500">쉼표(,)·띄어쓰기·범위(예: <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-700">5-8</code>)로 여러 번호를 한 번에 입력하고 Enter를 누르면 자동 북마크됩니다.</p>
+      </div>`;
+  }
+
   if (list.length === 0) {
     const emptyMsg = state.reviewTab === "wrong" ? "현재 오답노트가 비어 있습니다!" : state.reviewTab === "memoed" ? "작성된 문항 메모가 없습니다." : "저장된 북마크 문항이 없습니다.";
-    wrap.innerHTML = tabs + `
+    wrap.innerHTML = tabs + quickBmHtml + `
       <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
         <p class="text-sm font-bold text-slate-700">${emptyMsg}</p>
-        <p class="text-xs text-slate-500 mt-1">문제풀이·해설 열람에서 틀린 문제, 북마크, 메모한 문항이 여기에 모입니다.</p>
+        <p class="text-xs text-slate-500 mt-1">${state.reviewTab === "bookmarked" ? "위 입력창에 문항 번호를 입력하거나, 문제풀이·해설 화면에서 북마크해 보세요." : "문제풀이·해설 열람에서 틀린 문제, 북마크, 메모한 문항이 여기에 모입니다."}</p>
       </div>`;
   } else {
     const cards = list.map(it => {
       const isMemo = hasMemo(it.id);
       const memoTxt = isMemo ? state.memos[it.id].trim() : "";
+      const kindShort = it.k === "exam" ? "기출" : "N제";
+      const numLabel = it.kindNo ? `${kindShort} ${it.kindNo}번` : "";
+      const totalNumBadge = (it.subjNo && it.kindNo && it.subjNo !== it.kindNo)
+        ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200 tabular-nums">전체 ${it.subjNo}번</span>`
+        : "";
       return `
       <div class="bg-white rounded-2xl border border-slate-200 p-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-md text-white" style="background:${it.scolor}">${escHtml(it.sname)}</span>
             ${kindBadge(it.k)}
+            ${numLabel ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 tabular-nums">${numLabel}</span>` : ""}
+            ${totalNumBadge}
             ${groupBadge(it)}
             <span class="text-xs text-slate-500">${escHtml(it.u)}</span>
           </div>
@@ -5541,7 +5666,7 @@ function renderReview() {
             </button>
           </div>
         </div>
-        <p class="text-sm font-bold text-slate-900 mb-2 whitespace-pre-line">${escHtml(it.q)}</p>
+        <p class="text-sm font-bold text-slate-900 mb-2 whitespace-pre-line">${it.kindNo ? `<span class="inline-block text-indigo-600 font-extrabold mr-1.5 tabular-nums">${it.kindNo}번.</span>` : ""}${escHtml(it.q)}</p>
         ${renderImgsHtml(it)}
         ${isMemo ? `
           <div class="memo-preview-strip mb-2.5 px-3 py-2 rounded-xl">
@@ -5554,7 +5679,7 @@ function renderReview() {
         </div>
       </div>`;
     }).join("");
-    wrap.innerHTML = tabs + `<div class="space-y-2.5">${cards}</div>`;
+    wrap.innerHTML = tabs + quickBmHtml + `<div class="space-y-2.5">${cards}</div>`;
   }
 
   wrap.querySelectorAll(".rt-btn").forEach(btn => {
@@ -5565,6 +5690,80 @@ function renderReview() {
     state.quizIdx = 0;
     switchMode("quiz");
   });
+
+  // Wire Quick Bookmark by Number panel
+  if (state.reviewTab === "bookmarked") {
+    document.getElementById("rv-quick-bm-subj")?.addEventListener("change", e => {
+      state.bmQuickSid = e.target.value;
+      renderReview();
+    });
+    wrap.querySelectorAll(".rv-qbk-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const nextK = btn.dataset.qbk;
+        if (nextK === "exam" && !state.examUnlocked) {
+          requestExamUnlock(() => {
+            state.bmQuickKind = "exam";
+            renderReview();
+          });
+          return;
+        }
+        state.bmQuickKind = nextK;
+        renderReview();
+      });
+    });
+
+    const applyQuickBm = (mode) => {
+      const inp = document.getElementById("rv-quick-bm-input");
+      if (!inp) return;
+      const nums = parseQuickBookmarkNumbers(inp.value);
+      if (!nums.length) {
+        showToast("북마크할 문항 번호를 입력해 주세요. (예: 12 또는 3, 15, 24-28)");
+        inp.focus();
+        return;
+      }
+      if (!quickPool.length) {
+        showToast("선택한 범위에 문항이 없습니다.");
+        return;
+      }
+      const validNums = [];
+      const invalidNums = [];
+      nums.forEach(n => {
+        if (n >= 1 && n <= quickPool.length) {
+          const target = quickPool[n - 1];
+          if (mode === "add") state.bookmarks[target.id] = true;
+          else delete state.bookmarks[target.id];
+          validNums.push(n);
+        } else {
+          invalidNums.push(n);
+        }
+      });
+      if (!validNums.length) {
+        showToast(`입력한 번호가 범위를 벗어났습니다. (유효 범위: 1~${quickPool.length}번)`);
+        return;
+      }
+      saveProgress();
+      updateStats();
+      renderReview();
+      const sName = quickTargetSubj ? quickTargetSubj.name : "";
+      const kName = quickKind === "exam" ? "기출" : (quickKind === "nje" ? "N제" : "전체");
+      const preview = validNums.length <= 6 ? validNums.join(", ") + "번" : `${validNums.slice(0, 5).join(", ")}번 외 ${validNums.length - 5}개`;
+      const warn = invalidNums.length ? ` (범위 외 제외: ${invalidNums.slice(0, 4).join(", ")})` : "";
+      showToast(mode === "add"
+        ? `★ ${sName} ${kName} ${preview} (${validNums.length}문항)을 북마크했습니다.${warn}`
+        : `${sName} ${kName} ${preview} (${validNums.length}문항) 북마크를 해제했습니다.${warn}`
+      );
+    };
+
+    document.getElementById("rv-quick-bm-add")?.addEventListener("click", () => applyQuickBm("add"));
+    document.getElementById("rv-quick-bm-del")?.addEventListener("click", () => applyQuickBm("del"));
+    document.getElementById("rv-quick-bm-input")?.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyQuickBm("add");
+      }
+    });
+  }
+
   wrap.querySelectorAll(".rv-memo-btn").forEach(btn => {
     btn.addEventListener("click", () => openMemoModal(btn.dataset.memo));
   });
@@ -5581,6 +5780,8 @@ function renderReview() {
       saveProgress(); updateStats(); renderSubjects(); renderReview();
     });
   });
+
+  if (typeof window.syncGlassSliders === "function") window.syncGlassSliders(false);
 }
 
 // ==================== GLOBAL MODE & FILTER SYNC ====================
