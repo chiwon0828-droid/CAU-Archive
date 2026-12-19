@@ -5023,6 +5023,19 @@ function renderMock() {
     const estExam = Math.round(m.count * (examRatio / 100));
     const estNje = m.count - estExam;
     const ratioPanelHtml = m.kind === "mix" ? `
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50/70 p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-black tracking-wide whitespace-nowrap">v2.32 · 최신</span>
+            <span class="text-[13px] font-extrabold text-slate-800 truncate">앱 완전 종료 상태 백그라운드 Web Push 알림 지원 (VAPID · sw.js)</span>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
+        </div>
+        <ul class="list-disc pl-5 space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed">
+          <li><strong>백그라운드 Web Push 구독 연동</strong>: VAPID 공개키와 Service Worker(<code>sw.js</code>) <code>push</code> / <code>notificationclick</code> 핸들러를 탑재해, 앱이나 브라우저가 완전히 종료된 상태에서도 새 실명 채팅 및 공지 푸시 알림을 수신하고 탭 시 해당 화면으로 바로 이동할 수 있습니다.</li>
+          <li><strong>알림 끄기 시 서버 구독 자동 해제</strong>: 알림을 끄면 브라우저 Push 구독과 Supabase <code>push_subscriptions</code> 레코드를 함께 정리해 불필요한 백그라운드 푸시를 차단합니다.</li>
+        </ul>
+      </div>
       <div class="rounded-xl border border-indigo-200 bg-indigo-50/40 p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-xs font-extrabold text-indigo-700">기출 : N제 문항 비율 설정</span>
@@ -5264,7 +5277,7 @@ function renderMock() {
       <div class="p-4 rounded-xl bg-gradient-to-br from-indigo-50/90 to-sky-50/70 border border-indigo-200/80 shadow-sm">
         <div class="flex items-center justify-between gap-2 mb-2">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.31 · 최신</span>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.31</span>
             <span class="text-[13px] font-extrabold text-slate-800 truncate">의학영어 신규 기출 10문항 추가 (69제 → 79제) & 시험 원판 그림 10종 업그레이드</span>
           </div>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
@@ -7716,7 +7729,7 @@ function sbSaveSession(sess) {
     else localStorage.removeItem(SB_SESSION_KEY);
   } catch (e) {}
   sbUpdateUI();
-  if (typeof refreshChatAuthUI === "function") refreshChatAuthUI();
+  if (typeof refreshChatAuthUI === "function") refreshChatAuthUI(); if (typeof window.__cauSyncPushSubscription === "function") window.__cauSyncPushSubscription();
   if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
   if (typeof window.cauSyncAdminUI === "function") window.cauSyncAdminUI();
 }
@@ -8969,12 +8982,12 @@ function initLiveChat() {
 
 <script>
 (function initCauAppNotifications() {
-  const CAU_APP_VERSION = "v2.31";
-  const CAU_LATEST_UPDATE_SUMMARY = "18~20 기말 및 22~23 중간 족보에서 의학영어 범위 내 신규 기출 10문항(총 79제)을 추가했습니다.";
+  const CAU_APP_VERSION = "v2.32";
+  const CAU_LATEST_UPDATE_SUMMARY = "앱 완전 종료 상태에서도 실명 채팅·공지 푸시 알림을 받을 수 있도록 백그라운드 Web Push(VAPID + Service Worker)를 적용했습니다.";
   const NOTIF_PREF_KEY = "cau_notif_enabled_v1";
   const NOTIF_VER_KEY = "cau_last_notified_ver_v1";
   const NOTIF_ANN_KEY = "cau_last_ann_iso_v1";
-  const VAPID_PUBLIC_KEY = "";
+  const VAPID_PUBLIC_KEY = "BHY1WaOIrpbhIxI9l0kOAzJ_hbjwMRa-sSSKoLnv4gwCoWq9aZBJ-2Kogu943226ZtPFXeJlVWES21qmEEiUa5s";
 
   let chatNotifBaselineIso = null;
   let annPollTimer = null;
@@ -9011,7 +9024,7 @@ function initLiveChat() {
       } else if (perm === "denied") {
         desc.textContent = "알림이 차단되어 있습니다 · 기기/브라우저 설정에서 허용해 주세요";
       } else if (enabled) {
-        desc.textContent = "켜짐 · 새 실명 채팅 & 업데이트 공지 알림 수신 중";
+        desc.textContent = "켜짐 · 앱 종료 상태에서도 채팅·공지 백그라운드 푸시 수신 중";
       } else {
         desc.textContent = "꺼짐 · 허용 시 새 채팅과 업데이트 공지 알림을 받습니다";
       }
@@ -9100,34 +9113,69 @@ function initLiveChat() {
   }
 
   async function syncPushSubscriptionIfConfigured() {
-    if (!VAPID_PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    if (!isNotifEnabled() || !VAPID_PUBLIC_KEY || !("serviceWorker" in navigator) || !("PushManager" in window)) return false;
     try {
       const reg = await navigator.serviceWorker.ready;
+      const appKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
       let sub = await reg.pushManager.getSubscription();
+      if (sub && sub.options && sub.options.applicationServerKey) {
+        const existingKey = new Uint8Array(sub.options.applicationServerKey);
+        const mismatch = existingKey.length !== appKey.length || existingKey.some((v, i) => v !== appKey[i]);
+        if (mismatch) {
+          try { await sub.unsubscribe(); } catch (_) {}
+          sub = null;
+        }
+      }
       if (!sub) {
         sub = await reg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          applicationServerKey: appKey
         });
       }
       if (typeof sbEnsureValidSession === "function" && typeof SUPABASE_URL === "string") {
         const sess = await sbEnsureValidSession();
         if (sess && sess.user && sub) {
           const j = sub.toJSON();
-          await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions`, {
+          await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?on_conflict=endpoint`, {
             method: "POST",
-            headers: Object.assign({}, sbHeaders(sess.access_token), { Prefer: "resolution=merge-duplicates" }),
+            headers: Object.assign({}, sbHeaders(sess.access_token), { Prefer: "resolution=merge-duplicates,return=minimal" }),
             body: JSON.stringify({
               user_id: sess.user.id,
               endpoint: j.endpoint,
               p256dh: j.keys?.p256dh || "",
-              auth: j.keys?.auth || ""
+              auth: j.keys?.auth || "",
+              user_agent: (navigator.userAgent || "").slice(0, 240),
+              updated_at: new Date().toISOString()
             })
+          }).catch(() => {});
+          return true;
+        }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function unsubscribePushSubscription() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (!sub) return;
+      const endpoint = sub.endpoint;
+      try { await sub.unsubscribe(); } catch (_) {}
+      if (endpoint && typeof sbEnsureValidSession === "function" && typeof SUPABASE_URL === "string") {
+        const sess = await sbEnsureValidSession();
+        if (sess && sess.access_token) {
+          await fetch(`${SUPABASE_URL}/rest/v1/push_subscriptions?endpoint=eq.${encodeURIComponent(endpoint)}`, {
+            method: "DELETE",
+            headers: sbHeaders(sess.access_token)
           }).catch(() => {});
         }
       }
     } catch (e) {}
   }
+
+  window.__cauSyncPushSubscription = syncPushSubscriptionIfConfigured;
 
   async function toggleNotifications() {
     if (!isNotifSupported()) {
@@ -9139,6 +9187,7 @@ function initLiveChat() {
     if (isNotifEnabled()) {
       localStorage.setItem(NOTIF_PREF_KEY, "0");
       updateNotifUi();
+      unsubscribePushSubscription();
       return;
     }
     let perm = Notification.permission;
@@ -9302,6 +9351,20 @@ function initLiveChat() {
     updateNotifUi();
     checkVersionUpdateNotif();
     checkLiveAnnouncements();
+    if (isNotifEnabled()) syncPushSubscriptionIfConfigured();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && isNotifEnabled()) syncPushSubscriptionIfConfigured();
+    });
+    try {
+      const qp = new URLSearchParams(window.location.search);
+      const openTarget = qp.get("open");
+      if (openTarget === "chat" || openTarget === "updates") {
+        setTimeout(() => handleNotifAction(openTarget), 450);
+        qp.delete("open");
+        const cleanUrl = window.location.pathname + (qp.toString() ? "?" + qp.toString() : "") + window.location.hash;
+        window.history.replaceState({}, "", cleanUrl);
+      }
+    } catch (e) {}
     if (!annPollTimer) annPollTimer = setInterval(checkLiveAnnouncements, 60000);
   }
 
