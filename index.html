@@ -2716,6 +2716,69 @@ body.cau-app-entering main {
     border-color: #818cf8 !important;
     box-shadow: 0 4px 18px -4px rgba(99, 102, 241, 0.42), inset 0 1px 0 rgba(165, 180, 252, 0.25) !important;
   }
+
+  /* Live Chat FAB: Compact Circle Mode */
+  #btn-live-chat-fab.is-compact-circle {
+    width: 48px !important;
+    height: 48px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    border-radius: 9999px !important;
+  }
+  #btn-live-chat-fab.is-compact-circle .chat-fab-label {
+    display: none !important;
+  }
+  #btn-live-chat-fab.is-compact-circle svg {
+    width: 21px !important;
+    height: 21px !important;
+  }
+  #btn-live-chat-fab.is-compact-circle #live-chat-unread-badge {
+    position: absolute !important;
+    top: -4px !important;
+    right: -4px !important;
+    box-shadow: 0 2px 8px rgba(244, 63, 94, 0.55) !important;
+  }
+
+  /* Chat More Dropdown: Elevated above chat drawer with crisp item dividers */
+  #chat-more-dropdown {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(22px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+    border: 1px solid rgba(99, 102, 241, 0.26) !important;
+    box-shadow: 0 20px 44px -8px rgba(15, 23, 42, 0.34), 0 8px 18px -4px rgba(79, 70, 229, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+    z-index: 60 !important;
+    padding: 0 !important;
+  }
+  html.dark #chat-more-dropdown {
+    background: rgba(15, 23, 42, 0.96) !important;
+    border: 1px solid rgba(148, 163, 184, 0.30) !important;
+    box-shadow: 0 22px 48px -8px rgba(0, 0, 0, 0.68), 0 8px 18px -4px rgba(0, 0, 0, 0.45) !important;
+  }
+  #chat-more-dropdown > button {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    width: 100% !important;
+    padding: 0.65rem 0.85rem !important;
+    border-top: none !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.26) !important;
+    background: transparent !important;
+    transition: background-color 0.15s ease !important;
+  }
+  #chat-more-dropdown > button:last-child {
+    border-bottom: none !important;
+  }
+  #chat-more-dropdown > button:hover {
+    background: rgba(99, 102, 241, 0.10) !important;
+  }
+  html.dark #chat-more-dropdown > button {
+    color: #e2e8f0 !important;
+    border-bottom-color: rgba(148, 163, 184, 0.18) !important;
+  }
+  html.dark #chat-more-dropdown > button:hover {
+    background: rgba(129, 140, 248, 0.18) !important;
+  }
 </style>
 
 </head>
@@ -6995,7 +7058,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <!-- LIVE REAL-NAME CHAT FAB & DRAWER -->
 <button type="button" id="btn-live-chat-fab" class="app-press" title="로그인 회원 실명 실시간 채팅">
   <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 6l1.5-4.5A8.5 8.5 0 1119.5 16H11l-7 4z"/></svg>
-  <span>실명 채팅</span>
+  <span class="chat-fab-label">실명 채팅</span>
   <span id="live-chat-unread-badge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
 </button>
 
@@ -7011,11 +7074,12 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="flex items-center gap-1.5 shrink-0 relative">
       <button type="button" id="btn-chat-online-open" title="현재 활동중인 학우 보기" class="px-2 py-1 rounded-lg bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-100 text-[11px] font-bold transition whitespace-nowrap shrink-0">🟢 <span id="chat-online-count">0</span>명</button>
       <div class="relative">
-        <button type="button" id="btn-chat-more-menu" title="채팅 메뉴 (알림 · 실명 변경 · 새로고침)" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition whitespace-nowrap shrink-0">메뉴 ▾</button>
-        <div id="chat-more-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white shadow-xl border border-slate-200 py-1 z-30 overflow-hidden">
-          <button type="button" id="btn-chat-notif-bell" class="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">🔕 알림 꺼짐</button>
-          <button type="button" id="btn-chat-change-realname" class="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">✏️ 실명 변경</button>
-          <button type="button" id="btn-live-chat-refresh" class="w-full text-left px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition border-t border-slate-100">🔄 대화 새로고침</button>
+        <button type="button" id="btn-chat-more-menu" title="채팅 메뉴 (알림 · 실명 변경 · 아이콘 크기 · 새로고침)" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition whitespace-nowrap shrink-0">메뉴 ▾</button>
+        <div id="chat-more-dropdown" class="hidden absolute right-0 top-full mt-2 w-48 rounded-2xl bg-white shadow-2xl border border-slate-200 z-50 overflow-hidden">
+          <button type="button" id="btn-chat-notif-bell" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 transition">🔕 알림 꺼짐</button>
+          <button type="button" id="btn-chat-change-realname" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 transition">✏️ 실명 변경</button>
+          <button type="button" id="btn-chat-fab-compact" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 transition">🔵 아이콘 원형 축소</button>
+          <button type="button" id="btn-live-chat-refresh" class="w-full text-left px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 transition">🔄 대화 새로고침</button>
         </div>
       </div>
       <button type="button" id="btn-live-chat-close" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold whitespace-nowrap shrink-0">닫기</button>
@@ -9710,6 +9774,25 @@ function initLiveChat() {
     document.getElementById("btn-notif-toggle")?.addEventListener("click", toggleNotifications);
     document.getElementById("btn-notif-test")?.addEventListener("click", sendTestNotification);
     document.getElementById("btn-chat-notif-bell")?.addEventListener("click", toggleNotifications);
+    const CHAT_FAB_COMPACT_KEY = "cau_chat_fab_compact_v1";
+    const applyChatFabCompact = (isCompact) => {
+      const fabEl = document.getElementById("btn-live-chat-fab");
+      const toggleEl = document.getElementById("btn-chat-fab-compact");
+      if (fabEl) fabEl.classList.toggle("is-compact-circle", !!isCompact);
+      if (toggleEl) toggleEl.textContent = isCompact ? "💬 아이콘 기본 크기로" : "🔵 아이콘 원형 축소";
+    };
+    try {
+      applyChatFabCompact(localStorage.getItem(CHAT_FAB_COMPACT_KEY) === "1");
+    } catch (_) {}
+    document.getElementById("btn-chat-fab-compact")?.addEventListener("click", () => {
+      const fabEl = document.getElementById("btn-live-chat-fab");
+      const next = !(fabEl && fabEl.classList.contains("is-compact-circle"));
+      applyChatFabCompact(next);
+      try { localStorage.setItem(CHAT_FAB_COMPACT_KEY, next ? "1" : "0"); } catch (_) {}
+      if (typeof showToast === "function") {
+        showToast(next ? "실명 채팅 아이콘을 원형으로 축소했습니다." : "실명 채팅 아이콘을 기본 크기로 복원했습니다.");
+      }
+    });
     const moreBtn = document.getElementById("btn-chat-more-menu");
     const moreMenu = document.getElementById("chat-more-dropdown");
     if (moreBtn && moreMenu) {
