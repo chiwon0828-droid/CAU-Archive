@@ -2849,6 +2849,42 @@ body.cau-app-entering main {
       max-width: 100%;
     }
   }
+
+  /* Unified Mobile Utility Segmented Bar (#mob-util-tabs) with Sliding Liquid Glass */
+  #mob-util-tabs {
+    position: relative;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+  }
+  .app-header #mob-util-tabs button.mob-util-btn {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    position: relative;
+    z-index: 2;
+    color: rgba(226, 232, 240, 0.86) !important;
+    transition: color 0.22s ease;
+  }
+  .app-header #mob-util-tabs button.mob-util-btn.is-active {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  }
+  #mob-util-tabs > .lg-glass-slider {
+    border-radius: 9999px !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0.12) 100%
+    ) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    box-shadow:
+      0 4px 12px -2px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.16) !important;
+    transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1), width 0.26s ease, height 0.26s ease !important;
+  }
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2966,14 +3002,14 @@ body.cau-app-entering main {
       </div>
     </div>
 
-    <!-- Mobile 2nd row: Exam badge + compact actions (fits cleanly on narrow phones with zero horizontal overflow) -->
-    <div class="flex sm:hidden flex-wrap items-center justify-between gap-x-1.5 gap-y-1.5 mt-1.5 pt-1.5 border-t border-white/10">
-      <div class="flex items-center gap-1.5 min-w-0 max-w-full">
-        <span id="hdr-badge-mobile" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 truncate min-w-0">예과 2학년 2학기 기말고사 반영</span>
-        <span class="text-[10px] text-slate-300 whitespace-nowrap shrink-0"><span id="hdr-total-mobile" class="font-bold text-white">0</span>문항</span>
-      </div>
-      <div class="flex items-center gap-1 shrink-0 ml-auto">
-        <button type="button" id="btn-online-presence-mob" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[10px] font-semibold text-emerald-100 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="online-presence-lbl-mob">활동중</span></button><button type="button" id="btn-open-notice-mob" class="px-1.5 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-semibold text-slate-100 whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_MOB_START --><button type="button" id="btn-open-pdf-mob" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[10px] font-semibold text-emerald-100 whitespace-nowrap"><svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_MOB_END -->
+    <!-- Mobile 2nd row: Unified Liquid Glass segmented pill bar (활동중 · 공지 · PDF) -->
+    <div class="flex sm:hidden items-center justify-center mt-1.5 pt-1.5 border-t border-white/10">
+      <span id="hdr-badge-mobile" class="hidden">예과 2학년 2학기 기말고사 반영</span>
+      <span id="hdr-total-mobile" class="hidden">0</span>
+      <div id="mob-util-tabs" class="relative grid grid-cols-3 w-full items-center p-1 rounded-full bg-white/10 border border-white/15" role="group" aria-label="빠른 메뉴">
+        <button type="button" id="btn-online-presence-mob" class="mob-util-btn is-active relative z-[2] inline-flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-[11px] font-semibold text-white transition whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="online-presence-lbl-mob">활동중</span></button>
+        <button type="button" id="btn-open-notice-mob" class="mob-util-btn relative z-[2] inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-full text-[11px] font-semibold text-slate-200 transition whitespace-nowrap">공지</button>
+        <!-- PDF_HUB_BTN_MOB_START --><button type="button" id="btn-open-pdf-mob" class="mob-util-btn relative z-[2] inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-full text-[11px] font-semibold text-emerald-200 transition whitespace-nowrap"><svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg><span>PDF</span></button><!-- PDF_HUB_BTN_MOB_END -->
       </div>
     </div>
   </div>
@@ -3130,7 +3166,7 @@ body.cau-app-entering main {
     </section>
 
     <!-- Professor Style & Tenure Guide -->
-    <section id="prof-guide-card" class="hidden"></section>
+    <section id="prof-guide-card" class="hidden mb-3.5 sm:mb-4"></section>
 
     <!-- VIEW 1: QUIZ MODE -->
     <section id="view-quiz" class="space-y-3"></section>
@@ -7622,8 +7658,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 460));
   }
 
+  window.__syncGlassSliders = syncGlassSliders;
   function syncGlassSliders(immediate = false) {
     updateSlider("mode-tabs", document.getElementById("mode-tabs"), ".mode-btn.is-active", { immediate });
+    updateSlider("mob-util-tabs", document.getElementById("mob-util-tabs"), ".mob-util-btn.is-active", { immediate });
     updateSlider("kind-filters", document.getElementById("kind-filters"), ".kind-btn.is-active", { immediate });
     updateSlider("subject-list", document.getElementById("subject-list"), ".subj-btn.is-active", { immediate });
     updateSlider("mobile-subject-list", document.getElementById("mobile-subject-list"), ".subj-btn.is-active", { immediate });
@@ -11223,5 +11261,25 @@ notify pgrst, 'reload schema';`;
 })();
 </script>
 
+
+<script>
+(function initMobUtilGlassSlider() {
+  const bar = document.getElementById("mob-util-tabs");
+  if (!bar) return;
+  const btns = bar.querySelectorAll(".mob-util-btn");
+  const activate = (btn) => {
+    btns.forEach(b => b.classList.toggle("is-active", b === btn));
+    if (typeof window.__syncGlassSliders === "function") {
+      window.__syncGlassSliders(false);
+    } else {
+      window.dispatchEvent(new Event("resize"));
+    }
+  };
+  btns.forEach(btn => {
+    btn.addEventListener("pointerdown", () => activate(btn), { passive: true });
+    btn.addEventListener("click", () => activate(btn));
+  });
+})();
+</script>
 </body>
 </html>
