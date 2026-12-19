@@ -6033,7 +6033,19 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-3.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.28 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.29 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">관리자 즉시 밴 · 지정 실명 잠금 &amp; 채팅 헤더 간소화</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>관리자 즉시 밴 / 해제</strong>: 관리자 패널 또는 활동중 목록에서 회원을 밴하면 실시간 신호로 즉시 모든 사이트 활동이 차단되며 재로그인도 막힙니다.</li>
+          <li><strong>관리자 지정 실명 자동 잠금</strong>: 관리자가 실명을 변경하면 해당 회원은 본인 임의로 실명을 다시 바꿀 수 없도록 자동 잠금됩니다(관리자 패널에서 잠금 해제 가능).</li>
+          <li><strong>실명 채팅 헤더 간소화</strong>: 상단 버튼을 <code>🟢 N명 · 메뉴 ▾ · 닫기</code> 3개로 통합했습니다.</li>
+        </ul>
+      </div>
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v2.28</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">의학영어 기말고사 범위 정밀 정비 (기출 69제 · N제 87제)</h4>
@@ -8931,8 +8943,8 @@ function initLiveChat() {
 
 <script>
 (function initCauAppNotifications() {
-  const CAU_APP_VERSION = "v2.28";
-  const CAU_LATEST_UPDATE_SUMMARY = "의학영어 홍순억 교수 파트를 강의록(의학영어_5·6·7.pdf) 연계 문항으로 엄선해 기출 69제 · N제 87제로 정비했습니다.";
+  const CAU_APP_VERSION = "v2.29";
+  const CAU_LATEST_UPDATE_SUMMARY = "관리자 즉시 밴(활동 전면 차단) 및 관리자 지정 실명 잠금 기능이 추가되었습니다.";
   const NOTIF_PREF_KEY = "cau_notif_enabled_v1";
   const NOTIF_VER_KEY = "cau_last_notified_ver_v1";
   const NOTIF_ANN_KEY = "cau_last_ann_iso_v1";
@@ -9444,7 +9456,10 @@ function initLiveChat() {
     const el = document.getElementById("cloud-user-realname-display");
     if (!el) return;
     const rn = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
-    el.textContent = rn ? `${rn} (등록됨)` : "미등록 · 설정 필요";
+    const locked = (typeof window.isMyNameLocked === "function" && window.isMyNameLocked());
+    el.textContent = rn ? (locked ? `${rn} (🔒 관리자 고정)` : `${rn} (등록됨)`) : "미등록 · 설정 필요";
+    const acctBtn = document.getElementById("btn-open-realname-edit");
+    if (acctBtn) acctBtn.textContent = locked ? "🔒 고정됨" : "실명 설정/변경";
     el.className = rn
       ? "text-xs font-extrabold text-emerald-800 truncate mt-0.5"
       : "text-xs font-extrabold text-amber-700 truncate mt-0.5";
@@ -9541,7 +9556,7 @@ function initLiveChat() {
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>` : ""}
+                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">🚫 밴</button>` : ""}` : ""}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap">${statusTxt}</span>
               </div>
             </div>`;
@@ -9550,6 +9565,13 @@ function initLiveChat() {
           b.addEventListener("click", () => {
             if (typeof window.openAdminQuickRename === "function") {
               window.openAdminQuickRename(b.dataset.adminEditUid, b.dataset.adminEditName);
+            }
+          });
+        });
+        listEl.querySelectorAll(".btn-presence-admin-ban").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (typeof window.openAdminQuickBan === "function") {
+              window.openAdminQuickBan(b.dataset.adminBanUid, b.dataset.adminBanName);
             }
           });
         });
@@ -9669,6 +9691,10 @@ function initLiveChat() {
           if (!joins[k]) delete presenceStateMap[k];
         });
         renderPresenceUI();
+      } else if (msg.event === "broadcast" && msg.payload?.event === "admin_action" && msg.payload?.payload) {
+        if (typeof window.__cauHandleAdminBroadcast === "function") {
+          window.__cauHandleAdminBroadcast(msg.payload.payload);
+        }
       }
     };
 
@@ -9697,21 +9723,41 @@ function initLiveChat() {
     el.textContent = msg;
   }
 
+  function isMyNameLocked() {
+    if (typeof window.isCauAdmin === "function" && window.isCauAdmin()) return false;
+    return !!(typeof sbSession !== "undefined" && sbSession?.user?.user_metadata?.name_locked);
+  }
+  window.isMyNameLocked = isMyNameLocked;
+
   function openRealNameEditModal() {
     if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) {
       document.getElementById("btn-cloud-auth")?.click();
       return;
     }
     const curName = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    const locked = isMyNameLocked();
     const titleEl = document.getElementById("realname-edit-title");
     const inp = document.getElementById("realname-edit-input");
     const btn = document.getElementById("btn-submit-realname-edit");
-    if (titleEl) titleEl.textContent = curName ? "실명 변경" : "실명 최초 설정";
-    if (btn) btn.textContent = curName ? "실명 변경하기" : "실명 등록하기";
-    if (inp) inp.value = curName || "";
-    setRnMsg("", "ok");
+    if (titleEl) titleEl.textContent = locked ? "🔒 실명 변경 불가 (관리자 고정)" : (curName ? "실명 변경" : "실명 최초 설정");
+    if (btn) {
+      btn.textContent = locked ? "관리자가 고정한 실명입니다" : (curName ? "실명 변경하기" : "실명 등록하기");
+      btn.disabled = locked;
+      btn.classList.toggle("opacity-50", locked);
+      btn.classList.toggle("cursor-not-allowed", locked);
+    }
+    if (inp) {
+      inp.value = curName || "";
+      inp.disabled = locked;
+      inp.classList.toggle("bg-slate-100", locked);
+    }
+    if (locked) {
+      setRnMsg("관리자가 직접 지정한 실명은 본인이 임의로 변경할 수 없습니다. 변경이 필요하면 관리자에게 문의해 주세요.", "error");
+    } else {
+      setRnMsg("", "ok");
+    }
     document.getElementById("realname-edit-backdrop")?.classList.remove("hidden");
-    setTimeout(() => inp?.focus(), 60);
+    if (!locked) setTimeout(() => inp?.focus(), 60);
   }
 
   function closeRealNameEditModal() {
@@ -9744,6 +9790,20 @@ function initLiveChat() {
   };
   window.openRealNameEditModal = openRealNameEditModal;
   window.openOnlinePresenceModal = openOnlinePresenceModal;
+  window.__cauDisconnectPresence = disconnectPresence;
+  window.__cauSendAdminBroadcast = function(actionPayload) {
+    if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return;
+    sendWs({
+      topic: "realtime:cau_archive_presence",
+      event: "broadcast",
+      payload: {
+        type: "broadcast",
+        event: "admin_action",
+        payload: actionPayload
+      },
+      ref: String(refCounter++)
+    });
+  };
 
   function bindPresenceAndRealName() {
     if (window.__cauPresenceBound) return;
@@ -9781,6 +9841,10 @@ function initLiveChat() {
 
     document.getElementById("realname-edit-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isMyNameLocked()) {
+        setRnMsg("관리자가 지정한 실명은 본인이 임의로 변경할 수 없습니다.", "error");
+        return;
+      }
       const inp = document.getElementById("realname-edit-input");
       const btn = document.getElementById("btn-submit-realname-edit");
       const newName = (inp?.value || "").trim();
@@ -9854,7 +9918,23 @@ function initLiveChat() {
 </script>
 
 
-<!-- ADMIN REAL-NAME MANAGER MODAL (chiwen0828@naver.com 전용) -->
+<!-- FULL-SCREEN BAN LOCKOUT OVERLAY -->
+<div id="cau-ban-lockout-overlay" class="hidden fixed inset-0 z-[9999] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-5">
+  <div class="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-rose-200 p-6 text-center space-y-4">
+    <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center text-3xl font-black">🚫</div>
+    <div class="space-y-1.5">
+      <div class="inline-block px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[11px] font-extrabold">이용 제한 (BANNED)</div>
+      <h2 class="text-lg font-extrabold text-slate-900">CAU Archive 이용이 정지되었습니다</h2>
+      <p id="cau-ban-reason-text" class="text-xs text-slate-600 leading-relaxed">관리자에 의해 이 계정의 사이트 접근 및 모든 활동이 제한되었습니다.</p>
+    </div>
+    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-500 leading-relaxed">
+      문제 풀이, 기출 열람, PDF 다운로드, 실시간 채팅 등 모든 기능이 차단되었습니다. 해제가 필요하면 관리자에게 문의해 주세요.
+    </div>
+    <button type="button" id="btn-ban-logout" class="app-press w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">로그아웃</button>
+  </div>
+</div>
+
+<!-- ADMIN REAL-NAME & BAN MANAGER MODAL (chiwen0828@naver.com 전용) -->
 <div id="admin-realname-backdrop" class="sheet-backdrop hidden fixed inset-0 z-[65] flex items-end sm:items-center justify-center sm:p-4">
   <div class="sheet-panel bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-3.5 max-h-[88vh] flex flex-col">
     <div class="w-10 h-1 rounded-full bg-slate-300 mx-auto -mt-1 sm:hidden shrink-0"></div>
@@ -9862,10 +9942,10 @@ function initLiveChat() {
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-extrabold">ADMIN</span>
-          <h3 class="text-base font-extrabold text-slate-900">회원 실명 관리</h3>
+          <h3 class="text-base font-extrabold text-slate-900">회원 실명 · 밴 관리</h3>
           <span id="admin-users-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">0명</span>
         </div>
-        <p class="text-[11px] text-slate-500 mt-0.5">실명 변경 시 계정 메타데이터와 기존 채팅 메시지 이름이 함께 수정됩니다</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">실명 변경 시 본인 수정 자동 잠금 + 기존 채팅 일괄 변경 · 밴 시 즉시 활동 차단</p>
       </div>
       <button type="button" id="btn-close-admin-realname" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold text-slate-600 hover:bg-slate-200">닫기</button>
     </div>
@@ -9888,24 +9968,35 @@ function initLiveChat() {
   const CAU_ADMIN_EMAIL = "chiwen0828@naver.com";
   let adminUsersCache = [];
 
-  const ADMIN_SQL_SNIPPET = `create or replace function public.admin_list_users()
-returns table (id uuid, email text, full_name text, created_at timestamptz, last_sign_in_at timestamptz)
+  const ADMIN_SQL_SNIPPET = `drop function if exists public.admin_list_users();
+create or replace function public.admin_list_users()
+returns table (
+  id uuid, email text, full_name text,
+  name_locked boolean, is_banned boolean, ban_reason text,
+  created_at timestamptz, last_sign_in_at timestamptz
+)
 language plpgsql security definer set search_path = public, auth as $$
 begin
   if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
     raise exception '권한이 없습니다 (관리자 전용)';
   end if;
   return query
-  select u.id, u.email::text,
+  select
+    u.id,
+    u.email::text,
     coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name', '')::text as full_name,
-    u.created_at, u.last_sign_in_at
+    coalesce((u.raw_user_meta_data ->> 'name_locked')::boolean, false) as name_locked,
+    (coalesce((u.raw_user_meta_data ->> 'cau_banned')::boolean, false) or (u.banned_until is not null and u.banned_until > now())) as is_banned,
+    coalesce(u.raw_user_meta_data ->> 'cau_ban_reason', '')::text as ban_reason,
+    u.created_at,
+    u.last_sign_in_at
   from auth.users u
   order by u.last_sign_in_at desc nulls last, u.created_at desc;
 end; $$;
 
 create or replace function public.admin_update_user_realname(target_user_id uuid, new_name text)
 returns jsonb language plpgsql security definer set search_path = public, auth as $$
-declare clean_name text; updated_chats integer := 0;
+declare clean_name text; updated_chats integer := 0; target_email text; should_lock boolean;
 begin
   if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
     raise exception '권한이 없습니다 (관리자 전용)';
@@ -9914,22 +10005,65 @@ begin
   if char_length(clean_name) < 2 or char_length(clean_name) > 10 then
     raise exception '실명은 2~10자로 입력해 주세요.';
   end if;
+  select lower(coalesce(email, '')) into target_email from auth.users where id = target_user_id;
+  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
+  should_lock := (target_email <> 'chiwen0828@naver.com');
   update auth.users
-  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('full_name', clean_name),
+  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+        || jsonb_build_object('full_name', clean_name, 'name_locked', should_lock),
       updated_at = now()
   where id = target_user_id;
-  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
   if to_regclass('public.chat_messages') is not null then
     update public.chat_messages set sender_name = clean_name where user_id = target_user_id;
     get diagnostics updated_chats = row_count;
   end if;
-  return jsonb_build_object('ok', true, 'user_id', target_user_id, 'full_name', clean_name, 'updated_chats', updated_chats);
+  return jsonb_build_object('ok', true, 'user_id', target_user_id, 'full_name', clean_name, 'name_locked', should_lock, 'updated_chats', updated_chats);
+end; $$;
+
+create or replace function public.admin_set_name_lock(target_user_id uuid, locked boolean)
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
+    raise exception '권한이 없습니다 (관리자 전용)';
+  end if;
+  update auth.users
+  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('name_locked', coalesce(locked, false)),
+      updated_at = now()
+  where id = target_user_id;
+  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
+  return jsonb_build_object('ok', true, 'user_id', target_user_id, 'name_locked', coalesce(locked, false));
+end; $$;
+
+create or replace function public.admin_set_user_ban(target_user_id uuid, is_banned boolean, ban_reason text default '')
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+declare target_email text; clean_reason text;
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
+    raise exception '권한이 없습니다 (관리자 전용)';
+  end if;
+  select lower(coalesce(email, '')) into target_email from auth.users where id = target_user_id;
+  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
+  if target_email = 'chiwen0828@naver.com' then
+    raise exception '관리자 본인 계정은 밴할 수 없습니다.';
+  end if;
+  clean_reason := btrim(coalesce(ban_reason, ''));
+  update auth.users
+  set banned_until = case when is_banned then '2099-12-31 23:59:59+00'::timestamptz else null end,
+      raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
+        || jsonb_build_object('cau_banned', coalesce(is_banned, false), 'cau_ban_reason', case when is_banned then clean_reason else '' end),
+      updated_at = now()
+  where id = target_user_id;
+  return jsonb_build_object('ok', true, 'user_id', target_user_id, 'is_banned', coalesce(is_banned, false), 'ban_reason', clean_reason);
 end; $$;
 
 revoke all on function public.admin_list_users() from public;
 grant execute on function public.admin_list_users() to authenticated;
 revoke all on function public.admin_update_user_realname(uuid, text) from public;
 grant execute on function public.admin_update_user_realname(uuid, text) to authenticated;
+revoke all on function public.admin_set_name_lock(uuid, boolean) from public;
+grant execute on function public.admin_set_name_lock(uuid, boolean) to authenticated;
+revoke all on function public.admin_set_user_ban(uuid, boolean, text) from public;
+grant execute on function public.admin_set_user_ban(uuid, boolean, text) to authenticated;
 notify pgrst, 'reload schema';`;
 
   function isCauAdmin() {
@@ -9938,10 +10072,71 @@ notify pgrst, 'reload schema';`;
   }
   window.isCauAdmin = isCauAdmin;
 
+  function enforceBanLockoutUI() {
+    const overlay = document.getElementById("cau-ban-lockout-overlay");
+    const reasonEl = document.getElementById("cau-ban-reason-text");
+    if (!overlay) return;
+    if (isCauAdmin()) {
+      overlay.classList.add("hidden");
+      return;
+    }
+    const meta = (typeof sbSession !== "undefined" && sbSession?.user?.user_metadata) ? sbSession.user.user_metadata : null;
+    const isBanned = !!(meta && meta.cau_banned);
+    if (isBanned) {
+      if (reasonEl) {
+        const r = String(meta.cau_ban_reason || "").trim();
+        reasonEl.textContent = r
+          ? `사유: ${r}`
+          : "관리자에 의해 이 계정의 사이트 접근 및 모든 활동이 제한되었습니다.";
+      }
+      overlay.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (typeof window.__cauDisconnectPresence === "function") window.__cauDisconnectPresence();
+      if (typeof stopChatPolling === "function") stopChatPolling();
+      document.getElementById("live-chat-drawer")?.classList.add("hidden");
+    } else {
+      overlay.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+  }
+
+  window.__cauHandleAdminBroadcast = function(payload) {
+    if (!payload || typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
+    if (payload.target_user_id !== sbSession.user.id) return;
+    const meta = Object.assign({}, sbSession.user.user_metadata || {});
+    if (payload.type === "ban") {
+      meta.cau_banned = true;
+      meta.cau_ban_reason = payload.ban_reason || "";
+      sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
+      sbSaveSession(sbSession);
+      enforceBanLockoutUI();
+    } else if (payload.type === "unban") {
+      meta.cau_banned = false;
+      meta.cau_ban_reason = "";
+      sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
+      sbSaveSession(sbSession);
+      enforceBanLockoutUI();
+      if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
+    } else if (payload.type === "rename") {
+      if (payload.full_name) meta.full_name = payload.full_name;
+      if (typeof payload.name_locked === "boolean") meta.name_locked = payload.name_locked;
+      sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
+      sbSaveSession(sbSession);
+      if (typeof showToast === "function") {
+        showToast(`관리자가 실명을 '${payload.full_name}'(으)로 지정·고정했습니다.`);
+      }
+    } else if (payload.type === "name_lock") {
+      meta.name_locked = !!payload.name_locked;
+      sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
+      sbSaveSession(sbSession);
+    }
+  };
+
   function syncAdminButtonsVisibility() {
     const isAdmin = isCauAdmin();
     document.getElementById("btn-open-admin-realname")?.classList.toggle("hidden", !isAdmin);
     document.getElementById("btn-presence-open-admin")?.classList.toggle("hidden", !isAdmin);
+    enforceBanLockoutUI();
   }
 
   function setAdminBanner(htmlContent, type) {
@@ -9953,6 +10148,20 @@ notify pgrst, 'reload schema';`;
     else if (type === "warn") el.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
     else el.classList.add("bg-emerald-50", "text-emerald-800", "border-emerald-200");
     el.innerHTML = htmlContent;
+  }
+
+  function showAdminSqlUpgradeBanner() {
+    setAdminBanner(
+      `<div class="font-extrabold">Supabase 관리자 SQL 업데이트가 필요합니다.</div>
+       <div class="text-[11px] leading-relaxed">밴(즉시 차단) 및 실명 잠금 기능을 위해 아래 버튼으로 최신 SQL을 복사해 Supabase SQL Editor에서 1회 실행한 뒤 새로고침을 눌러 주세요.</div>
+       <button type="button" id="btn-copy-admin-sql" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold">최신 관리자 SQL 복사하기</button>`,
+      "warn"
+    );
+    document.getElementById("btn-copy-admin-sql")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText(ADMIN_SQL_SNIPPET).then(() => {
+        if (typeof showToast === "function") showToast("최신 관리자 SQL을 클립보드에 복사했습니다!");
+      });
+    });
   }
 
   function fmtDateShort(iso) {
@@ -9982,24 +10191,42 @@ notify pgrst, 'reload schema';`;
 
     const safeEsc = (typeof escHtml === "function") ? escHtml : (s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])));
     listEl.innerHTML = filtered.map((u) => {
+      const isSelfAdmin = String(u.email || "").toLowerCase() === CAU_ADMIN_EMAIL;
       const hasName = !!String(u.full_name || "").trim();
       const nameBadge = hasName
         ? `<span class="text-xs font-extrabold text-slate-900">${safeEsc(u.full_name)}</span>`
         : `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">실명 미등록</span>`;
+      const lockBadge = u.name_locked
+        ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">🔒 실명 고정</span>`
+        : "";
+      const banBadge = u.is_banned
+        ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">🚫 밴됨</span>`
+        : "";
+
+      const actionControls = isSelfAdmin
+        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">관리자</span>`
+        : `<div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-lock-uid="${safeEsc(u.id)}" data-lock-next="${u.name_locked ? "0" : "1"}" class="btn-admin-toggle-lock px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.name_locked ? "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"}">${u.name_locked ? "🔓 잠금해제" : "🔒 잠금"}</button>
+            <button type="button" data-ban-uid="${safeEsc(u.id)}" data-ban-name="${safeEsc(u.full_name || u.email)}" data-ban-next="${u.is_banned ? "0" : "1"}" class="btn-admin-toggle-ban px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.is_banned ? "bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700" : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"}">${u.is_banned ? "✅ 밴 해제" : "🚫 밴"}</button>
+          </div>`;
+
       return `
-        <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200 space-y-2">
-          <div class="flex items-center justify-between gap-2">
+        <div class="p-3 rounded-xl ${u.is_banned ? "bg-rose-50/70 border-rose-300" : "bg-slate-50/90 border-slate-200"} border space-y-2">
+          <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 ${nameBadge}
+                ${lockBadge}
+                ${banBadge}
                 <span class="text-[11px] text-slate-500 truncate">${safeEsc(u.email || "")}</span>
               </div>
-              <div class="text-[10px] text-slate-400 mt-0.5">최근 로그인: ${fmtDateShort(u.last_sign_in_at)}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">최근 로그인: ${fmtDateShort(u.last_sign_in_at)}${u.is_banned && u.ban_reason ? ` · 사유: ${safeEsc(u.ban_reason)}` : ""}</div>
             </div>
+            ${actionControls}
           </div>
           <form class="admin-rename-row-form flex items-center gap-1.5" data-uid="${safeEsc(u.id)}">
             <input type="text" maxlength="10" value="${safeEsc(u.full_name || "")}" placeholder="새 실명 입력 (2~10자)" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-            <button type="submit" class="app-press px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold whitespace-nowrap transition">실명 변경</button>
+            <button type="submit" class="app-press px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold whitespace-nowrap transition">실명 변경·고정</button>
           </form>
         </div>`;
     }).join("");
@@ -10017,7 +10244,37 @@ notify pgrst, 'reload schema';`;
         }
         if (btn) { btn.disabled = true; btn.textContent = "변경 중..."; }
         await executeAdminRename(uid, newName);
-        if (btn) { btn.disabled = false; btn.textContent = "실명 변경"; }
+        if (btn) { btn.disabled = false; btn.textContent = "실명 변경·고정"; }
+      });
+    });
+
+    listEl.querySelectorAll(".btn-admin-toggle-lock").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.lockUid;
+        const nextLocked = btn.dataset.lockNext === "1";
+        btn.disabled = true;
+        await executeAdminNameLock(uid, nextLocked);
+        btn.disabled = false;
+      });
+    });
+
+    listEl.querySelectorAll(".btn-admin-toggle-ban").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.banUid;
+        const name = btn.dataset.banName;
+        const nextBan = btn.dataset.banNext === "1";
+        if (nextBan) {
+          const reason = window.prompt(`'${name}' 회원을 즉시 밴 처리합니다.\n밴 사유를 입력해 주세요 (비워도 됩니다):`, "실명 미준수 / 관리자 제재");
+          if (reason === null) return;
+          btn.disabled = true;
+          await executeAdminBan(uid, true, reason.trim());
+          btn.disabled = false;
+        } else {
+          if (!window.confirm(`'${name}' 회원의 밴을 해제하시겠습니까?`)) return;
+          btn.disabled = true;
+          await executeAdminBan(uid, false, "");
+          btn.disabled = false;
+        }
       });
     });
   }
@@ -10038,17 +10295,7 @@ notify pgrst, 'reload schema';`;
       if (!res.ok) {
         const errTxt = await res.text();
         if (res.status === 404 || errTxt.includes("PGRST202") || errTxt.includes("admin_list_users")) {
-          setAdminBanner(
-            `<div class="font-extrabold">Supabase에 관리자 RPC 함수가 아직 등록되지 않았습니다.</div>
-             <div class="text-[11px] leading-relaxed">아래 버튼으로 SQL을 복사해 Supabase SQL Editor에서 1회 실행한 뒤 새로고침을 눌러 주세요.</div>
-             <button type="button" id="btn-copy-admin-sql" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold">관리자 SQL 복사하기</button>`,
-            "warn"
-          );
-          document.getElementById("btn-copy-admin-sql")?.addEventListener("click", () => {
-            navigator.clipboard?.writeText(ADMIN_SQL_SNIPPET).then(() => {
-              if (typeof showToast === "function") showToast("관리자 SQL을 클립보드에 복사했습니다!");
-            });
-          });
+          showAdminSqlUpgradeBanner();
           if (listEl) listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">SQL 등록 후 새로고침을 눌러주세요.</div>';
           return;
         }
@@ -10074,33 +10321,94 @@ notify pgrst, 'reload schema';`;
       });
       if (!res.ok) {
         const errTxt = await res.text();
-        if (res.status === 404 || errTxt.includes("PGRST202")) {
-          openAdminRealNameModal();
-          return false;
-        }
+        if (res.status === 404 || errTxt.includes("PGRST202")) { showAdminSqlUpgradeBanner(); return false; }
         setAdminBanner("실명 변경에 실패했습니다: " + errTxt.slice(0, 140), "error");
         return false;
       }
       const result = await res.json();
       const chatCnt = result?.updated_chats || 0;
-      // If admin renamed themselves, sync local session too
+      const locked = result?.name_locked !== false;
       if (targetUid === sess.user.id) {
         sess.user = Object.assign({}, sess.user, {
           user_metadata: Object.assign({}, sess.user.user_metadata, { full_name: newName })
         });
         sbSaveSession(sess);
+      } else if (typeof window.__cauSendAdminBroadcast === "function") {
+        window.__cauSendAdminBroadcast({ type: "rename", target_user_id: targetUid, full_name: newName, name_locked: locked });
       }
-      // Update cache
-      adminUsersCache = adminUsersCache.map((u) => u.id === targetUid ? Object.assign({}, u, { full_name: newName }) : u);
+      adminUsersCache = adminUsersCache.map((u) => u.id === targetUid ? Object.assign({}, u, { full_name: newName, name_locked: locked }) : u);
       renderAdminUsersList();
       if (typeof fetchChatMessages === "function") fetchChatMessages(true);
       if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
-      const msg = `'${newName}'(으)로 변경 완료 (기존 채팅 ${chatCnt}건 함께 반영)`;
+      const msg = `'${newName}'(으)로 변경·고정 완료 (기존 채팅 ${chatCnt}건 함께 반영)`;
       setAdminBanner(msg, "ok");
       if (typeof showToast === "function") showToast(msg);
       return true;
     } catch (err) {
       setAdminBanner("네트워크 오류로 변경하지 못했습니다.", "error");
+      return false;
+    }
+  }
+
+  async function executeAdminNameLock(targetUid, locked) {
+    if (!isCauAdmin()) return false;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return false;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_set_name_lock`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: JSON.stringify({ target_user_id: targetUid, locked: !!locked })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        if (res.status === 404 || errTxt.includes("PGRST202")) { showAdminSqlUpgradeBanner(); return false; }
+        setAdminBanner("잠금 설정 변경에 실패했습니다.", "error");
+        return false;
+      }
+      if (typeof window.__cauSendAdminBroadcast === "function") {
+        window.__cauSendAdminBroadcast({ type: "name_lock", target_user_id: targetUid, name_locked: !!locked });
+      }
+      adminUsersCache = adminUsersCache.map((u) => u.id === targetUid ? Object.assign({}, u, { name_locked: !!locked }) : u);
+      renderAdminUsersList();
+      const msg = locked ? "해당 회원의 실명 변경을 잠갔습니다." : "해당 회원의 실명 변경 잠금을 해제했습니다.";
+      setAdminBanner(msg, "ok");
+      if (typeof showToast === "function") showToast(msg);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  async function executeAdminBan(targetUid, isBanned, reason) {
+    if (!isCauAdmin()) return false;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return false;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_set_user_ban`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: JSON.stringify({ target_user_id: targetUid, is_banned: !!isBanned, ban_reason: reason || "" })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        if (res.status === 404 || errTxt.includes("PGRST202")) { showAdminSqlUpgradeBanner(); return false; }
+        setAdminBanner("밴 처리에 실패했습니다: " + errTxt.slice(0, 140), "error");
+        return false;
+      }
+      if (typeof window.__cauSendAdminBroadcast === "function") {
+        window.__cauSendAdminBroadcast({
+          type: isBanned ? "ban" : "unban",
+          target_user_id: targetUid,
+          ban_reason: reason || ""
+        });
+      }
+      adminUsersCache = adminUsersCache.map((u) => u.id === targetUid ? Object.assign({}, u, { is_banned: !!isBanned, ban_reason: isBanned ? (reason || "") : "" }) : u);
+      renderAdminUsersList();
+      const msg = isBanned ? "즉시 밴 처리되었습니다. 해당 회원의 모든 활동이 차단됩니다." : "밴이 해제되었습니다.";
+      setAdminBanner(msg, isBanned ? "warn" : "ok");
+      if (typeof showToast === "function") showToast(msg);
+      return true;
+    } catch (e) {
+      setAdminBanner("네트워크 오류로 처리하지 못했습니다.", "error");
       return false;
     }
   }
@@ -10119,7 +10427,7 @@ notify pgrst, 'reload schema';`;
 
   window.openAdminQuickRename = async function(targetUid, currentName) {
     if (!isCauAdmin()) return;
-    const next = window.prompt(`'${currentName}' 회원의 새 실명을 입력해 주세요.\n(기존 채팅 메시지의 이름도 함께 변경됩니다)`, currentName || "");
+    const next = window.prompt(`'${currentName}' 회원의 새 실명을 입력해 주세요.\n(본인 임의 변경 잠금 + 기존 채팅 일괄 변경)`, currentName || "");
     if (next === null) return;
     const clean = next.trim();
     if (clean.length < 2 || clean.length > 10) {
@@ -10129,7 +10437,13 @@ notify pgrst, 'reload schema';`;
     await executeAdminRename(targetUid, clean);
   };
 
-  // Auto-refresh current user's metadata from server so admin-pushed renames take effect seamlessly
+  window.openAdminQuickBan = async function(targetUid, currentName) {
+    if (!isCauAdmin()) return;
+    const reason = window.prompt(`'${currentName}' 회원을 즉시 밴(모든 활동 차단)하시겠습니까?\n사유를 입력해 주세요:`, "실명 미준수 / 관리자 제재");
+    if (reason === null) return;
+    await executeAdminBan(targetUid, true, reason.trim());
+  };
+
   async function refreshOwnUserMetadataFromServer() {
     if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
     try {
@@ -10139,15 +10453,27 @@ notify pgrst, 'reload schema';`;
         method: "GET",
         headers: sbHeaders(sess.access_token)
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        if (res.status === 401 || res.status === 403) {
+          const txt = await res.text();
+          if (txt.toLowerCase().includes("banned")) {
+            const meta = Object.assign({}, sess.user.user_metadata || {}, { cau_banned: true });
+            sess.user = Object.assign({}, sess.user, { user_metadata: meta });
+            sbSaveSession(sess);
+            enforceBanLockoutUI();
+          }
+        }
+        return;
+      }
       const latestUser = await res.json();
       if (!latestUser || !latestUser.id) return;
-      const prevName = String(sess.user.user_metadata?.full_name || "");
-      const nextName = String(latestUser.user_metadata?.full_name || "");
-      if (prevName !== nextName) {
+      const prevMeta = JSON.stringify(sess.user.user_metadata || {});
+      const nextMeta = JSON.stringify(latestUser.user_metadata || {});
+      if (prevMeta !== nextMeta) {
         sess.user = latestUser;
         sbSaveSession(sess);
       }
+      enforceBanLockoutUI();
     } catch (e) {}
   }
 
@@ -10164,12 +10490,22 @@ notify pgrst, 'reload schema';`;
     });
     document.getElementById("btn-admin-users-refresh")?.addEventListener("click", loadAdminUsers);
     document.getElementById("admin-users-search")?.addEventListener("input", renderAdminUsersList);
+    document.getElementById("btn-ban-logout")?.addEventListener("click", () => {
+      document.getElementById("btn-cloud-logout")?.click();
+      document.getElementById("cau-ban-lockout-overlay")?.classList.add("hidden");
+      document.body.style.overflow = "";
+    });
 
     syncAdminButtonsVisibility();
     refreshOwnUserMetadataFromServer();
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") refreshOwnUserMetadataFromServer();
     });
+    setInterval(() => {
+      if (document.visibilityState === "visible" && typeof sbSession !== "undefined" && sbSession?.user) {
+        refreshOwnUserMetadataFromServer();
+      }
+    }, 20000);
   }
 
   if (document.readyState === "loading") {
