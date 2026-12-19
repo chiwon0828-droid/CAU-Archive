@@ -3864,7 +3864,18 @@ function renderTermSelectors() {
   const fullHtml = `<div class="term-sem-grid">${semHtml}</div><div class="term-part-grid">${partHtml}</div>`;
 
   containers.forEach(box => {
-    box.innerHTML = fullHtml;
+    const existingSemGrid = box.querySelector(":scope > .term-sem-grid");
+    const existingPartGrid = box.querySelector(":scope > .term-part-grid");
+    if (existingSemGrid && existingPartGrid) {
+      existingSemGrid.innerHTML = semHtml;
+      const existingPartSlider = existingPartGrid.querySelector(":scope > .lg-glass-slider");
+      Array.from(existingPartGrid.children).forEach(ch => {
+        if (ch !== existingPartSlider) ch.remove();
+      });
+      existingPartGrid.insertAdjacentHTML("beforeend", partHtml);
+    } else {
+      box.innerHTML = fullHtml;
+    }
     box.querySelectorAll(".term-btn[data-sem]").forEach(btn => {
       btn.addEventListener("click", () => {
         const nextSem = btn.dataset.sem;
@@ -3976,7 +3987,11 @@ function renderSubjects() {
     const sc = visSubj.filter(it => state.records[it.id]).length;
     html += mkBtn(s.id, s.icon, s.name, visSubj.length, sc);
   });
-  el.innerHTML = html;
+  const existingSlider = el.querySelector(":scope > .lg-glass-slider");
+  Array.from(el.children).forEach(ch => {
+    if (ch !== existingSlider) ch.remove();
+  });
+  el.insertAdjacentHTML("beforeend", html);
 
   el.querySelectorAll(".subj-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -4000,7 +4015,6 @@ function renderSubjects() {
       renderAll();
     });
   });
-  if (typeof window.syncGlassSliders === "function") window.syncGlassSliders(true);
 }
 function renderUnitDropdown() {
   const sel = document.getElementById("unit-select");
