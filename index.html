@@ -10452,7 +10452,7 @@ function initLiveChat() {
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">🚫 밴</button>` : ""}` : ""}
+                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">밴</button>` : ""}<button type="button" data-admin-hide-uid="${escHtml(u.user_id)}" data-admin-hide-name="${escHtml(u.real_name)}" class="btn-presence-admin-hide px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-extrabold whitespace-nowrap transition">숨김</button>` : ""}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap">${statusTxt}</span>
               </div>
             </div>`;
@@ -10471,6 +10471,13 @@ function initLiveChat() {
             }
           });
         });
+        listEl.querySelectorAll(".btn-presence-admin-hide").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (typeof window.openAdminQuickHidePresence === "function") {
+              window.openAdminQuickHidePresence(b.dataset.adminHideUid, b.dataset.adminHideName);
+            }
+          });
+        });
       }
     }
   }
@@ -10481,10 +10488,26 @@ function initLiveChat() {
     }
   }
 
+  function isMyPresenceHidden() {
+    return !!(typeof sbSession !== "undefined" && sbSession?.user?.user_metadata?.cau_hide_presence);
+  }
+
   function trackMyPresence(force) {
     if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return;
     const eligible = getEligibleUser();
     if (!eligible) return;
+    if (isMyPresenceHidden()) {
+      if (lastTrackedPayloadStr !== "__HIDDEN__") {
+        lastTrackedPayloadStr = "__HIDDEN__";
+        sendWs({
+          topic: "realtime:cau_archive_presence",
+          event: "presence",
+          payload: { type: "presence", event: "untrack" },
+          ref: String(refCounter++)
+        });
+      }
+      return;
+    }
     const payload = {
       user_id: eligible.userId,
       real_name: eligible.realName,
@@ -10869,6 +10892,7 @@ create or replace function public.admin_list_users()
 returns table (
   id uuid, email text, full_name text,
   name_locked boolean, is_banned boolean, ban_reason text,
+  hide_presence boolean,
   created_at timestamptz, last_sign_in_at timestamptz
 )
 language plpgsql security definer set search_path = public, auth as $$
@@ -10884,6 +10908,7 @@ begin
     coalesce((u.raw_user_meta_data ->> 'name_locked')::boolean, false) as name_locked,
     (coalesce((u.raw_user_meta_data ->> 'cau_banned')::boolean, false) or (u.banned_until is not null and u.banned_until > now())) as is_banned,
     coalesce(u.raw_user_meta_data ->> 'cau_ban_reason', '')::text as ban_reason,
+    coalesce((u.raw_user_meta_data ->> 'cau_hide_presence')::boolean, false) as hide_presence,
     u.created_at,
     u.last_sign_in_at
   from auth.users u
@@ -10995,8 +11020,24 @@ end; $$;
 
 revoke all on function public.admin_set_user_ban(uuid, boolean, text) from public;
 grant execute on function public.admin_set_user_ban(uuid, boolean, text) to authenticated;
+create or replace function public.admin_set_hide_presence(target_user_id uuid, hide_presence boolean)
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
+    raise exception '권한이 없습니다 (관리자 전용)';
+  end if;
+  update auth.users
+  set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('cau_hide_presence', coalesce(hide_presence, false)),
+      updated_at = now()
+  where id = target_user_id;
+  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
+  return jsonb_build_object('ok', true, 'user_id', target_user_id, 'hide_presence', coalesce(hide_presence, false));
+end; $$;
+
 revoke all on function public.admin_delete_user(uuid) from public;
 grant execute on function public.admin_delete_user(uuid) to authenticated;
+revoke all on function public.admin_set_hide_presence(uuid, boolean) from public;
+grant execute on function public.admin_set_hide_presence(uuid, boolean) to authenticated;
 notify pgrst, 'reload schema';`;
 
   function isCauAdmin() {
@@ -11062,6 +11103,11 @@ notify pgrst, 'reload schema';`;
       meta.name_locked = !!payload.name_locked;
       sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
       sbSaveSession(sbSession);
+    } else if (payload.type === "hide_presence") {
+      meta.cau_hide_presence = !!payload.hide_presence;
+      sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
+      sbSaveSession(sbSession);
+      if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
     } else if (payload.type === "delete") {
       if (typeof window.__cauDisconnectPresence === "function") window.__cauDisconnectPresence();
       if (typeof stopChatPolling === "function") stopChatPolling();
@@ -11142,13 +11188,18 @@ notify pgrst, 'reload schema';`;
         ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">🔒 실명 고정</span>`
         : "";
       const banBadge = u.is_banned
-        ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">🚫 밴됨</span>`
+        ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold">밴됨</span>`
         : "";
+      const hideBadge = u.hide_presence
+        ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-extrabold">활동중 숨김</span>`
+        : "";
+      const hideBtn = `<button type="button" data-hide-uid="${safeEsc(u.id)}" data-hide-name="${safeEsc(u.full_name || u.email)}" data-hide-next="${u.hide_presence ? "0" : "1"}" class="btn-admin-toggle-hide px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.hide_presence ? "bg-slate-700 border-slate-800 text-white hover:bg-slate-800" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"}">${u.hide_presence ? "숨김 해제" : "활동중 숨김"}</button>`;
 
       const actionControls = isSelfAdmin
-        ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">관리자</span>`
-        : `<div class="flex items-center gap-1 shrink-0">
-            <button type="button" data-lock-uid="${safeEsc(u.id)}" data-lock-next="${u.name_locked ? "0" : "1"}" class="btn-admin-toggle-lock px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.name_locked ? "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"}">${u.name_locked ? "🔓 잠금해제" : "🔒 잠금"}</button>
+        ? `<div class="flex items-center gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">관리자</span>${hideBtn}</div>`
+        : `<div class="flex items-center gap-1 flex-wrap justify-end shrink-0">
+            ${hideBtn}
+            <button type="button" data-lock-uid="${safeEsc(u.id)}" data-lock-next="${u.name_locked ? "0" : "1"}" class="btn-admin-toggle-lock px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.name_locked ? "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"}">${u.name_locked ? "잠금해제" : "잠금"}</button>
             <button type="button" data-ban-uid="${safeEsc(u.id)}" data-ban-name="${safeEsc(u.full_name || u.email)}" data-ban-next="${u.is_banned ? "0" : "1"}" class="btn-admin-toggle-ban px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.is_banned ? "bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700" : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"}">${u.is_banned ? "밴 해제" : "밴"}</button>
             <button type="button" data-del-uid="${safeEsc(u.id)}" data-del-name="${safeEsc(u.full_name || u.email)}" data-del-email="${safeEsc(u.email || "")}" class="btn-admin-delete-user px-2 py-1 rounded-lg border border-slate-800 bg-slate-900 hover:bg-rose-700 hover:border-rose-700 text-white text-[10px] font-extrabold whitespace-nowrap transition">파기</button>
           </div>`;
@@ -11161,6 +11212,7 @@ notify pgrst, 'reload schema';`;
                 ${nameBadge}
                 ${lockBadge}
                 ${banBadge}
+                ${hideBadge}
                 <span class="text-[11px] text-slate-500 truncate">${safeEsc(u.email || "")}</span>
               </div>
               <div class="text-[10px] text-slate-400 mt-0.5">최근 로그인: ${fmtDateShort(u.last_sign_in_at)}${u.is_banned && u.ban_reason ? ` · 사유: ${safeEsc(u.ban_reason)}` : ""}</div>
@@ -11188,6 +11240,17 @@ notify pgrst, 'reload schema';`;
         if (btn) { btn.disabled = true; btn.textContent = "변경 중..."; }
         await executeAdminRename(uid, newName);
         if (btn) { btn.disabled = false; btn.textContent = "실명 변경·고정"; }
+      });
+    });
+
+    listEl.querySelectorAll(".btn-admin-toggle-hide").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.hideUid;
+        const name = btn.dataset.hideName;
+        const nextHide = btn.dataset.hideNext === "1";
+        btn.disabled = true;
+        await executeAdminHidePresence(uid, nextHide, name);
+        btn.disabled = false;
       });
     });
 
@@ -11409,6 +11472,58 @@ notify pgrst, 'reload schema';`;
       return false;
     }
   }
+
+  async function executeAdminHidePresence(targetUid, hidePresence, name) {
+    if (!isCauAdmin()) return false;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return false;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_set_hide_presence`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: JSON.stringify({ target_user_id: targetUid, hide_presence: !!hidePresence })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        if (res.status === 404 || errTxt.includes("PGRST202") || errTxt.includes("admin_set_hide_presence")) {
+          showAdminSqlUpgradeBanner();
+          return false;
+        }
+        setAdminBanner("활동중 숨김 설정에 실패했습니다: " + errTxt.slice(0, 140), "error");
+        return false;
+      }
+      if (targetUid === sess.user.id) {
+        sess.user = Object.assign({}, sess.user, {
+          user_metadata: Object.assign({}, sess.user.user_metadata, { cau_hide_presence: !!hidePresence })
+        });
+        sbSaveSession(sess);
+        if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
+      } else if (typeof window.__cauSendAdminBroadcast === "function") {
+        window.__cauSendAdminBroadcast({
+          type: "hide_presence",
+          target_user_id: targetUid,
+          hide_presence: !!hidePresence
+        });
+      }
+      adminUsersCache = adminUsersCache.map((u) => u.id === targetUid ? Object.assign({}, u, { hide_presence: !!hidePresence }) : u);
+      renderAdminUsersList();
+      const msg = hidePresence
+        ? `'${name || "해당"}' 계정을 활동중 목록에서 숨겼습니다.`
+        : `'${name || "해당"}' 계정의 활동중 숨김을 해제했습니다.`;
+      setAdminBanner(msg, "ok");
+      if (typeof showToast === "function") showToast(msg);
+      return true;
+    } catch (e) {
+      setAdminBanner("네트워크 오류로 처리하지 못했습니다.", "error");
+      return false;
+    }
+  }
+
+  window.openAdminQuickHidePresence = async function(targetUid, currentName) {
+    if (!isCauAdmin()) return;
+    if (!window.confirm(`'${currentName}' 계정이 활동중 목록에 표시되지 않도록 숨기시겠습니까?`)) return;
+    await executeAdminHidePresence(targetUid, true, currentName);
+  };
 
   function openAdminRealNameModal() {
     if (!isCauAdmin()) return;
