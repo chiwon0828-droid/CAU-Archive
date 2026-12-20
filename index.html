@@ -2279,19 +2279,34 @@ html.dark .mob-filter-chip {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 22% 18%, rgba(99, 102, 241, 0.22), transparent 46%),
-              radial-gradient(circle at 80% 78%, rgba(20, 184, 166, 0.20), transparent 48%),
-              linear-gradient(145deg, rgba(244, 247, 255, 0.96) 0%, rgba(235, 241, 255, 0.94) 100%);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.48s ease;
+  background:
+    radial-gradient(ellipse 68% 58% at 18% 16%, rgba(99, 102, 241, 0.16), transparent 62%),
+    radial-gradient(ellipse 62% 54% at 84% 82%, rgba(14, 165, 233, 0.13), transparent 60%),
+    radial-gradient(ellipse 46% 40% at 76% 18%, rgba(217, 119, 6, 0.08), transparent 58%),
+    linear-gradient(155deg, #f8faff 0%, #eef2ff 52%, #e8eefc 100%);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.56s ease;
   cursor: pointer;
   overflow: hidden;
 }
 html.dark #cau-splash-overlay {
-  background: radial-gradient(circle at 22% 18%, rgba(99, 102, 241, 0.28), transparent 46%),
-              radial-gradient(circle at 80% 78%, rgba(45, 212, 191, 0.18), transparent 48%),
-              linear-gradient(145deg, rgba(7, 13, 28, 0.97) 0%, rgba(13, 22, 44, 0.95) 100%);
+  background:
+    radial-gradient(ellipse 68% 58% at 20% 18%, rgba(99, 102, 241, 0.24), transparent 62%),
+    radial-gradient(ellipse 62% 54% at 82% 80%, rgba(45, 212, 191, 0.14), transparent 60%),
+    radial-gradient(ellipse 42% 38% at 74% 18%, rgba(251, 191, 36, 0.09), transparent 58%),
+    linear-gradient(155deg, #050914 0%, #0b1327 52%, #070d1c 100%);
+}
+#cau-splash-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.55), transparent 72%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.55), transparent 72%);
+  pointer-events: none;
 }
 #cau-splash-overlay.is-leaving {
   opacity: 0;
@@ -2299,28 +2314,34 @@ html.dark #cau-splash-overlay {
   pointer-events: none;
 }
 #cau-splash-overlay.is-leaving .cau-splash-stage {
-  transform: scale(1.06) translateY(-6px);
+  transform: scale(1.045) translateY(-8px);
   opacity: 0;
-  filter: blur(6px);
+  filter: blur(8px);
 }
 .cau-splash-orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(56px);
-  opacity: 0.55;
+  filter: blur(68px);
+  opacity: 0.5;
   pointer-events: none;
-  animation: cauSplashOrbFloat 4s ease-in-out infinite alternate;
+  animation: cauSplashOrbFloat 5.2s ease-in-out infinite alternate;
 }
 .cau-splash-orb-1 {
-  width: 260px; height: 260px;
-  top: 12%; left: 18%;
-  background: rgba(99, 102, 241, 0.36);
+  width: 320px; height: 320px;
+  top: 8%; left: 14%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.42), rgba(139, 92, 246, 0.08));
 }
 .cau-splash-orb-2 {
-  width: 240px; height: 240px;
-  bottom: 14%; right: 18%;
-  background: rgba(20, 184, 166, 0.30);
-  animation-delay: -1.4s;
+  width: 280px; height: 280px;
+  bottom: 10%; right: 14%;
+  background: radial-gradient(circle, rgba(20, 184, 166, 0.34), rgba(56, 189, 248, 0.06));
+  animation-delay: -1.8s;
+}
+.cau-splash-orb-3 {
+  width: 210px; height: 210px;
+  top: 22%; right: 20%;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.02));
+  animation-delay: -3.1s;
 }
 .cau-splash-stage {
   position: relative;
@@ -2329,33 +2350,90 @@ html.dark #cau-splash-overlay {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 2rem 2.25rem;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.42s ease, filter 0.42s ease;
+  padding: 2.35rem 2.75rem 2.15rem;
+  min-width: min(336px, calc(100vw - 2.5rem));
+  border-radius: 32px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 250, 255, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 32px 72px -20px rgba(30, 41, 59, 0.16),
+    0 12px 28px -12px rgba(79, 70, 229, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  opacity: 0;
+  transform: translateY(16px) scale(0.96);
+  animation: cauSplashStageIn 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.02s forwards;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.46s ease, filter 0.46s ease;
+}
+html.dark .cau-splash-stage {
+  background: linear-gradient(155deg, rgba(17, 25, 48, 0.78) 0%, rgba(10, 16, 34, 0.64) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 36px 80px -18px rgba(0, 0, 0, 0.72),
+    0 0 42px -10px rgba(99, 102, 241, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.cau-splash-emblem {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cau-splash-pulse-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 30px;
+  border: 1.5px solid rgba(99, 102, 241, 0.45);
+  opacity: 0;
+  animation: cauSplashPulseRing 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.24s forwards;
+  pointer-events: none;
+}
+html.dark .cau-splash-pulse-ring {
+  border-color: rgba(165, 180, 252, 0.48);
+}
+.cau-splash-halo {
+  position: absolute;
+  inset: -3px;
+  border-radius: 28px;
+  padding: 2px;
+  background: conic-gradient(from 0deg, rgba(99, 102, 241, 0.85), rgba(245, 158, 11, 0.65), rgba(20, 184, 166, 0.75), rgba(139, 92, 246, 0.85), rgba(99, 102, 241, 0.85));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  animation: cauSplashFadeIn 0.55s ease 0.18s forwards, cauSplashHaloSpin 5.5s linear infinite;
+  pointer-events: none;
 }
 .cau-splash-icon-wrap {
   position: relative;
-  width: 86px;
-  height: 86px;
-  border-radius: 24px;
+  width: 88px;
+  height: 88px;
+  border-radius: 25px;
   padding: 3px;
-  background: linear-gradient(140deg, rgba(255,255,255,0.95), rgba(129,140,248,0.45), rgba(45,212,191,0.5));
-  box-shadow: 0 20px 44px -10px rgba(79, 70, 229, 0.38), 0 0 0 1px rgba(255,255,255,0.65) inset;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(199, 210, 254, 0.55), rgba(153, 246, 228, 0.48));
+  box-shadow:
+    0 22px 44px -12px rgba(67, 56, 202, 0.36),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   opacity: 0;
-  transform: scale(0.72) translateY(18px);
-  animation: cauSplashIconIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.04s forwards;
+  transform: scale(0.76) translateY(14px);
+  animation: cauSplashIconIn 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
   overflow: hidden;
 }
 html.dark .cau-splash-icon-wrap {
-  background: linear-gradient(140deg, rgba(165,180,252,0.55), rgba(99,102,241,0.35), rgba(45,212,191,0.45));
-  box-shadow: 0 22px 48px -10px rgba(0, 0, 0, 0.65), 0 0 30px rgba(99, 102, 241, 0.35);
+  background: linear-gradient(145deg, rgba(199, 210, 254, 0.45), rgba(99, 102, 241, 0.32), rgba(45, 212, 191, 0.38));
+  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.72), 0 0 28px rgba(99, 102, 241, 0.32);
 }
 .cau-splash-icon-inner {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 21px;
+  border-radius: 22px;
   overflow: hidden;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #14b8a6 100%);
+  background: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #0d9488 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2374,48 +2452,70 @@ html.dark .cau-splash-icon-wrap {
 }
 .cau-splash-shine {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.65) 48%, transparent 72%);
-  transform: translateX(-140%);
-  animation: cauSplashShine 0.9s cubic-bezier(0.4, 0, 0.2, 1) 0.32s forwards;
+  inset: -10%;
+  background: linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, 0.72) 50%, transparent 72%);
+  transform: translateX(-150%);
+  animation: cauSplashShine 1.05s cubic-bezier(0.4, 0, 0.2, 1) 0.34s forwards;
   pointer-events: none;
 }
+.cau-splash-eyebrow {
+  margin-top: 1.25rem;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #6366f1;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: cauSplashTextIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+}
+html.dark .cau-splash-eyebrow {
+  color: #a5b4fc;
+}
 .cau-splash-title-row {
-  margin-top: 1.15rem;
+  margin-top: 0.38rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(12px);
   filter: blur(6px);
-  animation: cauSplashTextIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+  animation: cauSplashTextIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.30s forwards;
 }
 .cau-splash-title {
-  font-size: 1.55rem;
+  font-size: 1.72rem;
   font-weight: 900;
-  letter-spacing: -0.03em;
-  color: #0f172a;
+  letter-spacing: -0.035em;
+  background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #4f46e5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 html.dark .cau-splash-title {
-  color: #f8fafc;
+  background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 55%, #a5b4fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .cau-splash-ver {
-  padding: 0.16rem 0.52rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: 0.01em;
-  color: #4338ca;
-  background: rgba(99, 102, 241, 0.13);
-  border: 1px solid rgba(99, 102, 241, 0.28);
+  letter-spacing: 0.04em;
+  color: #3730a3;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(224, 231, 255, 0.85));
+  border: 1px solid rgba(99, 102, 241, 0.32);
+  box-shadow: 0 2px 10px -2px rgba(79, 70, 229, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 html.dark .cau-splash-ver {
-  color: #c7d2fe;
-  background: rgba(99, 102, 241, 0.24);
-  border-color: rgba(165, 180, 252, 0.35);
+  color: #e0e7ff;
+  background: linear-gradient(135deg, rgba(79, 70, 229, 0.38), rgba(124, 58, 237, 0.28));
+  border-color: rgba(165, 180, 252, 0.38);
+  box-shadow: 0 2px 12px -2px rgba(99, 102, 241, 0.4);
 }
 .cau-splash-sub {
-  margin-top: 0.35rem;
+  margin-top: 0.42rem;
   font-size: 12.5px;
   font-weight: 600;
   color: #475569;
@@ -2423,47 +2523,76 @@ html.dark .cau-splash-ver {
   opacity: 0;
   transform: translateY(10px);
   filter: blur(4px);
-  animation: cauSplashTextIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
+  animation: cauSplashTextIn 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.42s forwards;
 }
 html.dark .cau-splash-sub {
   color: #94a3b8;
 }
 .cau-splash-bar-track {
-  margin-top: 1.25rem;
-  width: 148px;
-  height: 4px;
+  position: relative;
+  margin-top: 1.45rem;
+  width: 176px;
+  height: 3px;
   border-radius: 9999px;
-  background: rgba(148, 163, 184, 0.26);
-  overflow: hidden;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: visible;
   opacity: 0;
-  animation: cauSplashFadeIn 0.35s ease 0.35s forwards;
+  animation: cauSplashFadeIn 0.38s ease 0.44s forwards;
+}
+html.dark .cau-splash-bar-track {
+  background: rgba(148, 163, 184, 0.16);
 }
 .cau-splash-bar-fill {
+  position: relative;
   width: 100%;
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 52%, #14b8a6 100%);
+  background: linear-gradient(90deg, #4f46e5 0%, #8b5cf6 52%, #14b8a6 100%);
   transform-origin: left center;
   transform: scaleX(0);
-  animation: cauSplashBar 0.85s cubic-bezier(0.4, 0, 0.2, 1) 0.36s forwards;
+  animation: cauSplashBar 1.02s cubic-bezier(0.32, 0, 0.18, 1) 0.46s forwards;
+}
+.cau-splash-bar-fill::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 10px 2px rgba(99, 102, 241, 0.85), 0 0 4px rgba(20, 184, 166, 0.9);
+  transform: translateY(-50%);
 }
 body.cau-app-entering header.app-header,
 body.cau-app-entering main {
-  animation: cauAppReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: cauAppReveal 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 body.cau-app-entering main {
   animation-delay: 0.06s;
 }
+@keyframes cauSplashStageIn {
+  0% { opacity: 0; transform: translateY(16px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
 @keyframes cauSplashIconIn {
-  0% { opacity: 0; transform: scale(0.72) translateY(18px); }
+  0% { opacity: 0; transform: scale(0.76) translateY(14px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
 }
+@keyframes cauSplashPulseRing {
+  0% { opacity: 0.7; transform: scale(0.92); }
+  100% { opacity: 0; transform: scale(1.34); }
+}
+@keyframes cauSplashHaloSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
 @keyframes cauSplashShine {
-  0% { transform: translateX(-140%); }
-  100% { transform: translateX(140%); }
+  0% { transform: translateX(-150%); }
+  100% { transform: translateX(150%); }
 }
 @keyframes cauSplashTextIn {
-  0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
+  0% { opacity: 0; transform: translateY(12px); filter: blur(6px); }
   100% { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 @keyframes cauSplashFadeIn {
@@ -2471,20 +2600,20 @@ body.cau-app-entering main {
   to { opacity: 1; }
 }
 @keyframes cauSplashBar {
-  0% { transform: scaleX(0.05); }
-  65% { transform: scaleX(0.78); }
+  0% { transform: scaleX(0.04); }
+  62% { transform: scaleX(0.78); }
   100% { transform: scaleX(1); }
 }
 @keyframes cauSplashOrbFloat {
   0% { transform: translate3d(0, 0, 0) scale(1); }
-  100% { transform: translate3d(16px, -12px, 0) scale(1.08); }
+  100% { transform: translate3d(18px, -14px, 0) scale(1.09); }
 }
 @keyframes cauAppReveal {
   0% { opacity: 0; transform: translateY(10px); }
   100% { opacity: 1; transform: translateY(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #cau-splash-overlay, .cau-splash-stage, .cau-splash-icon-wrap, .cau-splash-title-row, .cau-splash-sub, .cau-splash-bar-fill, body.cau-app-entering header.app-header, body.cau-app-entering main {
+  #cau-splash-overlay, .cau-splash-stage, .cau-splash-halo, .cau-splash-pulse-ring, .cau-splash-icon-wrap, .cau-splash-eyebrow, .cau-splash-title-row, .cau-splash-sub, .cau-splash-bar-fill, body.cau-app-entering header.app-header, body.cau-app-entering main {
     animation: none !important;
     transition-duration: 0.15s !important;
     opacity: 1 !important;
@@ -3027,16 +3156,22 @@ body.cau-app-entering main {
 <div id="cau-splash-overlay" role="status" aria-label="CAU Archive 시작 중" title="클릭하면 바로 시작합니다">
   <div class="cau-splash-orb cau-splash-orb-1" aria-hidden="true"></div>
   <div class="cau-splash-orb cau-splash-orb-2" aria-hidden="true"></div>
+  <div class="cau-splash-orb cau-splash-orb-3" aria-hidden="true"></div>
   <div class="cau-splash-stage">
-    <div class="cau-splash-icon-wrap">
-      <div class="cau-splash-icon-inner" id="cau-splash-icon-box">
-        <span class="cau-splash-icon-fallback">CAU</span>
+    <div class="cau-splash-emblem">
+      <div class="cau-splash-pulse-ring" aria-hidden="true"></div>
+      <div class="cau-splash-halo" aria-hidden="true"></div>
+      <div class="cau-splash-icon-wrap">
+        <div class="cau-splash-icon-inner" id="cau-splash-icon-box">
+          <span class="cau-splash-icon-fallback">CAU</span>
+        </div>
+        <div class="cau-splash-shine" aria-hidden="true"></div>
       </div>
-      <div class="cau-splash-shine" aria-hidden="true"></div>
     </div>
+    <div class="cau-splash-eyebrow">CAU COLLEGE OF MEDICINE</div>
     <div class="cau-splash-title-row">
       <span class="cau-splash-title">CAU Archive</span>
-      <span class="cau-splash-ver">v.40</span>
+      <span class="cau-splash-ver">v.50</span>
     </div>
     <p class="cau-splash-sub">중앙대학교 의과대학 기출 · N제 학습센터</p>
     <div class="cau-splash-bar-track" aria-hidden="true">
@@ -3069,20 +3204,20 @@ body.cau-app-entering main {
     overlay.classList.add("is-leaving");
     setTimeout(() => {
       overlay.remove();
-      setTimeout(() => document.body.classList.remove("cau-app-entering"), 650);
-    }, 520);
+      setTimeout(() => document.body.classList.remove("cau-app-entering"), 680);
+    }, 560);
   };
 
   overlay.addEventListener("click", dismiss, { once: true });
 
   const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const duration = reduced ? 160 : 1220;
+  const duration = reduced ? 160 : 1520;
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => setTimeout(dismiss, duration), { once: true });
   } else {
     setTimeout(dismiss, duration);
   }
-  setTimeout(dismiss, 2400);
+  setTimeout(dismiss, 2600);
 })();
 </script>
 <!-- CAU_SPLASH_END -->
@@ -6967,7 +7102,22 @@ document.addEventListener("DOMContentLoaded", () => {
     <div id="notice-panel-updates" class="hidden flex-1 min-h-0 p-5 overflow-y-auto overscroll-contain space-y-3.5 text-xs sm:text-sm text-slate-700" style="max-height:62vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
       <div class="p-3.5 rounded-xl bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-200">
         <div class="flex items-center justify-between gap-2 mb-1.5">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v.40 · 최신</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0">v.50 · 최신</span>
+          <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-21</span>
+        </div>
+        <h4 class="font-bold text-slate-900 mb-1">60초 실시간 미니게임 · 채팅 읽음 숫자 · 약물오남용 기출 97제 &amp; N제 260제 개편 · UX/안정성 대폭 개선</h4>
+        <ul class="list-disc pl-4 space-y-1 text-xs text-slate-700">
+          <li><strong>60초 타임어택 실시간 미니게임 신규 탑재</strong>: 관리자가 과목·기출/N제·문제를 출제해 시작하면 전체 접속자에게 공지와 함께 1분 카운트다운 퀴즈가 열리며, 종료 후 정답·해설과 최단시간 정답자 순위표(🥇🥈🥉)가 공개됩니다.</li>
+          <li><strong>실시간 채팅 읽음 표시(카카오톡 스타일)</strong>: 채팅 말풍선 옆에 안 읽은 인원 숫자가 실시간으로 표시되고, 다른 학우가 메시지를 읽을 때마다 숫자가 1씩 줄어듭니다.</li>
+          <li><strong>약물오남용 기출 97제 확장 · 전 문항 근거 검증 &amp; 강의록 페이지순 재배치 (웹앱 + PDF)</strong>: 17·19·21학번 기말 기출 중 현행 9~14주차 강의록 근거가 확인된 23문항을 선별 복원해 97제로 확충하고, 단원별 강의록 페이지 순서로 재배치했습니다.</li>
+          <li><strong>약물오남용 실전 N제 260제 비중복 전면 개편 (웹앱 + PDF)</strong>: 기출 97제와 정답이 겹치던 문항을 전량 비중복 문항으로 교체하고 고수율 신규 문항 20제를 보강해 260제(물음표형 단답 포함 · 슬라이드 페이지순)로 완성했습니다.</li>
+          <li><strong>주관식 입력창 자동 포커스 &amp; <code>Enter</code> 연속 풀이</strong>: 주관식·다중 빈칸 문항으로 넘어가면 마우스 클릭 없이 바로 입력·채점할 수 있고, 채점 후 <code>Enter</code> 키로 다음 문항으로 즉시 이동합니다.</li>
+          <li><strong>실시간 <code>활동중</code> 동기화 안정화 · 로그인 보안 강화 · UI 버그 수정</strong>: 멀티탭·새로고침·모바일 절전 복귀 시 활동중 접속자가 누락되던 문제와 과목 목록 스크롤·드롭다운 겹침 버그를 수정하고, 로그인 필수 게이트 및 계정 보안 정책을 강화했습니다.</li>
+        </ul>
+      </div>
+      <div class="p-3.5 rounded-xl bg-white/80 border border-slate-200">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[11px] font-extrabold whitespace-nowrap shrink-0">v.40</span>
           <span class="text-[11px] font-semibold text-slate-500 whitespace-nowrap">2026-12-19</span>
         </div>
         <h4 class="font-bold text-slate-900 mb-1">전 과목 교수별 출제 분석 · 타교수 기출 구분(웹앱+PDF 21종) · 의학영어 142제 분리 · UX 개선</h4>
@@ -9601,6 +9751,11 @@ let chatBgTimer = null;
 let chatLastSeenIso = "";
 let chatUnreadCount = 0;
 let chatLastSentAt = 0;
+let chatReadReceipts = {}; // user_id -> ISO timestamp
+let chatTotalMembers = 0;
+let chatLastMemberCountAt = 0;
+let chatReceiptsTableMissing = false;
+let chatLastMarkedReadIso = "";
 
 function validateRealName(name) {
   const trimmed = (name || "").trim();
@@ -9682,6 +9837,129 @@ function fmtChatTime(isoStr) {
   }
 }
 
+function getChatMessageUnreadCount(m) {
+  if (!m || !m.created_at) return 0;
+  const msgTs = Date.parse(m.created_at);
+  if (isNaN(msgTs)) return 0;
+
+  const readers = new Set();
+  if (m.user_id) readers.add(m.user_id);
+  const myUid = sbSession?.user?.id || "";
+  if (chatDrawerOpen && myUid) readers.add(myUid);
+
+  Object.keys(chatReadReceipts).forEach((uid) => {
+    const readTs = Date.parse(chatReadReceipts[uid]);
+    if (!isNaN(readTs) && readTs >= msgTs) {
+      readers.add(uid);
+    }
+  });
+
+  const presenceIds = (typeof window.__cauGetPresenceUserIds === "function")
+    ? window.__cauGetPresenceUserIds()
+    : [];
+  const knownUsers = new Set(Object.keys(chatReadReceipts));
+  presenceIds.forEach((uid) => { if (uid) knownUsers.add(uid); });
+  chatMessages.forEach((x) => { if (x.user_id) knownUsers.add(x.user_id); });
+  if (myUid) knownUsers.add(myUid);
+
+  const total = chatTotalMembers > 0
+    ? Math.max(chatTotalMembers, readers.size)
+    : Math.max(knownUsers.size, readers.size);
+
+  return Math.max(0, total - readers.size);
+}
+
+async function fetchChatReadReceiptsAndMembers(sess) {
+  if (!sess || !sess.access_token) return false;
+  let changed = false;
+
+  // Fetch member count at most once every 60s
+  if (!chatReceiptsTableMissing && (Date.now() - chatLastMemberCountAt > 60000 || chatTotalMembers === 0)) {
+    chatLastMemberCountAt = Date.now();
+    try {
+      const mRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_chat_member_count`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: "{}"
+      });
+      if (mRes.ok) {
+        const cnt = await mRes.json();
+        if (typeof cnt === "number" && cnt > 0 && cnt !== chatTotalMembers) {
+          chatTotalMembers = cnt;
+          changed = true;
+        }
+      }
+    } catch (_) {}
+  }
+
+  // Fetch read receipts table
+  if (!chatReceiptsTableMissing) {
+    try {
+      const rRes = await fetch(`${SUPABASE_URL}/rest/v1/chat_read_receipts?select=user_id,last_read_at`, {
+        method: "GET",
+        headers: sbHeaders(sess.access_token)
+      });
+      if (rRes.ok) {
+        const rows = await rRes.json();
+        if (Array.isArray(rows)) {
+          const prevSig = JSON.stringify(chatReadReceipts);
+          rows.forEach((r) => {
+            if (!r || !r.user_id || !r.last_read_at) return;
+            const prevTs = Date.parse(chatReadReceipts[r.user_id] || 0) || 0;
+            const nextTs = Date.parse(r.last_read_at) || 0;
+            if (nextTs >= prevTs) chatReadReceipts[r.user_id] = r.last_read_at;
+          });
+          if (JSON.stringify(chatReadReceipts) !== prevSig) changed = true;
+        }
+      } else if (rRes.status === 404) {
+        chatReceiptsTableMissing = true;
+      }
+    } catch (_) {}
+  }
+  return changed;
+}
+
+async function markChatReadNow(targetIso) {
+  const sess = await sbEnsureValidSession();
+  if (!sess || !sess.user) return;
+  const uid = sess.user.id;
+  const nowIso = new Date().toISOString();
+  const effectiveIso = (targetIso && Date.parse(targetIso) > Date.parse(nowIso)) ? targetIso : nowIso;
+
+  const prevTs = Date.parse(chatReadReceipts[uid] || 0) || 0;
+  const effTs = Date.parse(effectiveIso) || Date.now();
+  const lastMarkedTs = Date.parse(chatLastMarkedReadIso || 0) || 0;
+  if (effTs <= prevTs && (Date.now() - lastMarkedTs < 3000)) return;
+
+  chatReadReceipts[uid] = effectiveIso;
+  chatLastMarkedReadIso = effectiveIso;
+
+  if (typeof window.__cauSendChatReadBroadcast === "function") {
+    window.__cauSendChatReadBroadcast({ user_id: uid, last_read_at: effectiveIso });
+  }
+
+  if (!chatReceiptsTableMissing) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/chat_read_receipts?on_conflict=user_id`, {
+        method: "POST",
+        headers: Object.assign(sbHeaders(sess.access_token), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+        body: JSON.stringify({ user_id: uid, last_read_at: effectiveIso })
+      });
+      if (res.status === 404) chatReceiptsTableMissing = true;
+    } catch (_) {}
+  }
+}
+
+window.__cauHandleChatReadBroadcast = function(payload) {
+  if (!payload || !payload.user_id || !payload.last_read_at) return;
+  const prevTs = Date.parse(chatReadReceipts[payload.user_id] || 0) || 0;
+  const nextTs = Date.parse(payload.last_read_at) || 0;
+  if (nextTs > prevTs) {
+    chatReadReceipts[payload.user_id] = payload.last_read_at;
+    if (chatDrawerOpen) renderChatMessages(false);
+  }
+};
+
 function renderChatMessages(autoScroll) {
   const box = document.getElementById("live-chat-messages");
   if (!box) return;
@@ -9698,6 +9976,10 @@ function renderChatMessages(autoScroll) {
     const safeName = escHtml(m.sender_name || "회원");
     const safeMsg = escHtml(m.message || "").replace(/\n/g, "<br>");
     const tm = fmtChatTime(m.created_at);
+    const unread = getChatMessageUnreadCount(m);
+    const unreadHtml = unread > 0
+      ? `<span class="chat-unread-num text-[10px] font-extrabold text-amber-500 dark:text-amber-400 leading-none pb-0.5 tabular-nums select-none shrink-0" title="${unread}명 안 읽음">${unread}</span>`
+      : "";
     if (isMe) {
       return `
         <div class="flex flex-col items-end gap-0.5">
@@ -9706,7 +9988,10 @@ function renderChatMessages(autoScroll) {
             <span>${tm}</span>
             <span class="font-bold text-indigo-600 dark:text-indigo-300">${safeName}</span>
           </div>
-          <div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tr-sm bg-indigo-600 text-white leading-relaxed break-words shadow-sm">${safeMsg}</div>
+          <div class="flex items-end justify-end gap-1.5 max-w-full">
+            ${unreadHtml}
+            <div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tr-sm bg-indigo-600 text-white leading-relaxed break-words shadow-sm">${safeMsg}</div>
+          </div>
         </div>`;
     }
     return `
@@ -9715,7 +10000,10 @@ function renderChatMessages(autoScroll) {
           <span class="font-extrabold text-slate-800 dark:text-slate-200">${safeName}</span>
           <span>${tm}</span>
         </div>
-        <div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tl-sm bg-white/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-white/15 text-slate-800 dark:text-slate-100 leading-relaxed break-words shadow-sm">${safeMsg}</div>
+        <div class="flex items-end justify-start gap-1.5 max-w-full">
+          <div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tl-sm bg-white/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-white/15 text-slate-800 dark:text-slate-100 leading-relaxed break-words shadow-sm">${safeMsg}</div>
+          ${unreadHtml}
+        </div>
       </div>`;
   }).join("");
 
@@ -9733,7 +10021,10 @@ async function fetchChatMessages(forceFull) {
   if (!sess || !sess.user) return;
   try {
     const url = `${SUPABASE_URL}/rest/v1/chat_messages?select=id,user_id,sender_name,message,created_at&order=created_at.desc&limit=80`;
-    const res = await fetch(url, { method: "GET", headers: sbHeaders(sess.access_token) });
+    const [res, receiptsChanged] = await Promise.all([
+      fetch(url, { method: "GET", headers: sbHeaders(sess.access_token) }),
+      chatDrawerOpen ? fetchChatReadReceiptsAndMembers(sess) : Promise.resolve(false)
+    ]);
     if (!res.ok) {
       const errTxt = await res.text();
       if (res.status === 404 || errTxt.includes("PGRST205") || errTxt.includes("chat_messages")) {
@@ -9746,7 +10037,8 @@ async function fetchChatMessages(forceFull) {
     if (!Array.isArray(rows)) return;
     rows.reverse();
 
-    const prevLastId = chatMessages.length ? chatMessages[chatMessages.length - 1].id : null;
+    const prevLen = chatMessages.length;
+    const prevLastId = prevLen ? chatMessages[prevLen - 1].id : null;
     const newLast = rows.length ? rows[rows.length - 1] : null;
     const myUid = sess.user.id;
     if (typeof window.__cauHandleIncomingChatRows === "function") {
@@ -9758,10 +10050,13 @@ async function fetchChatMessages(forceFull) {
     }
     chatMessages = rows;
     if (chatDrawerOpen) {
-      if (newLast) chatLastSeenIso = newLast.created_at;
+      if (newLast) {
+        chatLastSeenIso = newLast.created_at;
+        markChatReadNow(newLast.created_at);
+      }
       chatUnreadCount = 0;
       updateChatUnreadBadge();
-      if (forceFull || !prevLastId || (newLast && newLast.id !== prevLastId) || rows.length !== chatMessages.length) {
+      if (forceFull || receiptsChanged || !prevLastId || (newLast && newLast.id !== prevLastId) || rows.length !== prevLen) {
         renderChatMessages(forceFull || (newLast && newLast.id !== prevLastId));
       }
     }
@@ -9813,6 +10108,7 @@ async function sendChatMessage(text) {
     if (Array.isArray(inserted) && inserted[0]) {
       chatMessages.push(inserted[0]);
       chatLastSeenIso = inserted[0].created_at;
+      markChatReadNow(inserted[0].created_at);
       renderChatMessages(true);
     } else {
       await fetchChatMessages(true);
@@ -9955,8 +10251,8 @@ function initLiveChat() {
 
 <script>
 (function initCauAppNotifications() {
-  const CAU_APP_VERSION = "v.40";
-  const CAU_LATEST_UPDATE_SUMMARY = "v.40 대규모 업데이트: 전 12과목 교수별 출제 분석·타교수 기출 구분(웹앱+PDF 21종), 의학영어 기출 142제 분리·연속배치, 기출·해설 출처 표시, 번호 빠른 북마크 및 글래스·채팅 UI 개선!";
+  const CAU_APP_VERSION = "v.50";
+  const CAU_LATEST_UPDATE_SUMMARY = "v.50 대규모 업데이트: 60초 실시간 미니게임, 채팅 읽음 숫자 표시, 약물오남용 기출 97제·N제 260제 개편, 주관식 자동 포커스 및 활동중·스크롤 버그 수정!";
   const NOTIF_PREF_KEY = "cau_notif_enabled_v1";
   const NOTIF_VER_KEY = "cau_last_notified_ver_v1";
   const NOTIF_ANN_KEY = "cau_last_ann_iso_v1";
@@ -10993,6 +11289,10 @@ function initLiveChat() {
         if (typeof window.__cauHandleMinigameBroadcast === "function") {
           window.__cauHandleMinigameBroadcast(msg.payload.payload);
         }
+      } else if (msg.event === "broadcast" && msg.payload?.event === "chat_read" && msg.payload?.payload) {
+        if (typeof window.__cauHandleChatReadBroadcast === "function") {
+          window.__cauHandleChatReadBroadcast(msg.payload.payload);
+        }
       }
     };
 
@@ -11123,6 +11423,22 @@ function initLiveChat() {
       },
       ref: String(refCounter++)
     });
+  };
+  window.__cauSendChatReadBroadcast = function(readPayload) {
+    if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return false;
+    return sendWs({
+      topic: "realtime:cau_archive_presence",
+      event: "broadcast",
+      payload: {
+        type: "broadcast",
+        event: "chat_read",
+        payload: readPayload
+      },
+      ref: String(refCounter++)
+    });
+  };
+  window.__cauGetPresenceUserIds = function() {
+    return getActiveUsersArray().map(u => u.user_id).filter(Boolean);
   };
 
   function bindPresenceAndRealName() {
@@ -11465,6 +11781,28 @@ revoke all on function public.admin_delete_user(uuid) from public;
 grant execute on function public.admin_delete_user(uuid) to authenticated;
 revoke all on function public.admin_set_hide_presence(uuid, boolean) from public;
 grant execute on function public.admin_set_hide_presence(uuid, boolean) to authenticated;
+create table if not exists public.chat_read_receipts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  last_read_at timestamptz not null default now()
+);
+alter table public.chat_read_receipts enable row level security;
+drop policy if exists "read_receipts_select" on public.chat_read_receipts;
+create policy "read_receipts_select" on public.chat_read_receipts
+  for select to authenticated using (true);
+drop policy if exists "read_receipts_upsert_own" on public.chat_read_receipts;
+create policy "read_receipts_upsert_own" on public.chat_read_receipts
+  for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "read_receipts_update_own" on public.chat_read_receipts;
+create policy "read_receipts_update_own" on public.chat_read_receipts
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create or replace function public.get_chat_member_count()
+returns integer language sql security definer set search_path = public, auth as $$
+  select count(*)::integer from auth.users
+  where coalesce((raw_user_meta_data ->> 'cau_banned')::boolean, false) = false
+    and (banned_until is null or banned_until <= now());
+$$;
+revoke all on function public.get_chat_member_count() from public;
+grant execute on function public.get_chat_member_count() to authenticated;
 notify pgrst, 'reload schema';`;
 
   function isCauAdmin() {
