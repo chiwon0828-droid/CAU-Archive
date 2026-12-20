@@ -1658,9 +1658,9 @@ html.dark .bday-card {
   left: 0.75rem;
   bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px));
   z-index: 55;
-  max-width: 400px;
+  max-width: 460px;
   margin-left: auto;
-  height: min(70vh, 540px);
+  height: min(72vh, 580px);
   border-radius: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -1676,7 +1676,7 @@ html.dark .bday-card {
     left: auto;
     right: 1.5rem;
     bottom: 5.2rem;
-    width: 390px;
+    width: 450px;
   }
 }
 html.dark #live-chat-drawer {
@@ -9988,9 +9988,9 @@ function renderChatMessages(autoScroll) {
             <span>${tm}</span>
             <span class="font-bold text-indigo-600 dark:text-indigo-300">${safeName}</span>
           </div>
-          <div class="flex items-end justify-end gap-1.5 max-w-full">
+          <div class="flex items-end justify-end gap-1.5 w-full">
             ${unreadHtml}
-            <div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tr-sm bg-indigo-600 text-white leading-relaxed break-words shadow-sm">${safeMsg}</div>
+            <div class="max-w-[85%] px-3 py-2 rounded-2xl rounded-tr-sm bg-indigo-600 text-white leading-relaxed shadow-sm" style="word-break:keep-all;overflow-wrap:anywhere;">${safeMsg}</div>
           </div>
         </div>`;
     }
@@ -10000,8 +10000,8 @@ function renderChatMessages(autoScroll) {
           <span class="font-extrabold text-slate-800 dark:text-slate-200">${safeName}</span>
           <span>${tm}</span>
         </div>
-        <div class="flex items-end justify-start gap-1.5 max-w-full">
-          <div class="max-w-[82%] px-3 py-2 rounded-2xl rounded-tl-sm bg-white/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-white/15 text-slate-800 dark:text-slate-100 leading-relaxed break-words shadow-sm">${safeMsg}</div>
+        <div class="flex items-end justify-start gap-1.5 w-full">
+          <div class="max-w-[85%] px-3 py-2 rounded-2xl rounded-tl-sm bg-white/85 dark:bg-slate-800/85 border border-slate-200/80 dark:border-white/15 text-slate-800 dark:text-slate-100 leading-relaxed shadow-sm" style="word-break:keep-all;overflow-wrap:anywhere;">${safeMsg}</div>
           ${unreadHtml}
         </div>
       </div>`;
