@@ -13652,13 +13652,9 @@ notify pgrst, 'reload schema';`;
         payload.message
       );
     } else {
-      showDmNotice(
-        myUid,
-        "관리자",
-        "",
-        "💌 관리자로부터 개인 메시지가 도착했습니다",
-        payload.message
-      );
+      playDmChime();
+      openCauAdminDm(myUid, "관리자", "");
+      if (typeof showToast === "function") showToast("💌 관리자로부터 개인 메시지가 도착했습니다.");
     }
   };
 
@@ -13689,7 +13685,8 @@ notify pgrst, 'reload schema';`;
       } else if (amAdmin) {
         showDmNotice(newest.target_user_id, newest.sender_name || "회원", "", `💌 ${newest.sender_name || "회원"}님의 읽지 않은 개인챗`, newest.message);
       } else {
-        showDmNotice(myUid, "관리자", "", "💌 관리자로부터 개인 메시지가 도착했습니다", newest.message);
+        playDmChime();
+        openCauAdminDm(myUid, "관리자", "");
       }
     } catch (_) {}
   }
