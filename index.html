@@ -10838,7 +10838,7 @@ function initLiveChat() {
       <div>
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-extrabold">ADMIN</span>
-          <h3 class="text-base font-extrabold text-slate-900">회원 실명 · 밴 관리</h3>
+          <h3 class="text-base font-extrabold text-slate-900">회원 실명 · 밴 · 계정 파기</h3>
           <span id="admin-users-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">0명</span>
         </div>
         <p class="text-[11px] text-slate-500 mt-0.5">실명 변경 시 본인 수정 자동 잠금 + 기존 채팅 일괄 변경 · 밴 시 즉시 활동 차단</p>
@@ -10958,8 +10958,45 @@ revoke all on function public.admin_update_user_realname(uuid, text) from public
 grant execute on function public.admin_update_user_realname(uuid, text) to authenticated;
 revoke all on function public.admin_set_name_lock(uuid, boolean) from public;
 grant execute on function public.admin_set_name_lock(uuid, boolean) to authenticated;
+create or replace function public.admin_delete_user(target_user_id uuid)
+returns jsonb language plpgsql security definer set search_path = public, auth as $$
+declare target_email text; deleted_progress integer := 0; deleted_chats integer := 0; deleted_push integer := 0;
+begin
+  if lower(coalesce(auth.jwt() ->> 'email', '')) <> 'chiwen0828@naver.com' then
+    raise exception '권한이 없습니다 (관리자 전용)';
+  end if;
+  select lower(coalesce(email, '')) into target_email from auth.users where id = target_user_id;
+  if not found then raise exception '해당 회원을 찾을 수 없습니다.'; end if;
+  if target_email = 'chiwen0828@naver.com' then
+    raise exception '관리자 본인 계정은 파기할 수 없습니다.';
+  end if;
+  if to_regclass('public.user_progress') is not null then
+    delete from public.user_progress where user_id = target_user_id;
+    get diagnostics deleted_progress = row_count;
+  end if;
+  if to_regclass('public.chat_messages') is not null then
+    delete from public.chat_messages where user_id = target_user_id;
+    get diagnostics deleted_chats = row_count;
+  end if;
+  if to_regclass('public.push_subscriptions') is not null then
+    delete from public.push_subscriptions where user_id = target_user_id;
+    get diagnostics deleted_push = row_count;
+  end if;
+  delete from auth.users where id = target_user_id;
+  return jsonb_build_object(
+    'ok', true,
+    'user_id', target_user_id,
+    'email', target_email,
+    'deleted_progress', deleted_progress,
+    'deleted_chats', deleted_chats,
+    'deleted_push', deleted_push
+  );
+end; $$;
+
 revoke all on function public.admin_set_user_ban(uuid, boolean, text) from public;
 grant execute on function public.admin_set_user_ban(uuid, boolean, text) to authenticated;
+revoke all on function public.admin_delete_user(uuid) from public;
+grant execute on function public.admin_delete_user(uuid) to authenticated;
 notify pgrst, 'reload schema';`;
 
   function isCauAdmin() {
@@ -11025,6 +11062,15 @@ notify pgrst, 'reload schema';`;
       meta.name_locked = !!payload.name_locked;
       sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
       sbSaveSession(sbSession);
+    } else if (payload.type === "delete") {
+      if (typeof window.__cauDisconnectPresence === "function") window.__cauDisconnectPresence();
+      if (typeof stopChatPolling === "function") stopChatPolling();
+      if (typeof sbClearSession === "function") sbClearSession();
+      else {
+        try { sbSession = null; localStorage.removeItem("cau_sb_session_v1"); } catch (e) {}
+      }
+      if (typeof sbUpdateUI === "function") sbUpdateUI();
+      if (typeof showToast === "function") showToast("관리자에 의해 계정이 영구 파기되어 로그아웃되었습니다.");
     }
   };
 
@@ -11049,7 +11095,7 @@ notify pgrst, 'reload schema';`;
   function showAdminSqlUpgradeBanner() {
     setAdminBanner(
       `<div class="font-extrabold">Supabase 관리자 SQL 업데이트가 필요합니다.</div>
-       <div class="text-[11px] leading-relaxed">밴(즉시 차단) 및 실명 잠금 기능을 위해 아래 버튼으로 최신 SQL을 복사해 Supabase SQL Editor에서 1회 실행한 뒤 새로고침을 눌러 주세요.</div>
+       <div class="text-[11px] leading-relaxed">밴(즉시 차단) · 실명 잠금 · 계정 파기 기능을 위해 아래 버튼으로 최신 SQL을 복사해 Supabase SQL Editor에서 1회 실행한 뒤 새로고침을 눌러 주세요.</div>
        <button type="button" id="btn-copy-admin-sql" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold">최신 관리자 SQL 복사하기</button>`,
       "warn"
     );
@@ -11103,7 +11149,8 @@ notify pgrst, 'reload schema';`;
         ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">관리자</span>`
         : `<div class="flex items-center gap-1 shrink-0">
             <button type="button" data-lock-uid="${safeEsc(u.id)}" data-lock-next="${u.name_locked ? "0" : "1"}" class="btn-admin-toggle-lock px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.name_locked ? "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"}">${u.name_locked ? "🔓 잠금해제" : "🔒 잠금"}</button>
-            <button type="button" data-ban-uid="${safeEsc(u.id)}" data-ban-name="${safeEsc(u.full_name || u.email)}" data-ban-next="${u.is_banned ? "0" : "1"}" class="btn-admin-toggle-ban px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.is_banned ? "bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700" : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"}">${u.is_banned ? "✅ 밴 해제" : "🚫 밴"}</button>
+            <button type="button" data-ban-uid="${safeEsc(u.id)}" data-ban-name="${safeEsc(u.full_name || u.email)}" data-ban-next="${u.is_banned ? "0" : "1"}" class="btn-admin-toggle-ban px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.is_banned ? "bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700" : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"}">${u.is_banned ? "밴 해제" : "밴"}</button>
+            <button type="button" data-del-uid="${safeEsc(u.id)}" data-del-name="${safeEsc(u.full_name || u.email)}" data-del-email="${safeEsc(u.email || "")}" class="btn-admin-delete-user px-2 py-1 rounded-lg border border-slate-800 bg-slate-900 hover:bg-rose-700 hover:border-rose-700 text-white text-[10px] font-extrabold whitespace-nowrap transition">파기</button>
           </div>`;
 
       return `
@@ -11171,6 +11218,24 @@ notify pgrst, 'reload schema';`;
           await executeAdminBan(uid, false, "");
           btn.disabled = false;
         }
+      });
+    });
+
+    listEl.querySelectorAll(".btn-admin-delete-user").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.dataset.delUid;
+        const name = btn.dataset.delName;
+        const email = btn.dataset.delEmail;
+        if (!window.confirm(`[경고] '${name}' (${email}) 계정을 영구 파기하시겠습니까?\n\n계정 정보·학습 기록·채팅 기록이 서버에서 완전히 삭제되며 복구할 수 없습니다.`)) return;
+        const typed = window.prompt(`영구 파기를 진행하려면 아래에 '파기'를 정확히 입력해 주세요.\n대상: ${name} (${email})`, "");
+        if (typed === null || typed.trim() !== "파기") {
+          if (typed !== null && typeof showToast === "function") showToast("입력이 일치하지 않아 계정 파기를 취소했습니다.");
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "파기 중...";
+        await executeAdminDeleteUser(uid, name, email);
+        btn.disabled = false;
       });
     });
   }
@@ -11309,6 +11374,42 @@ notify pgrst, 'reload schema';`;
     }
   }
 
+  async function executeAdminDeleteUser(targetUid, name, email) {
+    if (!isCauAdmin()) return false;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess) return false;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_delete_user`, {
+        method: "POST",
+        headers: sbHeaders(sess.access_token),
+        body: JSON.stringify({ target_user_id: targetUid })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        if (res.status === 404 || errTxt.includes("PGRST202") || errTxt.includes("admin_delete_user")) {
+          showAdminSqlUpgradeBanner();
+          return false;
+        }
+        setAdminBanner("계정 파기에 실패했습니다: " + errTxt.slice(0, 160), "error");
+        return false;
+      }
+      if (typeof window.__cauSendAdminBroadcast === "function") {
+        window.__cauSendAdminBroadcast({ type: "delete", target_user_id: targetUid });
+      }
+      adminUsersCache = adminUsersCache.filter((u) => u.id !== targetUid);
+      renderAdminUsersList();
+      if (typeof fetchChatMessages === "function") fetchChatMessages(true);
+      if (typeof window.cauRefreshPresence === "function") window.cauRefreshPresence();
+      const msg = `'${name || email}' 계정이 영구 파기되었습니다.`;
+      setAdminBanner(msg, "warn");
+      if (typeof showToast === "function") showToast(msg);
+      return true;
+    } catch (e) {
+      setAdminBanner("네트워크 오류로 계정을 파기하지 못했습니다.", "error");
+      return false;
+    }
+  }
+
   function openAdminRealNameModal() {
     if (!isCauAdmin()) return;
     document.getElementById("cloud-auth-backdrop")?.classList.add("hidden");
@@ -11352,11 +11453,16 @@ notify pgrst, 'reload schema';`;
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
           const txt = await res.text();
-          if (txt.toLowerCase().includes("banned")) {
+          const low = txt.toLowerCase();
+          if (low.includes("banned")) {
             const meta = Object.assign({}, sess.user.user_metadata || {}, { cau_banned: true });
             sess.user = Object.assign({}, sess.user, { user_metadata: meta });
             sbSaveSession(sess);
             enforceBanLockoutUI();
+          } else if (low.includes("user_not_found") || low.includes("does not exist")) {
+            if (typeof sbClearSession === "function") sbClearSession();
+            else { try { sbSession = null; localStorage.removeItem("cau_sb_session_v1"); } catch (e) {} }
+            if (typeof sbUpdateUI === "function") sbUpdateUI();
           }
         }
         return;
