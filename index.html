@@ -2922,6 +2922,9 @@ body.cau-app-entering main {
   body.auth-locked #memo-sheet-backdrop,
   body.auth-locked #modal-backdrop,
   body.auth-locked #admin-realname-backdrop,
+  body.auth-locked #cau-minigame-notice-bar,
+  body.auth-locked #cau-minigame-admin-backdrop,
+  body.auth-locked #cau-minigame-play-backdrop,
   body.cau-banned-locked > header,
   body.cau-banned-locked > main,
   body.cau-banned-locked > footer,
@@ -2937,6 +2940,9 @@ body.cau-app-entering main {
   body.cau-banned-locked #memo-sheet-backdrop,
   body.cau-banned-locked #modal-backdrop,
   body.cau-banned-locked #admin-realname-backdrop,
+  body.cau-banned-locked #cau-minigame-notice-bar,
+  body.cau-banned-locked #cau-minigame-admin-backdrop,
+  body.cau-banned-locked #cau-minigame-play-backdrop,
   body.cau-banned-locked #cloud-auth-backdrop {
     display: none !important;
   }
@@ -3116,6 +3122,7 @@ body.cau-app-entering main {
         </nav>
         <!-- Tablet Notice Fallback (visible when #mode-tabs is hidden and mobile 2nd row is hidden) -->
         <button type="button" id="btn-open-notice-tab" title="공지 (시험 일정 · 이용 가이드 · 업데이트)" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-100 transition whitespace-nowrap">공지</button><!-- PDF_HUB_BTN_TAB_START --><button type="button" id="btn-open-pdf-tab" title="기출분석서 · 실전 N제 PDF 다운로드" class="hidden sm:inline-flex lg:hidden items-center app-press px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-semibold text-emerald-100 transition whitespace-nowrap"><span>PDF</span></button><!-- PDF_HUB_BTN_TAB_END -->
+        <button type="button" id="btn-open-minigame-admin" title="관리자 · 60초 미니게임 출제 및 시작" class="hidden inline-flex items-center gap-1 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border border-amber-300/45 text-[11px] sm:text-xs font-extrabold text-amber-100 transition whitespace-nowrap"><span>🎮</span><span>미니게임</span></button>
         <button type="button" id="btn-online-presence" title="현재 활동중인 학우 확인 (로그인·실명 회원 전용)" class="hidden sm:inline-flex items-center gap-1.5 app-press px-2.5 sm:px-3 py-1.5 rounded-lg sm:rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-[11px] sm:text-xs font-semibold text-emerald-100 transition whitespace-nowrap">
           <span id="online-presence-dot" class="hidden"></span>
           <span id="online-presence-lbl">활동중</span>
@@ -4763,7 +4770,7 @@ function isAnyOverlayOpen() {
     "modal-backdrop", "memo-sheet-backdrop", "pdf-hub-backdrop",
     "notice-sheet-backdrop", "settings-sheet-backdrop", "subj-sheet-backdrop",
     "cloud-auth-backdrop", "online-presence-backdrop", "realname-edit-backdrop",
-    "admin-realname-backdrop", "cau-ban-lockout-overlay"
+    "admin-realname-backdrop", "cau-ban-lockout-overlay", "cau-minigame-admin-backdrop", "cau-minigame-play-backdrop"
   ];
   for (const id of ids) {
     const el = document.getElementById(id);
@@ -7496,6 +7503,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <button type="button" id="btn-open-realname-edit" class="app-press px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-[11px] font-extrabold text-indigo-700 whitespace-nowrap shrink-0 transition">실명 설정/변경</button>
       </div>
       <button type="button" id="btn-open-admin-realname" class="hidden app-press w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">👑 관리자 · 전체 회원 실명 관리</button>
+      <button type="button" id="btn-open-minigame-admin-sheet" class="hidden app-press w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-extrabold shadow-sm flex items-center justify-center gap-1.5 transition">🎮 관리자 · 60초 미니게임 출제/시작</button>
       <div id="cloud-loggedin-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
       <div class="grid grid-cols-1 gap-2">
         <button type="button" id="btn-cloud-sync-now" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition">지금 양방향 병합 동기화</button>
@@ -10962,6 +10970,9 @@ function initLiveChat() {
             if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
             trackMyPresence(true);
             renderPresenceUI();
+            if (typeof window.__cauRequestMinigameSync === "function") {
+              setTimeout(() => window.__cauRequestMinigameSync(), 450);
+            }
           }
         } else if (msg.payload?.status === "error") {
           forceReconnect(false);
@@ -10977,6 +10988,10 @@ function initLiveChat() {
       } else if (msg.event === "broadcast" && msg.payload?.event === "admin_action" && msg.payload?.payload) {
         if (typeof window.__cauHandleAdminBroadcast === "function") {
           window.__cauHandleAdminBroadcast(msg.payload.payload);
+        }
+      } else if (msg.event === "broadcast" && msg.payload?.event === "minigame_event" && msg.payload?.payload) {
+        if (typeof window.__cauHandleMinigameBroadcast === "function") {
+          window.__cauHandleMinigameBroadcast(msg.payload.payload);
         }
       }
     };
@@ -11092,6 +11107,19 @@ function initLiveChat() {
         type: "broadcast",
         event: "admin_action",
         payload: actionPayload
+      },
+      ref: String(refCounter++)
+    });
+  };
+  window.__cauSendMinigameBroadcast = function(mgPayload) {
+    if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return false;
+    return sendWs({
+      topic: "realtime:cau_archive_presence",
+      event: "broadcast",
+      payload: {
+        type: "broadcast",
+        event: "minigame_event",
+        payload: mgPayload
       },
       ref: String(refCounter++)
     });
@@ -11539,6 +11567,8 @@ notify pgrst, 'reload schema';`;
     const isAdmin = isCauAdmin();
     document.getElementById("btn-open-admin-realname")?.classList.toggle("hidden", !isAdmin);
     document.getElementById("btn-presence-open-admin")?.classList.toggle("hidden", !isAdmin);
+    document.getElementById("btn-open-minigame-admin")?.classList.toggle("hidden", !isAdmin);
+    document.getElementById("btn-open-minigame-admin-sheet")?.classList.toggle("hidden", !isAdmin);
     if (typeof state !== "undefined") {
       if (isAdmin && !state.examUnlocked) {
         state.examUnlocked = true;
@@ -12082,5 +12112,843 @@ notify pgrst, 'reload schema';`;
   });
 })();
 </script>
+
+<!-- ==================== CAU MINIGAME (60s TIME ATTACK) ==================== -->
+<!-- Floating Top Notice Bar -->
+<div id="cau-minigame-notice-bar" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-[9500] w-[calc(100%-1.5rem)] max-w-xl pointer-events-auto">
+  <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-2xl border border-white/25 backdrop-blur-md">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="text-lg shrink-0 animate-bounce">🎮</span>
+      <div class="min-w-0">
+        <div id="mg-notice-title" class="text-xs font-extrabold truncate">미니게임이 시작되었습니다!</div>
+        <div id="mg-notice-sub" class="text-[11px] text-indigo-100 truncate">60초 안에 정답을 맞혀보세요</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="mg-notice-timer" class="px-2 py-0.5 rounded-lg bg-black/25 font-mono text-xs font-extrabold tabular-nums">60s</span>
+      <button type="button" id="btn-mg-notice-open" class="app-press px-2.5 py-1 rounded-xl bg-white text-indigo-700 hover:bg-indigo-50 text-[11px] font-extrabold shadow-sm whitespace-nowrap transition">참여하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Minigame Setup Modal -->
+<div id="cau-minigame-admin-backdrop" class="hidden fixed inset-0 z-[9600] bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div class="bg-white w-full max-w-lg max-h-[90dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-indigo-50 to-violet-50 shrink-0">
+      <div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-base">🎮</span>
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">미니게임 출제 · 시작 (관리자 전용)</h3>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5">과목 → 기출/N제 → 문제 순으로 선택 후 시작하면 전체 공지와 함께 1분 타이머가 시작됩니다.</p>
+      </div>
+      <button type="button" id="btn-close-mg-admin" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-100">닫기</button>
+    </div>
+
+    <div class="p-5 space-y-4 overflow-y-auto flex-1 min-h-0">
+      <!-- Step 1: Subject -->
+      <div>
+        <label for="mg-select-subject" class="block text-xs font-extrabold text-slate-800 mb-1.5">1단계 · 과목 선택</label>
+        <select id="mg-select-subject" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+      </div>
+
+      <!-- Step 2: Kind (Exam / NJE) -->
+      <div>
+        <div class="block text-xs font-extrabold text-slate-800 mb-1.5">2단계 · 기출 / N제 선택</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="mg-kind-exam" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5">📘 기출분석 <span id="mg-kind-exam-cnt" class="text-[11px] opacity-80"></span></button>
+          <button type="button" id="mg-kind-nje" class="py-2.5 px-3 rounded-xl border text-xs font-extrabold transition flex items-center justify-center gap-1.5">⚡ 실전 N제 <span id="mg-kind-nje-cnt" class="text-[11px] opacity-80"></span></button>
+        </div>
+      </div>
+
+      <!-- Step 3: Problem -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label for="mg-select-item" class="text-xs font-extrabold text-slate-800">3단계 · 문제 선택</label>
+          <button type="button" id="btn-mg-random-item" class="px-2.5 py-1 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-[11px] font-extrabold transition">🎲 랜덤 뽑기</button>
+        </div>
+        <input id="mg-item-search" type="text" placeholder="번호·단원·키워드로 빠른 검색..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="mg-select-item" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+      </div>
+
+      <!-- Selected Question Preview -->
+      <div id="mg-item-preview" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+        <div class="text-slate-400 text-center py-2">문제를 선택하면 미리보기가 표시됩니다.</div>
+      </div>
+
+      <div id="mg-admin-status-msg" class="hidden text-xs rounded-xl px-3 py-2 border"></div>
+    </div>
+
+    <div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 shrink-0">
+      <div class="text-[11px] font-bold text-slate-500">⏱️ 제한시간 <span class="text-indigo-700 font-extrabold">1분 (60초)</span> · 공지 자동 발송</div>
+      <button type="button" id="btn-mg-start" class="app-press px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-extrabold shadow-md transition whitespace-nowrap">🚀 미니게임 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- Player / Live Minigame Modal -->
+<div id="cau-minigame-play-backdrop" class="hidden fixed inset-0 z-[9700] bg-slate-950/65 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div class="bg-white w-full max-w-2xl max-h-[92dvh] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+    <!-- Header + Timer -->
+    <div class="px-5 py-3.5 border-b border-slate-200 bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 text-white shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-base">🎮</span>
+            <h3 class="text-sm sm:text-base font-extrabold truncate">60초 타임어택 미니게임</h3>
+          </div>
+          <div id="mg-play-meta" class="text-[11px] text-indigo-100 truncate mt-0.5">출제 문제</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="mg-play-timer-pill" class="px-3 py-1 rounded-xl bg-black/25 border border-white/25 font-mono text-sm font-black tabular-nums">60.0s</div>
+          <button type="button" id="btn-close-mg-play" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition">접기</button>
+        </div>
+      </div>
+      <div class="mt-2.5 w-full h-2 rounded-full bg-black/25 overflow-hidden">
+        <div id="mg-play-progress" class="h-full bg-emerald-300 transition-all duration-150" style="width: 100%"></div>
+      </div>
+    </div>
+
+    <!-- Body -->
+    <div id="mg-play-body" class="p-5 space-y-4 overflow-y-auto flex-1 min-h-0"></div>
+
+    <!-- Footer (Live Stats + Admin Controls) -->
+    <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div id="mg-play-live-summary" class="text-[11px] font-bold text-slate-600">참여자 대기 중...</div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="btn-mg-admin-end" class="hidden app-press px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[11px] font-extrabold transition">조기 종료</button>
+        <button type="button" id="btn-mg-admin-announce-result" class="hidden app-press px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-extrabold transition">📢 결과 채팅 공지</button>
+        <button type="button" id="btn-mg-admin-next" class="hidden app-press px-3 py-1.5 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-800 border border-violet-300 text-[11px] font-extrabold transition">🔁 다음 문제 출제</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initCauMinigame() {
+  const DURATION_SEC = 60;
+  let adminSelectedSubjectId = "";
+  let adminSelectedKind = "exam"; // "exam" | "nje"
+  let adminFilteredItems = [];
+  let adminSelectedItemId = "";
+
+  // Active round state
+  let activeRound = null; // { round_id, item_id, subject_id, kind, started_at, duration_sec, host_uid, host_name, ended, ended_at }
+  let roundAnswers = {};  // user_id -> { user_id, real_name, is_correct, elapsed_ms, submitted_at }
+  let mySubmission = null; // { is_correct, elapsed_ms, pickedText }
+  let selectedMcqSet = new Set();
+  let tickInterval = null;
+  let resultAnnouncedForRound = "";
+
+  function safeEsc(s) {
+    if (typeof escHtml === "function") return escHtml(s);
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  function isAdmin() {
+    return typeof window.isCauAdmin === "function" && window.isCauAdmin();
+  }
+
+  function getMyIdentity() {
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return null;
+    const uid = sbSession.user.id;
+    const rn = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    const meta = sbSession.user.user_metadata || {};
+    const fallback = String(meta.full_name || meta.name || String(sbSession.user.email || "").split("@")[0] || "회원").trim();
+    return { uid, name: rn || fallback };
+  }
+
+  function playTone(type) {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const beep = (freq, start, dur, gainVal) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + start);
+        g.gain.setValueAtTime(gainVal, now + start);
+        g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur);
+      };
+      if (type === "start") { beep(587.33, 0, 0.14, 0.08); beep(880, 0.14, 0.22, 0.09); }
+      else if (type === "correct") { beep(659.25, 0, 0.12, 0.08); beep(987.77, 0.12, 0.24, 0.09); }
+      else if (type === "end") { beep(523.25, 0, 0.14, 0.07); beep(392.0, 0.15, 0.25, 0.07); }
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 900);
+    } catch (_) {}
+  }
+
+  async function postSystemChatNotice(text) {
+    try {
+      if (typeof sbEnsureValidSession !== "function" || typeof SUPABASE_URL !== "string") return;
+      const sess = await sbEnsureValidSession();
+      if (!sess || !sess.user) return;
+      const me = getMyIdentity();
+      await fetch(`${SUPABASE_URL}/rest/v1/chat_messages`, {
+        method: "POST",
+        headers: Object.assign(sbHeaders(sess.access_token), { "Prefer": "return=minimal" }),
+        body: JSON.stringify({
+          user_id: sess.user.id,
+          sender_name: me ? `${me.name} (관리자)` : "관리자",
+          message: String(text || "").slice(0, 400)
+        })
+      });
+      if (typeof fetchChatMessages === "function") fetchChatMessages(true);
+    } catch (_) {}
+  }
+
+  // ==================== ADMIN SETUP MODAL ====================
+  function setAdminMsg(msg, type) {
+    const el = document.getElementById("mg-admin-status-msg");
+    if (!el) return;
+    if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; }
+    el.classList.remove("hidden", "bg-rose-50", "text-rose-700", "border-rose-200", "bg-emerald-50", "text-emerald-700", "border-emerald-200");
+    if (type === "error") el.classList.add("bg-rose-50", "text-rose-700", "border-rose-200");
+    else el.classList.add("bg-emerald-50", "text-emerald-700", "border-emerald-200");
+    el.textContent = msg;
+  }
+
+  function populateSubjects() {
+    const sel = document.getElementById("mg-select-subject");
+    if (!sel || typeof DB === "undefined") return;
+    const prev = adminSelectedSubjectId || (typeof state !== "undefined" ? state.subjectId : "") || (DB[0] ? DB[0].id : "");
+    sel.innerHTML = DB.map((s) => {
+      const cnt = (s.items || []).length;
+      return `<option value="${safeEsc(s.id)}">${safeEsc(s.icon || "📚")} ${safeEsc(s.name)} (총 ${cnt}문항)</option>`;
+    }).join("");
+    if (DB.some(s => s.id === prev)) adminSelectedSubjectId = prev;
+    else if (DB[0]) adminSelectedSubjectId = DB[0].id;
+    sel.value = adminSelectedSubjectId;
+    refreshKindButtons();
+  }
+
+  function refreshKindButtons() {
+    const subj = (typeof SUBJ_MAP !== "undefined") ? SUBJ_MAP[adminSelectedSubjectId] : null;
+    const items = subj && Array.isArray(subj.items) ? subj.items : [];
+    const examCnt = items.filter(x => x.k === "exam").length;
+    const njeCnt = items.filter(x => x.k !== "exam").length;
+
+    const btnExam = document.getElementById("mg-kind-exam");
+    const btnNje = document.getElementById("mg-kind-nje");
+    const cntExam = document.getElementById("mg-kind-exam-cnt");
+    const cntNje = document.getElementById("mg-kind-nje-cnt");
+    if (cntExam) cntExam.textContent = `(${examCnt})`;
+    if (cntNje) cntNje.textContent = `(${njeCnt})`;
+
+    if (adminSelectedKind === "exam" && examCnt === 0 && njeCnt > 0) adminSelectedKind = "nje";
+    if (adminSelectedKind === "nje" && njeCnt === 0 && examCnt > 0) adminSelectedKind = "exam";
+
+    if (btnExam) {
+      btnExam.className = adminSelectedKind === "exam"
+        ? "py-2.5 px-3 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm"
+        : "py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center justify-center gap-1.5";
+    }
+    if (btnNje) {
+      btnNje.className = adminSelectedKind === "nje"
+        ? "py-2.5 px-3 rounded-xl border-2 border-violet-600 bg-violet-50 text-violet-800 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-sm"
+        : "py-2.5 px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center justify-center gap-1.5";
+    }
+    populateItems();
+  }
+
+  function populateItems() {
+    const subj = (typeof SUBJ_MAP !== "undefined") ? SUBJ_MAP[adminSelectedSubjectId] : null;
+    const all = subj && Array.isArray(subj.items) ? subj.items : [];
+    const byKind = all.filter(x => adminSelectedKind === "exam" ? x.k === "exam" : x.k !== "exam");
+    const q = (document.getElementById("mg-item-search")?.value || "").trim().toLowerCase();
+    adminFilteredItems = q
+      ? byKind.filter(it => {
+          const hay = `#${it.kindNo} ${it.u || ""} ${it.s || ""} ${it.q || ""} ${it.a || ""}`.toLowerCase();
+          return hay.includes(q);
+        })
+      : byKind;
+
+    const sel = document.getElementById("mg-select-item");
+    if (!sel) return;
+    if (!adminFilteredItems.length) {
+      sel.innerHTML = '<option value="">조건에 맞는 문제가 없습니다</option>';
+      adminSelectedItemId = "";
+      renderAdminPreview();
+      return;
+    }
+    sel.innerHTML = adminFilteredItems.map((it) => {
+      const kLbl = it.k === "exam" ? "기출" : "N제";
+      const tLbl = it.t === "mcq" ? "객관식" : "주관식";
+      const qShort = String(it.q || "").replace(/\s+/g, " ").slice(0, 42);
+      return `<option value="${safeEsc(it.id)}">[${kLbl} #${it.kindNo} · ${tLbl}] ${safeEsc(qShort)}${String(it.q || "").length > 42 ? "…" : ""}</option>`;
+    }).join("");
+
+    if (!adminFilteredItems.some(it => it.id === adminSelectedItemId)) {
+      adminSelectedItemId = adminFilteredItems[0].id;
+    }
+    sel.value = adminSelectedItemId;
+    renderAdminPreview();
+  }
+
+  function renderAdminPreview() {
+    const box = document.getElementById("mg-item-preview");
+    if (!box) return;
+    const it = (typeof ITEM_MAP !== "undefined") ? ITEM_MAP[adminSelectedItemId] : null;
+    if (!it) {
+      box.innerHTML = '<div class="text-slate-400 text-center py-2">출제할 문제를 선택해 주세요.</div>';
+      return;
+    }
+    const kLbl = it.k === "exam" ? "기출분석" : "실전 N제";
+    const tLbl = it.t === "mcq" ? "객관식" : "주관식";
+    const optsHtml = (it.t === "mcq" && Array.isArray(it.o) && it.o.length)
+      ? `<div class="mt-2 space-y-1 text-[11px] text-slate-600">${it.o.map((o, i) => `<div>${i + 1}) ${safeEsc(o)}</div>`).join("")}</div>`
+      : "";
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${safeEsc(it.sname)}</span>
+        <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[10px] font-extrabold">${kLbl} #${it.kindNo}</span>
+        <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-extrabold">${tLbl}</span>
+        ${it.u ? `<span class="text-[10px] text-slate-500 truncate">${safeEsc(it.u)}</span>` : ""}
+      </div>
+      <div class="text-xs font-bold text-slate-900 whitespace-pre-line leading-relaxed">${safeEsc(it.q)}</div>
+      ${optsHtml}
+      <div class="pt-2 border-t border-slate-200 flex items-start gap-1.5 text-[11px]">
+        <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold shrink-0">정답</span>
+        <span class="font-bold text-emerald-900 break-words">${safeEsc(it.a)}</span>
+      </div>`;
+  }
+
+  function openAdminMinigameModal() {
+    if (!isAdmin()) return;
+    document.getElementById("cloud-auth-backdrop")?.classList.add("hidden");
+    setAdminMsg("", "ok");
+    populateSubjects();
+    document.getElementById("cau-minigame-admin-backdrop")?.classList.remove("hidden");
+  }
+
+  function closeAdminMinigameModal() {
+    document.getElementById("cau-minigame-admin-backdrop")?.classList.add("hidden");
+  }
+
+  // ==================== ROUND LIFECYCLE ====================
+  function getRemainingMs() {
+    if (!activeRound || activeRound.ended) return 0;
+    const endAt = activeRound.started_at + (activeRound.duration_sec || DURATION_SEC) * 1000;
+    return Math.max(0, endAt - Date.now());
+  }
+
+  function startMinigameAsAdmin() {
+    if (!isAdmin()) return;
+    const it = (typeof ITEM_MAP !== "undefined") ? ITEM_MAP[adminSelectedItemId] : null;
+    if (!it) {
+      setAdminMsg("출제할 문제를 먼저 선택해 주세요.", "error");
+      return;
+    }
+    const me = getMyIdentity();
+    const roundPayload = {
+      type: "start",
+      round_id: "mg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+      item_id: it.id,
+      subject_id: it.sid,
+      kind: it.k,
+      started_at: Date.now(),
+      duration_sec: DURATION_SEC,
+      host_uid: me ? me.uid : "",
+      host_name: me ? me.name : "관리자"
+    };
+    if (typeof window.__cauSendMinigameBroadcast === "function") {
+      window.__cauSendMinigameBroadcast(roundPayload);
+    }
+    const kLbl = it.k === "exam" ? "기출" : "N제";
+    postSystemChatNotice(`🎮 [미니게임 시작!] ${it.sname} · ${kLbl} #${it.kindNo} — 지금부터 1분(60초) 동안 정답을 맞혀보세요!`);
+    closeAdminMinigameModal();
+    handleRoundStart(roundPayload, true);
+  }
+
+  function handleRoundStart(payload, openImmediately) {
+    if (!payload || !payload.round_id || !payload.item_id) return;
+    if (activeRound && activeRound.round_id === payload.round_id) return;
+    const it = (typeof ITEM_MAP !== "undefined") ? ITEM_MAP[payload.item_id] : null;
+    if (!it) return;
+
+    activeRound = {
+      round_id: payload.round_id,
+      item_id: payload.item_id,
+      subject_id: payload.subject_id || it.sid,
+      kind: payload.kind || it.k,
+      started_at: Number(payload.started_at) || Date.now(),
+      duration_sec: Number(payload.duration_sec) || DURATION_SEC,
+      host_uid: payload.host_uid || "",
+      host_name: payload.host_name || "관리자",
+      ended: false,
+      ended_at: 0
+    };
+    roundAnswers = {};
+    mySubmission = null;
+    selectedMcqSet = new Set();
+
+    const rem = getRemainingMs();
+    if (rem <= 0) {
+      activeRound.ended = true;
+      activeRound.ended_at = Date.now();
+    }
+
+    const kLbl = it.k === "exam" ? "기출분석" : "실전 N제";
+    const noticeTitle = document.getElementById("mg-notice-title");
+    const noticeSub = document.getElementById("mg-notice-sub");
+    if (noticeTitle) noticeTitle.textContent = `🎮 미니게임 시작! (${it.sname} · ${kLbl} #${it.kindNo})`;
+    if (noticeSub) noticeSub.textContent = "1분 동안 문제의 정답을 찾아 제출하세요!";
+    document.getElementById("cau-minigame-notice-bar")?.classList.remove("hidden");
+
+    if (typeof showToast === "function") {
+      showToast(`🎮 미니게임 시작! ${it.sname} (${kLbl} #${it.kindNo}) — 60초 타임어택!`);
+    }
+    playTone("start");
+
+    renderPlayModal();
+    if (openImmediately !== false) {
+      document.getElementById("cau-minigame-play-backdrop")?.classList.remove("hidden");
+      focusMinigameInput();
+    }
+    startTickLoop();
+  }
+
+  function endRound(broadcastByAdmin) {
+    if (!activeRound || activeRound.ended) return;
+    activeRound.ended = true;
+    activeRound.ended_at = Date.now();
+    if (broadcastByAdmin && isAdmin() && typeof window.__cauSendMinigameBroadcast === "function") {
+      window.__cauSendMinigameBroadcast({ type: "end", round_id: activeRound.round_id });
+    }
+    playTone("end");
+    updateNoticeBar();
+    renderPlayModal();
+    if (tickInterval) { clearInterval(tickInterval); tickInterval = null; }
+  }
+
+  function startTickLoop() {
+    if (tickInterval) clearInterval(tickInterval);
+    updateTimerUI();
+    tickInterval = setInterval(() => {
+      if (!activeRound) {
+        clearInterval(tickInterval);
+        tickInterval = null;
+        return;
+      }
+      if (getRemainingMs() <= 0 && !activeRound.ended) {
+        endRound(false);
+        return;
+      }
+      updateTimerUI();
+    }, 100);
+  }
+
+  function updateNoticeBar() {
+    const bar = document.getElementById("cau-minigame-notice-bar");
+    const tEl = document.getElementById("mg-notice-timer");
+    const btn = document.getElementById("btn-mg-notice-open");
+    if (!bar || !activeRound) return;
+    const remMs = getRemainingMs();
+    if (activeRound.ended || remMs <= 0) {
+      if (tEl) tEl.textContent = "종료";
+      if (btn) btn.textContent = "결과 보기";
+    } else {
+      if (tEl) tEl.textContent = `${Math.ceil(remMs / 1000)}s`;
+      if (btn) btn.textContent = mySubmission ? "현황 보기" : "참여하기";
+    }
+  }
+
+  function updateTimerUI() {
+    updateNoticeBar();
+    if (!activeRound) return;
+    const remMs = getRemainingMs();
+    const totalMs = (activeRound.duration_sec || DURATION_SEC) * 1000;
+    const pct = Math.max(0, Math.min(100, (remMs / totalMs) * 100));
+    const pill = document.getElementById("mg-play-timer-pill");
+    const prog = document.getElementById("mg-play-progress");
+    if (pill) {
+      pill.textContent = activeRound.ended ? "종료" : `${(remMs / 1000).toFixed(1)}s`;
+      pill.className = (!activeRound.ended && remMs <= 10000)
+        ? "px-3 py-1 rounded-xl bg-rose-500/90 border border-rose-200 font-mono text-sm font-black tabular-nums animate-pulse"
+        : "px-3 py-1 rounded-xl bg-black/25 border border-white/25 font-mono text-sm font-black tabular-nums";
+    }
+    if (prog) {
+      prog.style.width = `${pct.toFixed(1)}%`;
+      prog.className = (!activeRound.ended && remMs <= 10000)
+        ? "h-full bg-rose-300 transition-all duration-150"
+        : "h-full bg-emerald-300 transition-all duration-150";
+    }
+  }
+
+  function focusMinigameInput() {
+    setTimeout(() => {
+      const inp = document.querySelector("#mg-play-body .mg-short-input");
+      if (inp && !inp.disabled) {
+        try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
+      }
+    }, 80);
+  }
+
+  function getSortedRankings() {
+    const all = Object.values(roundAnswers);
+    const winners = all.filter(a => a.is_correct).sort((a, b) => a.elapsed_ms - b.elapsed_ms);
+    return { all, winners };
+  }
+
+  function updateLiveSummary() {
+    const sumEl = document.getElementById("mg-play-live-summary");
+    const { all, winners } = getSortedRankings();
+    if (sumEl) {
+      if (!all.length) {
+        sumEl.textContent = activeRound?.ended ? "제출된 답안이 없습니다." : "아직 제출한 학우가 없습니다 · 첫 정답에 도전하세요!";
+      } else {
+        const rate = Math.round((winners.length / all.length) * 100);
+        const topTxt = winners[0] ? ` · 현재 1등 ${winners[0].real_name} (${(winners[0].elapsed_ms / 1000).toFixed(2)}초)` : "";
+        sumEl.textContent = `참여 ${all.length}명 · 정답 ${winners.length}명 (${rate}%)${topTxt}`;
+      }
+    }
+    const adminEndBtn = document.getElementById("btn-mg-admin-end");
+    const adminAnnBtn = document.getElementById("btn-mg-admin-announce-result");
+    const adminNextBtn = document.getElementById("btn-mg-admin-next");
+    const showAdmin = isAdmin();
+    adminEndBtn?.classList.toggle("hidden", !(showAdmin && activeRound && !activeRound.ended));
+    adminAnnBtn?.classList.toggle("hidden", !(showAdmin && activeRound && activeRound.ended));
+    adminNextBtn?.classList.toggle("hidden", !(showAdmin && activeRound && activeRound.ended));
+  }
+
+  function submitMyAnswer(isCorrect, pickedText) {
+    if (!activeRound || activeRound.ended || mySubmission) return;
+    const me = getMyIdentity();
+    if (!me) return;
+    const elapsedMs = Math.max(50, Date.now() - activeRound.started_at);
+    mySubmission = { is_correct: !!isCorrect, elapsed_ms: elapsedMs, pickedText: String(pickedText || "") };
+    const ansObj = {
+      type: "answer",
+      round_id: activeRound.round_id,
+      user_id: me.uid,
+      real_name: me.name,
+      is_correct: !!isCorrect,
+      elapsed_ms: elapsedMs,
+      submitted_at: Date.now()
+    };
+    roundAnswers[me.uid] = ansObj;
+    if (typeof window.__cauSendMinigameBroadcast === "function") {
+      window.__cauSendMinigameBroadcast(ansObj);
+    }
+    if (isCorrect) playTone("correct");
+    renderPlayModal();
+  }
+
+  function renderLeaderboardHtml() {
+    const { all, winners } = getSortedRankings();
+    if (!all.length) {
+      return '<div class="text-center py-3 text-xs text-slate-400">제출 기록이 없습니다.</div>';
+    }
+    const medals = ["🥇", "🥈", "🥉"];
+    if (!winners.length) {
+      return `<div class="text-center py-3 text-xs text-slate-500">총 ${all.length}명 참여 · 정답자가 나오지 않았습니다.</div>`;
+    }
+    return `
+      <div class="space-y-1.5">
+        ${winners.slice(0, 10).map((w, idx) => `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl ${idx === 0 ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200"} border text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-extrabold w-6 text-center shrink-0">${medals[idx] || `${idx + 1}위`}</span>
+              <span class="font-extrabold text-slate-900 truncate">${safeEsc(w.real_name)}</span>
+            </div>
+            <span class="font-mono font-extrabold text-indigo-700 shrink-0">${(w.elapsed_ms / 1000).toFixed(2)}초</span>
+          </div>
+        `).join("")}
+      </div>`;
+  }
+
+  function renderPlayModal() {
+    const body = document.getElementById("mg-play-body");
+    const metaEl = document.getElementById("mg-play-meta");
+    if (!body || !activeRound) return;
+    const it = (typeof ITEM_MAP !== "undefined") ? ITEM_MAP[activeRound.item_id] : null;
+    if (!it) return;
+
+    const kLbl = it.k === "exam" ? "기출분석" : "실전 N제";
+    const tLbl = it.t === "mcq" ? "객관식" : "주관식";
+    if (metaEl) metaEl.textContent = `${it.sname} · ${kLbl} #${it.kindNo} (${tLbl})${it.u ? ` · ${it.u}` : ""}`;
+
+    const imgHtml = (typeof renderImgsHtml === "function") ? renderImgsHtml(it, null) : "";
+    let interactionHtml = "";
+
+    if (activeRound.ended) {
+      const myBanner = mySubmission
+        ? (mySubmission.is_correct
+            ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-extrabold">🎉 정답입니다! (${(mySubmission.elapsed_ms / 1000).toFixed(2)}초 만에 해결)</div>`
+            : `<div class="p-3 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-xs font-extrabold">😅 아쉽게 오답입니다. (내 답안: ${safeEsc(mySubmission.pickedText || "-")})</div>`)
+        : `<div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold">⏱️ 시간이 종료되었습니다.</div>`;
+
+      interactionHtml = `
+        ${myBanner}
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-extrabold">정답 공개</span>
+            <span class="text-sm font-extrabold text-emerald-950">${safeEsc(it.a)}</span>
+          </div>
+          ${it.e ? `<div class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${safeEsc(it.e)}</div>` : ""}
+          ${it.r ? `<div class="text-[11px] font-bold text-indigo-700">📌 근거: ${safeEsc(it.r)}</div>` : ""}
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">🏆 최종 정답자 순위표</div>
+          ${renderLeaderboardHtml()}
+        </div>`;
+    } else if (mySubmission) {
+      interactionHtml = `
+        <div class="p-4 rounded-2xl ${mySubmission.is_correct ? "bg-emerald-50 border-emerald-300 text-emerald-900" : "bg-rose-50 border-rose-300 text-rose-800"} border text-center space-y-1.5">
+          <div class="text-base font-black">${mySubmission.is_correct ? "🎉 정답입니다!" : "😅 오답입니다"}</div>
+          <div class="text-xs font-bold">제출 기록: ${(mySubmission.elapsed_ms / 1000).toFixed(2)}초 · 60초 종료 후 정답과 해설이 공개됩니다.</div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-xs font-extrabold text-slate-800">⚡ 실시간 정답 현황</div>
+          ${renderLeaderboardHtml()}
+        </div>`;
+    } else if (it.t === "mcq" && Array.isArray(it.o) && it.o.length) {
+      const ansIndices = (typeof extractMcqIndices === "function") ? extractMcqIndices(it.a, it.o) : [];
+      const isMulti = ansIndices.length > 1;
+      interactionHtml = `
+        ${isMulti ? '<div class="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">복수 선택 문항입니다. 모두 고른 뒤 [정답 제출]을 누르세요.</div>' : ""}
+        <div class="space-y-2" id="mg-mcq-options">
+          ${it.o.map((opt, idx) => {
+            const picked = selectedMcqSet.has(idx);
+            return `<button type="button" data-mg-opt="${idx}" class="mg-opt-btn w-full text-left flex items-start gap-2.5 p-3 rounded-xl border ${picked ? "bg-indigo-50 border-indigo-500 text-indigo-950 font-bold" : "bg-white border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800"} text-xs sm:text-sm transition">
+              <span class="w-6 h-6 rounded-lg ${picked ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700 border border-slate-300"} flex items-center justify-center text-xs font-extrabold shrink-0">${idx + 1}</span>
+              <span class="leading-snug pt-0.5">${safeEsc(opt)}</span>
+            </button>`;
+          }).join("")}
+        </div>
+        ${isMulti ? `<button type="button" id="btn-mg-submit-mcq" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">정답 제출하기</button>` : ""}`;
+    } else {
+      const spec = (typeof parseShortSlots === "function") ? parseShortSlots(it) : null;
+      if (spec && spec.slots && spec.slots.length > 1) {
+        interactionHtml = `
+          <div class="space-y-2">
+            ${spec.slots.map((sl, i) => `
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">${safeEsc(sl.label || `답안 ${i + 1}`)}</label>
+                <input type="text" data-mg-slot="${i}" class="mg-short-input w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="정답 입력..." autocomplete="off" />
+              </div>`).join("")}
+            <button type="button" id="btn-mg-submit-short" class="app-press w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm transition">정답 제출 (Enter)</button>
+          </div>`;
+      } else {
+        interactionHtml = `
+          <div class="flex gap-2">
+            <input type="text" id="mg-short-single" class="mg-short-input flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="정답을 입력하고 Enter를 누르세요..." autocomplete="off" />
+            <button type="button" id="btn-mg-submit-short" class="app-press px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm whitespace-nowrap transition">제출</button>
+          </div>`;
+      }
+    }
+
+    body.innerHTML = `
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="text-sm sm:text-[15px] font-extrabold text-slate-900 whitespace-pre-line leading-relaxed">${safeEsc(it.q)}</div>
+        ${imgHtml}
+      </div>
+      ${interactionHtml}`;
+
+    // Bind interaction events
+    if (!activeRound.ended && !mySubmission) {
+      if (it.t === "mcq" && Array.isArray(it.o) && it.o.length) {
+        const ansIndices = (typeof extractMcqIndices === "function") ? extractMcqIndices(it.a, it.o) : [];
+        const isMulti = ansIndices.length > 1;
+        body.querySelectorAll(".mg-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.mgOpt, 10);
+            if (isMulti) {
+              if (selectedMcqSet.has(idx)) selectedMcqSet.delete(idx);
+              else selectedMcqSet.add(idx);
+              renderPlayModal();
+            } else {
+              const ok = ansIndices.includes(idx);
+              submitMyAnswer(ok, `${idx + 1}번 (${it.o[idx] || ""})`);
+            }
+          });
+        });
+        document.getElementById("btn-mg-submit-mcq")?.addEventListener("click", () => {
+          if (!selectedMcqSet.size) return;
+          const picked = Array.from(selectedMcqSet).sort((a, b) => a - b);
+          const expected = ansIndices.slice().sort((a, b) => a - b);
+          const ok = picked.length === expected.length && picked.every((v, i) => v === expected[i]);
+          submitMyAnswer(ok, picked.map(i => `${i + 1}번`).join(", "));
+        });
+      } else {
+        const doShortSubmit = () => {
+          const inputs = Array.from(body.querySelectorAll(".mg-short-input"));
+          const vals = inputs.map(el => el.value.trim());
+          if (!vals.some(Boolean)) return;
+          const joinedVal = inputs.length > 1 ? vals.join("|||") : vals[0];
+          const ok = (typeof checkShortAnswer === "function")
+            ? checkShortAnswer(joinedVal, it.a, it)
+            : (vals[0].toLowerCase() === String(it.a || "").trim().toLowerCase());
+          submitMyAnswer(ok, vals.join(", "));
+        };
+        document.getElementById("btn-mg-submit-short")?.addEventListener("click", doShortSubmit);
+        body.querySelectorAll(".mg-short-input").forEach((inp, idx, arr) => {
+          inp.addEventListener("keydown", (e) => {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (idx < arr.length - 1) arr[idx + 1].focus();
+              else doShortSubmit();
+            }
+          });
+        });
+      }
+    }
+
+    updateTimerUI();
+    updateLiveSummary();
+  }
+
+  // ==================== REALTIME BROADCAST HANDLER ====================
+  window.__cauHandleMinigameBroadcast = function(payload) {
+    if (!payload || !payload.type) return;
+    if (payload.type === "start") {
+      handleRoundStart(payload, true);
+    } else if (payload.type === "answer" && activeRound && payload.round_id === activeRound.round_id) {
+      if (payload.user_id && !roundAnswers[payload.user_id]) {
+        roundAnswers[payload.user_id] = payload;
+        updateLiveSummary();
+        if (mySubmission || activeRound.ended) renderPlayModal();
+      }
+    } else if (payload.type === "end" && activeRound && payload.round_id === activeRound.round_id) {
+      endRound(false);
+    } else if (payload.type === "sync_req") {
+      if (activeRound && !activeRound.ended && getRemainingMs() > 1500) {
+        const me = getMyIdentity();
+        if (isAdmin() || (me && me.uid === activeRound.host_uid)) {
+          if (typeof window.__cauSendMinigameBroadcast === "function") {
+            window.__cauSendMinigameBroadcast({
+              type: "sync_res",
+              round: activeRound,
+              answers: Object.values(roundAnswers)
+            });
+          }
+        }
+      }
+    } else if (payload.type === "sync_res" && payload.round) {
+      if (!activeRound || activeRound.round_id !== payload.round.round_id) {
+        handleRoundStart(payload.round, true);
+      }
+      if (Array.isArray(payload.answers)) {
+        payload.answers.forEach((a) => {
+          if (a && a.user_id && !roundAnswers[a.user_id]) roundAnswers[a.user_id] = a;
+        });
+        updateLiveSummary();
+        if (mySubmission || activeRound?.ended) renderPlayModal();
+      }
+    }
+  };
+
+  window.__cauRequestMinigameSync = function() {
+    if (activeRound && !activeRound.ended) return;
+    if (typeof window.__cauSendMinigameBroadcast === "function") {
+      window.__cauSendMinigameBroadcast({ type: "sync_req" });
+    }
+  };
+
+  // ==================== BIND EVENTS ====================
+  function bindMinigameUI() {
+    if (window.__cauMinigameBound) return;
+    window.__cauMinigameBound = true;
+
+    document.getElementById("btn-open-minigame-admin")?.addEventListener("click", openAdminMinigameModal);
+    document.getElementById("btn-open-minigame-admin-sheet")?.addEventListener("click", openAdminMinigameModal);
+    document.getElementById("btn-close-mg-admin")?.addEventListener("click", closeAdminMinigameModal);
+    document.getElementById("cau-minigame-admin-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "cau-minigame-admin-backdrop") closeAdminMinigameModal();
+    });
+
+    document.getElementById("mg-select-subject")?.addEventListener("change", (e) => {
+      adminSelectedSubjectId = e.target.value;
+      adminSelectedItemId = "";
+      refreshKindButtons();
+    });
+    document.getElementById("mg-kind-exam")?.addEventListener("click", () => {
+      adminSelectedKind = "exam";
+      adminSelectedItemId = "";
+      refreshKindButtons();
+    });
+    document.getElementById("mg-kind-nje")?.addEventListener("click", () => {
+      adminSelectedKind = "nje";
+      adminSelectedItemId = "";
+      refreshKindButtons();
+    });
+    document.getElementById("mg-item-search")?.addEventListener("input", populateItems);
+    document.getElementById("mg-select-item")?.addEventListener("change", (e) => {
+      adminSelectedItemId = e.target.value;
+      renderAdminPreview();
+    });
+    document.getElementById("btn-mg-random-item")?.addEventListener("click", () => {
+      if (!adminFilteredItems.length) return;
+      const pick = adminFilteredItems[Math.floor(Math.random() * adminFilteredItems.length)];
+      adminSelectedItemId = pick.id;
+      const sel = document.getElementById("mg-select-item");
+      if (sel) sel.value = pick.id;
+      renderAdminPreview();
+    });
+    document.getElementById("btn-mg-start")?.addEventListener("click", startMinigameAsAdmin);
+
+    document.getElementById("btn-mg-notice-open")?.addEventListener("click", () => {
+      if (!activeRound) return;
+      renderPlayModal();
+      document.getElementById("cau-minigame-play-backdrop")?.classList.remove("hidden");
+      focusMinigameInput();
+    });
+    document.getElementById("btn-close-mg-play")?.addEventListener("click", () => {
+      document.getElementById("cau-minigame-play-backdrop")?.classList.add("hidden");
+      if (activeRound && activeRound.ended) {
+        document.getElementById("cau-minigame-notice-bar")?.classList.add("hidden");
+      }
+    });
+    document.getElementById("cau-minigame-play-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "cau-minigame-play-backdrop") {
+        document.getElementById("cau-minigame-play-backdrop")?.classList.add("hidden");
+        if (activeRound && activeRound.ended) {
+          document.getElementById("cau-minigame-notice-bar")?.classList.add("hidden");
+        }
+      }
+    });
+
+    document.getElementById("btn-mg-admin-end")?.addEventListener("click", () => {
+      if (!isAdmin() || !activeRound || activeRound.ended) return;
+      if (!window.confirm("진행 중인 미니게임을 지금 종료하고 정답을 공개할까요?")) return;
+      endRound(true);
+    });
+
+    document.getElementById("btn-mg-admin-announce-result")?.addEventListener("click", async () => {
+      if (!isAdmin() || !activeRound || !activeRound.ended) return;
+      if (resultAnnouncedForRound === activeRound.round_id) {
+        if (typeof showToast === "function") showToast("이미 채팅방에 결과를 공지했습니다.");
+        return;
+      }
+      const it = (typeof ITEM_MAP !== "undefined") ? ITEM_MAP[activeRound.item_id] : null;
+      const { all, winners } = getSortedRankings();
+      const top3 = winners.slice(0, 3).map((w, i) => `${i + 1}등 ${w.real_name}(${(w.elapsed_ms / 1000).toFixed(2)}초)`).join(", ");
+      const msg = `🏆 [미니게임 종료] ${it ? `${it.sname} #${it.kindNo}` : ""} | 정답: ${it ? it.a : "-"} | 참여 ${all.length}명 중 ${winners.length}명 정답${top3 ? ` | ${top3}` : ""}`;
+      resultAnnouncedForRound = activeRound.round_id;
+      await postSystemChatNotice(msg);
+      if (typeof showToast === "function") showToast("미니게임 결과를 채팅방에 공지했습니다!");
+    });
+
+    document.getElementById("btn-mg-admin-next")?.addEventListener("click", () => {
+      document.getElementById("cau-minigame-play-backdrop")?.classList.add("hidden");
+      document.getElementById("cau-minigame-notice-bar")?.classList.add("hidden");
+      openAdminMinigameModal();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindMinigameUI);
+  } else {
+    bindMinigameUI();
+  }
+})();
+</script>
+
 </body>
 </html>
