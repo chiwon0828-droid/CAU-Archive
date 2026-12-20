@@ -10420,12 +10420,20 @@ function initLiveChat() {
 (function initCauPresenceAndRealName() {
   let ws = null;
   let hbTimer = null;
+  let joinTimer = null;
   let reconnectTimer = null;
   let refCounter = 1;
   let joined = false;
   let connState = "disconnected"; // disconnected | connecting | connected
   let presenceStateMap = {}; // key -> { metas: [...] }
   let lastTrackedPayloadStr = "";
+  let isConnectingAuth = false;
+  let connectSeq = 0;
+  let connectStartedAt = 0;
+  let pendingHbRef = null;
+  let lastServerActivityAt = 0;
+  let lastSentAccessToken = "";
+  let reconnectAttempts = 0;
 
   const MODE_LABELS = {
     quiz: "문제풀이 중",
@@ -10458,14 +10466,73 @@ function initLiveChat() {
     };
   }
 
+  function clonePresenceState(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object") return out;
+    Object.keys(raw).forEach((k) => {
+      const entry = raw[k];
+      if (entry && Array.isArray(entry.metas) && entry.metas.length) {
+        out[k] = { metas: entry.metas.map((m) => Object.assign({}, m)) };
+      }
+    });
+    return out;
+  }
+
+  function applyPresenceDiff(diff) {
+    const joins = (diff && diff.joins && typeof diff.joins === "object") ? diff.joins : {};
+    const leaves = (diff && diff.leaves && typeof diff.leaves === "object") ? diff.leaves : {};
+
+    Object.keys(joins).forEach((k) => {
+      const newEntry = joins[k];
+      const newMetas = (newEntry && Array.isArray(newEntry.metas)) ? newEntry.metas : [];
+      if (!newMetas.length) return;
+      const existingMetas = (presenceStateMap[k] && Array.isArray(presenceStateMap[k].metas))
+        ? presenceStateMap[k].metas.slice()
+        : [];
+      newMetas.forEach((m) => {
+        if (!m) return;
+        const ref = m.phx_ref;
+        if (ref) {
+          const idx = existingMetas.findIndex((em) => em && em.phx_ref === ref);
+          if (idx >= 0) existingMetas[idx] = Object.assign({}, m);
+          else existingMetas.push(Object.assign({}, m));
+        } else {
+          existingMetas.push(Object.assign({}, m));
+        }
+      });
+      presenceStateMap[k] = { metas: existingMetas };
+    });
+
+    Object.keys(leaves).forEach((k) => {
+      const current = presenceStateMap[k];
+      if (!current || !Array.isArray(current.metas)) return;
+      const leftEntry = leaves[k];
+      const leftMetas = (leftEntry && Array.isArray(leftEntry.metas)) ? leftEntry.metas : [];
+      const refsToRemove = new Set(leftMetas.map((m) => m && m.phx_ref).filter(Boolean));
+      if (refsToRemove.size > 0) {
+        const remaining = current.metas.filter((m) => !m || !refsToRemove.has(m.phx_ref));
+        if (remaining.length > 0) {
+          presenceStateMap[k] = { metas: remaining };
+        } else {
+          delete presenceStateMap[k];
+        }
+      } else if (!joins[k]) {
+        delete presenceStateMap[k];
+      }
+    });
+  }
+
   function getActiveUsersArray() {
     const list = [];
     const seen = new Set();
     Object.keys(presenceStateMap).forEach((key) => {
       const entry = presenceStateMap[key];
-      const metas = entry && Array.isArray(entry.metas) ? entry.metas : [];
+      const metas = entry && Array.isArray(entry.metas) ? entry.metas.filter((m) => m && m.real_name) : [];
       if (!metas.length) return;
-      const latest = metas[metas.length - 1];
+      // Prefer active (non-away) tab if the user has multiple tabs open
+      const activeMetas = metas.filter((m) => !m.away);
+      const pool = activeMetas.length ? activeMetas : metas;
+      const latest = pool[pool.length - 1];
       if (!latest || !latest.real_name) return;
       const uid = latest.user_id || key;
       if (seen.has(uid)) return;
@@ -10475,7 +10542,7 @@ function initLiveChat() {
         real_name: String(latest.real_name),
         activity: String(latest.activity || "학습 중"),
         online_at: latest.online_at || "",
-        away: !!latest.away
+        away: !activeMetas.length
       });
     });
     const myUid = (typeof sbSession !== "undefined" && sbSession?.user?.id) ? sbSession.user.id : "";
@@ -10564,7 +10631,11 @@ function initLiveChat() {
 
     if (listEl) {
       if (!users.length) {
-        listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">접속 상태를 동기화하는 중입니다...</div>';
+        if (connState === "connected" && isMyPresenceHidden()) {
+          listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">현재 활동 중인 다른 회원이 없습니다. (내 계정은 숨김 상태)</div>';
+        } else {
+          listEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">접속 상태를 동기화하는 중입니다...</div>';
+        }
       } else {
         const safeEsc = (typeof escHtml === "function") ? escHtml : (s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])));
         listEl.innerHTML = users.map((u) => {
@@ -10591,7 +10662,7 @@ function initLiveChat() {
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">밴</button>` : ""}<button type="button" data-admin-hide-uid="${escHtml(u.user_id)}" data-admin-hide-name="${escHtml(u.real_name)}" class="btn-presence-admin-hide px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-extrabold whitespace-nowrap transition">숨김</button>` : ""}
+                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">밴</button>` : ""}<button type="button" data-admin-hide-uid="${safeEsc(u.user_id)}" data-admin-hide-name="${safeEsc(u.real_name)}" class="btn-presence-admin-hide px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-extrabold whitespace-nowrap transition">숨김</button>` : ""}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap">${statusTxt}</span>
               </div>
             </div>`;
@@ -10623,18 +10694,37 @@ function initLiveChat() {
 
   function sendWs(obj) {
     if (ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify(obj));
+      try {
+        ws.send(JSON.stringify(obj));
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
+    return false;
   }
 
   function isMyPresenceHidden() {
     return !!(typeof sbSession !== "undefined" && sbSession?.user?.user_metadata?.cau_hide_presence);
   }
 
+  function syncRealtimeAccessToken(token) {
+    if (!token || token === lastSentAccessToken) return;
+    if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return;
+    lastSentAccessToken = token;
+    sendWs({
+      topic: "realtime:cau_archive_presence",
+      event: "access_token",
+      payload: { access_token: token },
+      ref: String(refCounter++)
+    });
+  }
+
   function trackMyPresence(force) {
     if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return;
     const eligible = getEligibleUser();
     if (!eligible) return;
+    if (eligible.accessToken) syncRealtimeAccessToken(eligible.accessToken);
     if (isMyPresenceHidden()) {
       if (lastTrackedPayloadStr !== "__HIDDEN__") {
         lastTrackedPayloadStr = "__HIDDEN__";
@@ -10669,47 +10759,110 @@ function initLiveChat() {
     });
   }
 
-  function disconnectPresence() {
+  function clearSocketTimers() {
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+    pendingHbRef = null;
+  }
+
+  function disconnectPresence() {
+    connectSeq++;
+    isConnectingAuth = false;
+    clearSocketTimers();
     joined = false;
     lastTrackedPayloadStr = "";
+    lastSentAccessToken = "";
     presenceStateMap = {};
     connState = "disconnected";
     if (ws) {
-      try { ws.onclose = null; ws.close(); } catch (e) {}
+      const oldWs = ws;
       ws = null;
+      try { oldWs.onopen = null; oldWs.onmessage = null; oldWs.onerror = null; oldWs.onclose = null; oldWs.close(); } catch (e) {}
     }
     renderPresenceUI();
   }
 
-  function connectPresence() {
+  function scheduleReconnect(immediate) {
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+    if (!getEligibleUser()) return;
+    const delay = immediate ? 250 : Math.min(10000, 2000 * Math.pow(1.6, Math.min(reconnectAttempts, 4)));
+    reconnectAttempts++;
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      connectPresence();
+    }, delay);
+  }
+
+  function forceReconnect(immediate) {
+    disconnectPresence();
+    if (getEligibleUser()) {
+      scheduleReconnect(!!immediate);
+    }
+  }
+
+  async function connectPresence() {
     const eligible = getEligibleUser();
     if (!eligible) {
       disconnectPresence();
       return;
     }
-    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+    if (ws && ws.readyState === WebSocket.OPEN && joined) {
+      if (eligible.accessToken) syncRealtimeAccessToken(eligible.accessToken);
       trackMyPresence(true);
       renderPresenceUI();
       return;
     }
+    if (isConnectingAuth) {
+      return;
+    }
+    if (ws && (ws.readyState === WebSocket.CONNECTING || (ws.readyState === WebSocket.OPEN && !joined))) {
+      if (Date.now() - connectStartedAt < 10000) {
+        return;
+      }
+    }
+
     disconnectPresence();
+    const mySeq = ++connectSeq;
+    isConnectingAuth = true;
+    connectStartedAt = Date.now();
     connState = "connecting";
     renderPresenceUI();
 
-    const wsUrl = SUPABASE_URL.replace(/^https:/, "wss:") + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
     try {
-      ws = new WebSocket(wsUrl);
-    } catch (e) {
-      connState = "disconnected";
-      renderPresenceUI();
+      if (typeof sbEnsureValidSession === "function") {
+        await sbEnsureValidSession();
+      }
+    } catch (e) {} finally {
+      isConnectingAuth = false;
+    }
+
+    if (mySeq !== connectSeq) return;
+    const fresh = getEligibleUser();
+    if (!fresh) {
+      disconnectPresence();
       return;
     }
 
-    ws.onopen = () => {
+    const wsUrl = SUPABASE_URL.replace(/^https:/, "wss:") + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+    let sock = null;
+    try {
+      sock = new WebSocket(wsUrl);
+      ws = sock;
+    } catch (e) {
+      connState = "disconnected";
+      renderPresenceUI();
+      scheduleReconnect(false);
+      return;
+    }
+
+    sock.onopen = () => {
+      if (ws !== sock) return;
       const cur = getEligibleUser();
       if (!cur) { disconnectPresence(); return; }
+      lastServerActivityAt = Date.now();
+      const token = cur.accessToken || SUPABASE_ANON_KEY;
+      lastSentAccessToken = token;
       sendWs({
         topic: "realtime:cau_archive_presence",
         event: "phx_join",
@@ -10718,36 +10871,62 @@ function initLiveChat() {
             broadcast: { self: false },
             presence: { key: cur.userId }
           },
-          access_token: cur.accessToken || SUPABASE_ANON_KEY
+          access_token: token
         },
         ref: String(refCounter++)
       });
+      if (joinTimer) clearTimeout(joinTimer);
+      joinTimer = setTimeout(() => {
+        if (ws === sock && !joined) {
+          forceReconnect(false);
+        }
+      }, 10000);
+      if (hbTimer) clearInterval(hbTimer);
       hbTimer = setInterval(() => {
-        sendWs({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(refCounter++) });
+        if (ws !== sock) return;
+        if (pendingHbRef !== null) {
+          // Previous heartbeat got no reply -> half-open/dead socket
+          forceReconnect(true);
+          return;
+        }
+        const hbRef = String(refCounter++);
+        pendingHbRef = hbRef;
+        if (!sendWs({ topic: "phoenix", event: "heartbeat", payload: {}, ref: hbRef })) {
+          forceReconnect(false);
+        }
       }, 25000);
     };
 
-    ws.onmessage = (evt) => {
+    sock.onmessage = (evt) => {
+      if (ws !== sock) return;
+      lastServerActivityAt = Date.now();
       let msg = null;
       try { msg = JSON.parse(evt.data); } catch (e) { return; }
       if (!msg) return;
-      if (msg.event === "phx_reply" && msg.topic === "realtime:cau_archive_presence" && msg.payload?.status === "ok" && !joined) {
-        joined = true;
-        connState = "connected";
-        trackMyPresence(true);
-        renderPresenceUI();
+      if (msg.event === "phx_reply" && msg.topic === "phoenix") {
+        pendingHbRef = null;
+        return;
+      }
+      if (msg.event === "phx_reply" && msg.topic === "realtime:cau_archive_presence") {
+        if (msg.payload?.status === "ok") {
+          if (!joined) {
+            joined = true;
+            connState = "connected";
+            reconnectAttempts = 0;
+            if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
+            trackMyPresence(true);
+            renderPresenceUI();
+          }
+        } else if (msg.payload?.status === "error") {
+          forceReconnect(false);
+        }
+      } else if ((msg.event === "phx_error" || msg.event === "phx_close") && msg.topic === "realtime:cau_archive_presence") {
+        forceReconnect(false);
       } else if (msg.event === "presence_state" && msg.payload) {
-        presenceStateMap = Object.assign({}, msg.payload);
+        presenceStateMap = clonePresenceState(msg.payload);
         renderPresenceUI();
       } else if (msg.event === "presence_diff" && msg.payload) {
-        const joins = msg.payload.joins || {};
-        const leaves = msg.payload.leaves || {};
-        Object.keys(joins).forEach((k) => {
-          presenceStateMap[k] = joins[k];
-        });
-        Object.keys(leaves).forEach((k) => {
-          if (!joins[k]) delete presenceStateMap[k];
-        });
+        applyPresenceDiff(msg.payload);
         renderPresenceUI();
       } else if (msg.event === "broadcast" && msg.payload?.event === "admin_action" && msg.payload?.payload) {
         if (typeof window.__cauHandleAdminBroadcast === "function") {
@@ -10756,16 +10935,17 @@ function initLiveChat() {
       }
     };
 
-    ws.onerror = () => {};
+    sock.onerror = () => {};
 
-    ws.onclose = () => {
-      if (hbTimer) { clearInterval(hbTimer); hbTimer = null; }
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      clearSocketTimers();
       joined = false;
       ws = null;
       connState = "disconnected";
       renderPresenceUI();
       if (getEligibleUser()) {
-        reconnectTimer = setTimeout(() => connectPresence(), 4000);
+        scheduleReconnect(false);
       }
     };
   }
@@ -10825,8 +11005,14 @@ function initLiveChat() {
   function openOnlinePresenceModal() {
     renderPresenceUI();
     document.getElementById("online-presence-backdrop")?.classList.remove("hidden");
-    if (getEligibleUser() && connState !== "connected") {
-      connectPresence();
+    if (getEligibleUser()) {
+      if (connState !== "connected") {
+        connectPresence();
+      } else if (Date.now() - lastServerActivityAt > 40000) {
+        forceReconnect(true);
+      } else {
+        trackMyPresence(true);
+      }
     }
   }
 
@@ -10835,8 +11021,10 @@ function initLiveChat() {
   }
 
   window.cauRefreshPresence = function() {
-    if (getEligibleUser()) {
-      if (connState === "connected") {
+    const eligible = getEligibleUser();
+    if (eligible) {
+      if (connState === "connected" && joined && ws && ws.readyState === WebSocket.OPEN) {
+        if (eligible.accessToken) syncRealtimeAccessToken(eligible.accessToken);
         trackMyPresence(true);
         renderPresenceUI();
       } else {
@@ -10875,6 +11063,7 @@ function initLiveChat() {
       if (e.target.id === "online-presence-backdrop") closeOnlinePresenceModal();
     });
     document.getElementById("btn-presence-reconnect")?.addEventListener("click", () => {
+      reconnectAttempts = 0;
       disconnectPresence();
       connectPresence();
     });
@@ -10942,24 +11131,49 @@ function initLiveChat() {
       }
     });
 
-    // Hook into sbSaveSession & renderAll so login/logout/name/subject changes sync presence immediately
-    if (typeof window.sbSaveSession === "function" && !window.__cauOrigSbSaveSession) {
-      window.__cauOrigSbSaveSession = window.sbSaveSession;
-    }
     document.addEventListener("visibilitychange", () => {
-      if (getEligibleUser()) {
-        if (document.visibilityState === "visible" && connState !== "connected") {
+      if (!getEligibleUser()) return;
+      if (document.visibilityState === "visible") {
+        if (connState !== "connected" || !joined || !ws || ws.readyState !== WebSocket.OPEN) {
+          reconnectAttempts = 0;
           connectPresence();
+        } else if (Date.now() - lastServerActivityAt > 40000) {
+          // Likely woke up from mobile/OS sleep with a half-open socket
+          reconnectAttempts = 0;
+          forceReconnect(true);
         } else {
           trackMyPresence(true);
         }
+      } else {
+        trackMyPresence(true);
       }
     });
 
-    // Poll local activity label every 4s to re-track when subject/tab changes
+    window.addEventListener("online", () => {
+      if (getEligibleUser()) {
+        reconnectAttempts = 0;
+        forceReconnect(true);
+      }
+    });
+
+    window.addEventListener("focus", () => {
+      if (!getEligibleUser()) return;
+      if (connState === "disconnected" && !reconnectTimer) {
+        reconnectAttempts = 0;
+        connectPresence();
+      } else if (connState === "connected" && joined) {
+        trackMyPresence(false);
+      }
+    });
+
+    // Poll local activity label & auto-recover connection every 4s
     setInterval(() => {
       if (getEligibleUser()) {
-        if (connState === "connected") trackMyPresence(false);
+        if (connState === "connected" && joined) {
+          trackMyPresence(false);
+        } else if (connState === "disconnected" && !reconnectTimer && !isConnectingAuth) {
+          connectPresence();
+        }
       }
     }, 4000);
 
