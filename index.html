@@ -3054,6 +3054,8 @@ body.cau-app-entering main {
   body.auth-locked #cau-minigame-notice-bar,
   body.auth-locked #cau-minigame-admin-backdrop,
   body.auth-locked #cau-minigame-play-backdrop,
+  body.auth-locked #cau-dm-notice-bar,
+  body.auth-locked #cau-dm-backdrop,
   body.cau-banned-locked > header,
   body.cau-banned-locked > main,
   body.cau-banned-locked > footer,
@@ -3072,6 +3074,8 @@ body.cau-app-entering main {
   body.cau-banned-locked #cau-minigame-notice-bar,
   body.cau-banned-locked #cau-minigame-admin-backdrop,
   body.cau-banned-locked #cau-minigame-play-backdrop,
+  body.cau-banned-locked #cau-dm-notice-bar,
+  body.cau-banned-locked #cau-dm-backdrop,
   body.cau-banned-locked #cloud-auth-backdrop {
     display: none !important;
   }
@@ -4905,7 +4909,7 @@ function isAnyOverlayOpen() {
     "modal-backdrop", "memo-sheet-backdrop", "pdf-hub-backdrop",
     "notice-sheet-backdrop", "settings-sheet-backdrop", "subj-sheet-backdrop",
     "cloud-auth-backdrop", "online-presence-backdrop", "realname-edit-backdrop",
-    "admin-realname-backdrop", "cau-ban-lockout-overlay", "cau-minigame-admin-backdrop", "cau-minigame-play-backdrop"
+    "admin-realname-backdrop", "cau-ban-lockout-overlay", "cau-minigame-admin-backdrop", "cau-minigame-play-backdrop", "cau-dm-backdrop"
   ];
   for (const id of ids) {
     const el = document.getElementById(id);
@@ -11012,7 +11016,7 @@ function initLiveChat() {
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">밴</button>` : ""}<button type="button" data-admin-hide-uid="${safeEsc(u.user_id)}" data-admin-hide-name="${safeEsc(u.real_name)}" class="btn-presence-admin-hide px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-extrabold whitespace-nowrap transition">숨김</button>` : ""}
+                ${(typeof window.isCauAdmin === "function" && window.isCauAdmin()) ? `<button type="button" data-admin-edit-uid="${safeEsc(u.user_id)}" data-admin-edit-name="${safeEsc(u.real_name)}" class="btn-presence-admin-edit px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold whitespace-nowrap transition">실명 수정</button>${!isMe ? `<button type="button" data-admin-dm-uid="${safeEsc(u.user_id)}" data-admin-dm-name="${safeEsc(u.real_name)}" class="btn-presence-admin-dm px-2 py-0.5 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 border border-indigo-300 text-[10px] font-extrabold whitespace-nowrap transition">💌 개인챗</button><button type="button" data-admin-ban-uid="${safeEsc(u.user_id)}" data-admin-ban-name="${safeEsc(u.real_name)}" class="btn-presence-admin-ban px-2 py-0.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] font-extrabold whitespace-nowrap transition">밴</button>` : ""}<button type="button" data-admin-hide-uid="${safeEsc(u.user_id)}" data-admin-hide-name="${safeEsc(u.real_name)}" class="btn-presence-admin-hide px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-[10px] font-extrabold whitespace-nowrap transition">숨김</button>` : ""}
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusBadgeCls} whitespace-nowrap">${statusTxt}</span>
               </div>
             </div>`;
@@ -11035,6 +11039,13 @@ function initLiveChat() {
           b.addEventListener("click", () => {
             if (typeof window.openAdminQuickHidePresence === "function") {
               window.openAdminQuickHidePresence(b.dataset.adminHideUid, b.dataset.adminHideName);
+            }
+          });
+        });
+        listEl.querySelectorAll(".btn-presence-admin-dm").forEach((b) => {
+          b.addEventListener("click", () => {
+            if (typeof window.openCauAdminDm === "function") {
+              window.openCauAdminDm(b.dataset.adminDmUid, b.dataset.adminDmName, "");
             }
           });
         });
@@ -11293,6 +11304,10 @@ function initLiveChat() {
         if (typeof window.__cauHandleChatReadBroadcast === "function") {
           window.__cauHandleChatReadBroadcast(msg.payload.payload);
         }
+      } else if (msg.event === "broadcast" && msg.payload?.event === "admin_dm" && msg.payload?.payload) {
+        if (typeof window.__cauHandleDmBroadcast === "function") {
+          window.__cauHandleDmBroadcast(msg.payload.payload);
+        }
       }
     };
 
@@ -11433,6 +11448,19 @@ function initLiveChat() {
         type: "broadcast",
         event: "chat_read",
         payload: readPayload
+      },
+      ref: String(refCounter++)
+    });
+  };
+  window.__cauSendDmBroadcast = function(dmPayload) {
+    if (!joined || !ws || ws.readyState !== WebSocket.OPEN) return false;
+    return sendWs({
+      topic: "realtime:cau_archive_presence",
+      event: "broadcast",
+      payload: {
+        type: "broadcast",
+        event: "admin_dm",
+        payload: dmPayload
       },
       ref: String(refCounter++)
     });
@@ -11803,6 +11831,35 @@ returns integer language sql security definer set search_path = public, auth as 
 $$;
 revoke all on function public.get_chat_member_count() from public;
 grant execute on function public.get_chat_member_count() to authenticated;
+create table if not exists public.admin_direct_messages (
+  id bigint generated always as identity primary key,
+  target_user_id uuid not null references auth.users(id) on delete cascade,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  sender_name text not null,
+  is_from_admin boolean not null default false,
+  message text not null,
+  is_read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_admin_dm_target_created on public.admin_direct_messages (target_user_id, created_at desc);
+alter table public.admin_direct_messages enable row level security;
+drop policy if exists "admin_dm_select" on public.admin_direct_messages;
+create policy "admin_dm_select" on public.admin_direct_messages
+  for select to authenticated
+  using (auth.uid() = target_user_id or lower(coalesce(auth.jwt() ->> 'email', '')) = 'chiwen0828@naver.com');
+drop policy if exists "admin_dm_insert" on public.admin_direct_messages;
+create policy "admin_dm_insert" on public.admin_direct_messages
+  for insert to authenticated
+  with check (
+    auth.uid() = sender_id
+    and ((is_from_admin = true and lower(coalesce(auth.jwt() ->> 'email', '')) = 'chiwen0828@naver.com')
+      or (is_from_admin = false and auth.uid() = target_user_id))
+  );
+drop policy if exists "admin_dm_update_read" on public.admin_direct_messages;
+create policy "admin_dm_update_read" on public.admin_direct_messages
+  for update to authenticated
+  using (auth.uid() = target_user_id or lower(coalesce(auth.jwt() ->> 'email', '')) = 'chiwen0828@naver.com')
+  with check (auth.uid() = target_user_id or lower(coalesce(auth.jwt() ->> 'email', '')) = 'chiwen0828@naver.com');
 notify pgrst, 'reload schema';`;
 
   function isCauAdmin() {
@@ -11993,6 +12050,7 @@ notify pgrst, 'reload schema';`;
       const actionControls = isSelfAdmin
         ? `<div class="flex items-center gap-1 shrink-0"><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold">관리자</span>${hideBtn}</div>`
         : `<div class="flex items-center gap-1 flex-wrap justify-end shrink-0">
+            <button type="button" data-dm-uid="${safeEsc(u.id)}" data-dm-name="${safeEsc(u.full_name || u.email)}" data-dm-email="${safeEsc(u.email || "")}" class="btn-admin-open-dm px-2 py-1 rounded-lg border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-[10px] font-extrabold whitespace-nowrap transition">💌 개인챗</button>
             ${hideBtn}
             <button type="button" data-lock-uid="${safeEsc(u.id)}" data-lock-next="${u.name_locked ? "0" : "1"}" class="btn-admin-toggle-lock px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.name_locked ? "bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100" : "bg-white border-slate-300 text-slate-600 hover:bg-slate-100"}">${u.name_locked ? "잠금해제" : "잠금"}</button>
             <button type="button" data-ban-uid="${safeEsc(u.id)}" data-ban-name="${safeEsc(u.full_name || u.email)}" data-ban-next="${u.is_banned ? "0" : "1"}" class="btn-admin-toggle-ban px-2 py-1 rounded-lg border text-[10px] font-extrabold whitespace-nowrap transition ${u.is_banned ? "bg-emerald-600 border-emerald-700 text-white hover:bg-emerald-700" : "bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100"}">${u.is_banned ? "밴 해제" : "밴"}</button>
@@ -12094,6 +12152,13 @@ notify pgrst, 'reload schema';`;
         btn.textContent = "파기 중...";
         await executeAdminDeleteUser(uid, name, email);
         btn.disabled = false;
+      });
+    });
+    listEl.querySelectorAll(".btn-admin-open-dm").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (typeof window.openCauAdminDm === "function") {
+          window.openCauAdminDm(btn.dataset.dmUid, btn.dataset.dmName, btn.dataset.dmEmail || "");
+        }
       });
     });
   }
@@ -13284,6 +13349,395 @@ notify pgrst, 'reload schema';`;
     document.addEventListener("DOMContentLoaded", bindMinigameUI);
   } else {
     bindMinigameUI();
+  }
+})();
+</script>
+
+
+<!-- ==================== ADMIN 1:1 DIRECT MESSAGE (개인챗) ==================== -->
+<div id="cau-dm-notice-bar" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[9550] w-[calc(100%-1.5rem)] max-w-lg pointer-events-auto">
+  <div class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-2xl border border-indigo-400/40 backdrop-blur-md">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="text-lg shrink-0">💌</span>
+      <div class="min-w-0">
+        <div id="cau-dm-notice-title" class="text-xs font-extrabold text-indigo-200 truncate">관리자 개인 메시지 도착</div>
+        <div id="cau-dm-notice-preview" class="text-[11px] text-white/90 truncate">메시지를 확인해 주세요</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-dm-notice-open" class="app-press px-2.5 py-1 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-[11px] font-extrabold whitespace-nowrap transition">확인 · 답장</button>
+      <button type="button" id="btn-dm-notice-close" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-slate-200 transition">✕</button>
+    </div>
+  </div>
+</div>
+
+<div id="cau-dm-backdrop" class="hidden fixed inset-0 z-[9650] bg-slate-950/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div class="bg-white dark:bg-slate-900 w-full max-w-md h-[min(78dvh,580px)] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+    <!-- Header -->
+    <div class="px-4 py-3.5 bg-gradient-to-r from-indigo-600 via-violet-600 to-indigo-700 text-white flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm">💌</span>
+          <h3 id="cau-dm-title" class="text-sm font-extrabold truncate">1:1 개인챗</h3>
+        </div>
+        <p id="cau-dm-sub" class="text-[11px] text-indigo-100/90 truncate mt-0.5">관리자와 1:1 비공개 대화</p>
+      </div>
+      <button type="button" id="btn-close-cau-dm" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition shrink-0">닫기</button>
+    </div>
+
+    <!-- Messages -->
+    <div id="cau-dm-messages" class="flex-1 min-h-0 overflow-y-auto p-4 space-y-2.5 bg-slate-50/70 dark:bg-slate-950/50 text-xs"></div>
+
+    <!-- Composer -->
+    <form id="cau-dm-form" class="p-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center gap-2 shrink-0">
+      <input id="cau-dm-input" type="text" maxlength="400" autocomplete="off" placeholder="1:1 메시지를 입력하세요..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <button type="submit" id="btn-cau-dm-send" class="app-press px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm whitespace-nowrap transition">전송</button>
+    </form>
+  </div>
+</div>
+
+<script>
+(function initCauAdminDirectMessage() {
+  let dmOpen = false;
+  let dmTargetUid = "";
+  let dmTargetName = "";
+  let dmTargetEmail = "";
+  let dmMessagesByTarget = {}; // target_user_id -> [msg, ...]
+  let dmTableMissing = false;
+  let pendingNoticeTarget = null; // { uid, name, email }
+  let seenUnreadIds = new Set();
+
+  function safeEsc(s) {
+    if (typeof escHtml === "function") return escHtml(s);
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  function isAdmin() {
+    return typeof window.isCauAdmin === "function" && window.isCauAdmin();
+  }
+
+  function fmtTime(iso) {
+    try {
+      return new Date(iso).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+    } catch (_) { return ""; }
+  }
+
+  function playDmChime() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(784, now);
+      osc.frequency.setValueAtTime(1046.5, now + 0.1);
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.28);
+      setTimeout(() => { try { ctx.close(); } catch (_) {} }, 500);
+    } catch (_) {}
+  }
+
+  function pushLocalDmMessage(targetUid, msg) {
+    if (!targetUid || !msg) return;
+    if (!dmMessagesByTarget[targetUid]) dmMessagesByTarget[targetUid] = [];
+    const arr = dmMessagesByTarget[targetUid];
+    const sig = msg.id ? `id:${msg.id}` : `ts:${msg.sender_id}:${msg.created_at}:${msg.message}`;
+    if (arr.some(x => (x.id ? `id:${x.id}` : `ts:${x.sender_id}:${x.created_at}:${x.message}`) === sig)) return;
+    arr.push(msg);
+    arr.sort((a, b) => Date.parse(a.created_at || 0) - Date.parse(b.created_at || 0));
+  }
+
+  function renderDmMessages(autoScroll) {
+    const box = document.getElementById("cau-dm-messages");
+    if (!box) return;
+    const list = dmMessagesByTarget[dmTargetUid] || [];
+    const myUid = (typeof sbSession !== "undefined" && sbSession?.user?.id) ? sbSession.user.id : "";
+
+    if (!list.length) {
+      box.innerHTML = `<div class="py-12 text-center text-slate-400 text-xs leading-relaxed">아직 나눈 개인 메시지가 없습니다.<br>${isAdmin() ? `${safeEsc(dmTargetName || "회원")}님에게 첫 개인 메시지를 보내보세요.` : "관리자에게 답장을 남길 수 있습니다."}</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map((m) => {
+      const isMe = m.sender_id === myUid;
+      const tm = fmtTime(m.created_at);
+      const safeMsg = safeEsc(m.message || "").replace(/\n/g, "<br>");
+      const senderLabel = m.is_from_admin ? "👑 관리자" : safeEsc(m.sender_name || "회원");
+      if (isMe) {
+        return `
+          <div class="flex flex-col items-end gap-0.5">
+            <div class="flex items-center gap-1.5 text-[10px] text-slate-400">
+              <span>${tm}</span>
+              <span class="font-bold text-indigo-600 dark:text-indigo-300">${senderLabel}</span>
+            </div>
+            <div class="flex items-end justify-end w-full">
+              <div class="max-w-[85%] px-3 py-2 rounded-2xl rounded-tr-sm bg-indigo-600 text-white leading-relaxed shadow-sm" style="word-break:keep-all;overflow-wrap:anywhere;">${safeMsg}</div>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="flex flex-col items-start gap-0.5">
+          <div class="flex items-center gap-1.5 text-[10px] text-slate-500">
+            <span class="font-extrabold text-slate-800 dark:text-slate-200">${senderLabel}</span>
+            <span>${tm}</span>
+          </div>
+          <div class="flex items-end justify-start w-full">
+            <div class="max-w-[85%] px-3 py-2 rounded-2xl rounded-tl-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 leading-relaxed shadow-sm" style="word-break:keep-all;overflow-wrap:anywhere;">${safeMsg}</div>
+          </div>
+        </div>`;
+    }).join("");
+
+    if (autoScroll !== false) {
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  async function fetchDmThread(targetUid) {
+    if (!targetUid || dmTableMissing) return;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess || !sess.user) return;
+      const url = `${SUPABASE_URL}/rest/v1/admin_direct_messages?target_user_id=eq.${encodeURIComponent(targetUid)}&select=id,target_user_id,sender_id,sender_name,is_from_admin,message,is_read,created_at&order=created_at.asc&limit=100`;
+      const res = await fetch(url, { method: "GET", headers: sbHeaders(sess.access_token) });
+      if (res.status === 404) { dmTableMissing = true; return; }
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (Array.isArray(rows)) {
+        rows.forEach(r => pushLocalDmMessage(targetUid, r));
+        if (dmOpen && dmTargetUid === targetUid) renderDmMessages(true);
+      }
+      // Mark incoming messages as read
+      const filterFromAdmin = isAdmin() ? "false" : "true";
+      await fetch(`${SUPABASE_URL}/rest/v1/admin_direct_messages?target_user_id=eq.${encodeURIComponent(targetUid)}&is_from_admin=eq.${filterFromAdmin}&is_read=eq.false`, {
+        method: "PATCH",
+        headers: Object.assign(sbHeaders(sess.access_token), { "Prefer": "return=minimal" }),
+        body: JSON.stringify({ is_read: true })
+      });
+    } catch (_) {}
+  }
+
+  function showDmNotice(targetUid, targetName, targetEmail, titleText, previewText) {
+    pendingNoticeTarget = { uid: targetUid, name: targetName, email: targetEmail || "" };
+    const tEl = document.getElementById("cau-dm-notice-title");
+    const pEl = document.getElementById("cau-dm-notice-preview");
+    if (tEl) tEl.textContent = titleText;
+    if (pEl) pEl.textContent = previewText;
+    document.getElementById("cau-dm-notice-bar")?.classList.remove("hidden");
+    playDmChime();
+  }
+
+  async function openCauAdminDm(targetUid, targetName, targetEmail) {
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
+    const myUid = sbSession.user.id;
+    const effectiveTargetUid = isAdmin() ? targetUid : myUid;
+    if (!effectiveTargetUid) return;
+
+    dmTargetUid = effectiveTargetUid;
+    dmTargetName = isAdmin() ? (targetName || targetEmail || "회원") : "관리자";
+    dmTargetEmail = targetEmail || "";
+    dmOpen = true;
+
+    document.getElementById("cau-dm-notice-bar")?.classList.add("hidden");
+    document.getElementById("online-presence-backdrop")?.classList.add("hidden");
+    document.getElementById("admin-realname-backdrop")?.classList.add("hidden");
+
+    const titleEl = document.getElementById("cau-dm-title");
+    const subEl = document.getElementById("cau-dm-sub");
+    if (titleEl) titleEl.textContent = isAdmin() ? `💌 ${dmTargetName}님과 개인챗` : "💌 관리자 1:1 개인챗";
+    if (subEl) subEl.textContent = isAdmin()
+      ? (dmTargetEmail ? `${dmTargetEmail} · 비공개 1:1 대화` : "선택한 회원에게만 보이는 비공개 1:1 대화")
+      : "관리자와 나만 볼 수 있는 비공개 1:1 대화";
+
+    document.getElementById("cau-dm-backdrop")?.classList.remove("hidden");
+    renderDmMessages(true);
+    await fetchDmThread(dmTargetUid);
+    setTimeout(() => {
+      const inp = document.getElementById("cau-dm-input");
+      if (inp) { try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); } }
+    }, 80);
+  }
+  window.openCauAdminDm = openCauAdminDm;
+
+  function closeCauAdminDm() {
+    dmOpen = false;
+    document.getElementById("cau-dm-backdrop")?.classList.add("hidden");
+  }
+
+  async function sendDmMessage(text) {
+    const clean = (text || "").trim();
+    if (!clean || !dmTargetUid) return;
+    const sess = await sbEnsureValidSession();
+    if (!sess || !sess.user) return;
+
+    const fromAdmin = isAdmin();
+    const myUid = sess.user.id;
+    const rn = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    const meta = sess.user.user_metadata || {};
+    const senderName = fromAdmin
+      ? (rn || "관리자")
+      : (rn || String(meta.full_name || meta.name || String(sess.user.email || "").split("@")[0] || "회원").trim());
+
+    const sendBtn = document.getElementById("btn-cau-dm-send");
+    if (sendBtn) sendBtn.disabled = true;
+
+    let savedRow = {
+      id: "local_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      target_user_id: dmTargetUid,
+      sender_id: myUid,
+      sender_name: senderName,
+      is_from_admin: fromAdmin,
+      message: clean.slice(0, 400),
+      is_read: false,
+      created_at: new Date().toISOString()
+    };
+
+    try {
+      if (!dmTableMissing) {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_direct_messages`, {
+          method: "POST",
+          headers: Object.assign(sbHeaders(sess.access_token), { "Prefer": "return=representation" }),
+          body: JSON.stringify({
+            target_user_id: dmTargetUid,
+            sender_id: myUid,
+            sender_name: senderName,
+            is_from_admin: fromAdmin,
+            message: clean.slice(0, 400)
+          })
+        });
+        if (res.status === 404) {
+          dmTableMissing = true;
+        } else if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows[0]) savedRow = rows[0];
+        }
+      }
+
+      pushLocalDmMessage(dmTargetUid, savedRow);
+      renderDmMessages(true);
+
+      if (typeof window.__cauSendDmBroadcast === "function") {
+        window.__cauSendDmBroadcast(savedRow);
+      }
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  }
+
+  window.__cauHandleDmBroadcast = function(payload) {
+    if (!payload || !payload.target_user_id || !payload.message) return;
+    if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
+    const myUid = sbSession.user.id;
+    if (payload.sender_id === myUid) return;
+
+    const amAdmin = isAdmin();
+    // Only target user or admin should receive this private message
+    if (!amAdmin && payload.target_user_id !== myUid) return;
+
+    pushLocalDmMessage(payload.target_user_id, payload);
+
+    if (dmOpen && dmTargetUid === payload.target_user_id) {
+      renderDmMessages(true);
+      playDmChime();
+      fetchDmThread(payload.target_user_id);
+    } else if (amAdmin) {
+      showDmNotice(
+        payload.target_user_id,
+        payload.sender_name || "회원",
+        "",
+        `💌 ${payload.sender_name || "회원"}님의 개인챗 답장`,
+        payload.message
+      );
+    } else {
+      showDmNotice(
+        myUid,
+        "관리자",
+        "",
+        "💌 관리자로부터 개인 메시지가 도착했습니다",
+        payload.message
+      );
+    }
+  };
+
+  async function pollUnreadAdminDms() {
+    if (dmTableMissing || typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
+    try {
+      const sess = await sbEnsureValidSession();
+      if (!sess || !sess.user) return;
+      const myUid = sess.user.id;
+      const amAdmin = isAdmin();
+      const query = amAdmin
+        ? `is_from_admin=eq.false&is_read=eq.false&select=id,target_user_id,sender_id,sender_name,is_from_admin,message,created_at&order=created_at.desc&limit=10`
+        : `target_user_id=eq.${encodeURIComponent(myUid)}&is_from_admin=eq.true&is_read=eq.false&select=id,target_user_id,sender_id,sender_name,is_from_admin,message,created_at&order=created_at.desc&limit=10`;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/admin_direct_messages?${query}`, {
+        method: "GET",
+        headers: sbHeaders(sess.access_token)
+      });
+      if (res.status === 404) { dmTableMissing = true; return; }
+      if (!res.ok) return;
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return;
+      const newest = rows[0];
+      if (!newest || seenUnreadIds.has(newest.id)) return;
+      seenUnreadIds.add(newest.id);
+      rows.slice().reverse().forEach(r => pushLocalDmMessage(r.target_user_id, r));
+      if (dmOpen && dmTargetUid === newest.target_user_id) {
+        renderDmMessages(true);
+      } else if (amAdmin) {
+        showDmNotice(newest.target_user_id, newest.sender_name || "회원", "", `💌 ${newest.sender_name || "회원"}님의 읽지 않은 개인챗`, newest.message);
+      } else {
+        showDmNotice(myUid, "관리자", "", "💌 관리자로부터 개인 메시지가 도착했습니다", newest.message);
+      }
+    } catch (_) {}
+  }
+
+  function bindDmUI() {
+    if (window.__cauDmBound) return;
+    window.__cauDmBound = true;
+
+    document.getElementById("btn-close-cau-dm")?.addEventListener("click", closeCauAdminDm);
+    document.getElementById("cau-dm-backdrop")?.addEventListener("click", (e) => {
+      if (e.target.id === "cau-dm-backdrop") closeCauAdminDm();
+    });
+    document.getElementById("btn-dm-notice-close")?.addEventListener("click", () => {
+      document.getElementById("cau-dm-notice-bar")?.classList.add("hidden");
+    });
+    document.getElementById("btn-dm-notice-open")?.addEventListener("click", () => {
+      if (pendingNoticeTarget) {
+        openCauAdminDm(pendingNoticeTarget.uid, pendingNoticeTarget.name, pendingNoticeTarget.email);
+      } else if (typeof sbSession !== "undefined" && sbSession?.user) {
+        openCauAdminDm(sbSession.user.id, "관리자", "");
+      }
+    });
+    document.getElementById("cau-dm-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const inp = document.getElementById("cau-dm-input");
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      if (inp) inp.value = "";
+      await sendDmMessage(val);
+    });
+    document.getElementById("cau-dm-input")?.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById("cau-dm-form")?.requestSubmit();
+      }
+    });
+
+    setTimeout(pollUnreadAdminDms, 2200);
+    setInterval(() => {
+      if (document.visibilityState === "visible") pollUnreadAdminDms();
+    }, 25000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindDmUI);
+  } else {
+    bindDmUI();
   }
 })();
 </script>
