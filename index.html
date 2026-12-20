@@ -3359,6 +3359,8 @@ body.cau-app-entering main {
           <option value="wrong">오답만</option>
           <option value="bookmarked">북마크만</option>
           <option value="memoed">메모 있음</option>
+          <option value="mcq">객관식만</option>
+          <option value="short">주관식만</option>
         </select>
 
         <div class="flex-1 min-w-[150px] relative">
@@ -4088,6 +4090,8 @@ function getFilteredList() {
   else if (state.status === "wrong") list = list.filter(x => state.records[x.id] && !state.records[x.id].ok);
   else if (state.status === "bookmarked") list = list.filter(x => state.bookmarks[x.id]);
   else if (state.status === "memoed") list = list.filter(x => !!(state.memos[x.id] && state.memos[x.id].trim()));
+  else if (state.status === "mcq") list = list.filter(x => x.t === "mcq");
+  else if (state.status === "short") list = list.filter(x => x.t !== "mcq");
   if (state.search.trim()) {
     const q = state.search.trim().toLowerCase();
     list = list.filter(x =>
@@ -4853,7 +4857,7 @@ function renderMobileFilterBar() {
     chips.push({ key: "unit", label: shortU });
   }
   if (state.status !== "all") {
-    const stMap = { unsolved: "미풀이만", wrong: "오답만", bookmarked: "북마크만", memoed: "메모 있음" };
+    const stMap = { unsolved: "미풀이만", wrong: "오답만", bookmarked: "북마크만", memoed: "메모 있음", mcq: "객관식만", short: "주관식만" };
     chips.push({ key: "status", label: stMap[state.status] || state.status });
   }
   if (state.search.trim()) {
