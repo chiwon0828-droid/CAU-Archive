@@ -2898,7 +2898,8 @@ body.cau-app-entering main {
 </style>
 
 <style id="cau-auth-gate-css">
-  body.auth-locked {
+  body.auth-locked,
+  body.cau-banned-locked {
     overflow: hidden !important;
     background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 48%, #e0e7ff 100%) !important;
   }
@@ -2908,10 +2909,35 @@ body.cau-app-entering main {
   body.auth-locked #bottom-tab-bar,
   body.auth-locked #chat-fab,
   body.auth-locked #chat-drawer,
+  body.auth-locked #live-chat-fab,
+  body.auth-locked #live-chat-drawer,
   body.auth-locked #subj-sheet-backdrop,
   body.auth-locked #settings-sheet-backdrop,
   body.auth-locked #pdf-download-modal,
-  body.auth-locked #notice-modal {
+  body.auth-locked #pdf-hub-backdrop,
+  body.auth-locked #notice-modal,
+  body.auth-locked #notice-sheet-backdrop,
+  body.auth-locked #online-presence-backdrop,
+  body.auth-locked #realname-edit-backdrop,
+  body.auth-locked #memo-sheet-backdrop,
+  body.auth-locked #modal-backdrop,
+  body.auth-locked #admin-realname-backdrop,
+  body.cau-banned-locked > header,
+  body.cau-banned-locked > main,
+  body.cau-banned-locked > footer,
+  body.cau-banned-locked #bottom-tab-bar,
+  body.cau-banned-locked #live-chat-fab,
+  body.cau-banned-locked #live-chat-drawer,
+  body.cau-banned-locked #subj-sheet-backdrop,
+  body.cau-banned-locked #settings-sheet-backdrop,
+  body.cau-banned-locked #pdf-hub-backdrop,
+  body.cau-banned-locked #notice-sheet-backdrop,
+  body.cau-banned-locked #online-presence-backdrop,
+  body.cau-banned-locked #realname-edit-backdrop,
+  body.cau-banned-locked #memo-sheet-backdrop,
+  body.cau-banned-locked #modal-backdrop,
+  body.cau-banned-locked #admin-realname-backdrop,
+  body.cau-banned-locked #cloud-auth-backdrop {
     display: none !important;
   }
   body.auth-locked #cloud-auth-backdrop {
@@ -8663,6 +8689,17 @@ async function sbEnsureValidSession() {
       body: JSON.stringify({ refresh_token: sbSession.refresh_token })
     });
     if (!res.ok) {
+      let errTxt = "";
+      try { errTxt = (await res.text()).toLowerCase(); } catch (_) {}
+      if (errTxt.includes("banned") || errTxt.includes("user_banned")) {
+        if (sbSession && sbSession.user) {
+          const meta = Object.assign({}, sbSession.user.user_metadata || {}, { cau_banned: true });
+          sbSession.user = Object.assign({}, sbSession.user, { user_metadata: meta });
+          sbSaveSession(sbSession);
+          if (typeof window.__cauEnforceBanLockout === "function") window.__cauEnforceBanLockout();
+        }
+        return null;
+      }
       sbSaveSession(null);
       return null;
     }
@@ -8999,6 +9036,7 @@ function initSupabaseSync() {
         if (rawMsg.includes("Invalid login credentials")) koMsg = "이메일 또는 비밀번호가 올바르지 않습니다.";
         else if (rawMsg.includes("Email not confirmed")) koMsg = "이메일 인증이 완료되지 않았습니다. 받은편지함을 확인해 주세요.";
         else if (rawMsg.includes("User already registered")) koMsg = "이미 가입된 이메일입니다. 로그인 탭을 이용해 주세요.";
+        else if (rawMsg.toLowerCase().includes("banned")) koMsg = "관리자에 의해 이용이 정지(밴)된 계정입니다. 해제가 필요하면 관리자에게 문의해 주세요.";
         sbSetInlineMsg("cloud-auth-msg", koMsg, "error");
         return;
       }
@@ -10457,11 +10495,19 @@ function initLiveChat() {
 
   function getEligibleUser() {
     if (typeof sbSession === "undefined" || !sbSession || !sbSession.user) return null;
-    const realName = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
-    if (!realName) return null;
+    const meta = sbSession.user.user_metadata || {};
+    const isAdmin = (typeof window.isCauAdmin === "function" && window.isCauAdmin());
+    const bannedUntilTs = sbSession.user.banned_until ? Date.parse(sbSession.user.banned_until) : 0;
+    if (!isAdmin && (meta.cau_banned || (bannedUntilTs && bannedUntilTs > Date.now()))) return null;
+    const validRealName = (typeof getCurrentUserRealName === "function") ? getCurrentUserRealName() : "";
+    const emailPrefix = String(sbSession.user.email || "").split("@")[0].trim();
+    const rawMetaName = String(meta.full_name || meta.name || "").trim();
+    const fallbackBase = rawMetaName || emailPrefix || "미등록 회원";
+    const displayName = validRealName || `${fallbackBase} (실명 미등록)`;
     return {
       userId: sbSession.user.id,
-      realName,
+      realName: displayName,
+      hasValidRealName: !!validRealName,
       accessToken: sbSession.access_token
     };
   }
@@ -11399,33 +11445,49 @@ notify pgrst, 'reload schema';`;
   }
   window.isCauAdmin = isCauAdmin;
 
+  function isUserObjectBanned(u) {
+    if (!u) return false;
+    const meta = u.user_metadata || {};
+    if (meta.cau_banned) return true;
+    if (u.banned_until) {
+      const ts = Date.parse(u.banned_until);
+      if (!isNaN(ts) && ts > Date.now()) return true;
+    }
+    return false;
+  }
+
   function enforceBanLockoutUI() {
     const overlay = document.getElementById("cau-ban-lockout-overlay");
     const reasonEl = document.getElementById("cau-ban-reason-text");
     if (!overlay) return;
     if (isCauAdmin()) {
       overlay.classList.add("hidden");
+      document.body.classList.remove("cau-banned-locked");
       return;
     }
-    const meta = (typeof sbSession !== "undefined" && sbSession?.user?.user_metadata) ? sbSession.user.user_metadata : null;
-    const isBanned = !!(meta && meta.cau_banned);
+    const userObj = (typeof sbSession !== "undefined" && sbSession?.user) ? sbSession.user : null;
+    const meta = userObj?.user_metadata || null;
+    const isBanned = isUserObjectBanned(userObj);
     if (isBanned) {
       if (reasonEl) {
-        const r = String(meta.cau_ban_reason || "").trim();
+        const r = String(meta?.cau_ban_reason || "").trim();
         reasonEl.textContent = r
           ? `사유: ${r}`
           : "관리자에 의해 이 계정의 사이트 접근 및 모든 활동이 제한되었습니다.";
       }
       overlay.classList.remove("hidden");
+      document.body.classList.add("cau-banned-locked");
       document.body.style.overflow = "hidden";
       if (typeof window.__cauDisconnectPresence === "function") window.__cauDisconnectPresence();
       if (typeof stopChatPolling === "function") stopChatPolling();
       document.getElementById("live-chat-drawer")?.classList.add("hidden");
     } else {
       overlay.classList.add("hidden");
+      document.body.classList.remove("cau-banned-locked");
       document.body.style.overflow = "";
     }
   }
+  window.__cauEnforceBanLockout = enforceBanLockoutUI;
 
   window.__cauHandleAdminBroadcast = function(payload) {
     if (!payload || typeof sbSession === "undefined" || !sbSession || !sbSession.user) return;
@@ -11931,16 +11993,16 @@ notify pgrst, 'reload schema';`;
         headers: sbHeaders(sess.access_token)
       });
       if (!res.ok) {
-        if (res.status === 401 || res.status === 403) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
           const txt = await res.text();
           const low = txt.toLowerCase();
-          if (low.includes("banned")) {
+          if (low.includes("banned") || low.includes("user_banned")) {
             const meta = Object.assign({}, sess.user.user_metadata || {}, { cau_banned: true });
             sess.user = Object.assign({}, sess.user, { user_metadata: meta });
             sbSaveSession(sess);
             enforceBanLockoutUI();
           } else if (low.includes("user_not_found") || low.includes("does not exist")) {
-            if (typeof sbClearSession === "function") sbClearSession();
+            if (typeof sbSaveSession === "function") sbSaveSession(null);
             else { try { sbSession = null; localStorage.removeItem("cau_sb_session_v1"); } catch (e) {} }
             if (typeof sbUpdateUI === "function") sbUpdateUI();
           }
@@ -11949,9 +12011,9 @@ notify pgrst, 'reload schema';`;
       }
       const latestUser = await res.json();
       if (!latestUser || !latestUser.id) return;
-      const prevMeta = JSON.stringify(sess.user.user_metadata || {});
-      const nextMeta = JSON.stringify(latestUser.user_metadata || {});
-      if (prevMeta !== nextMeta) {
+      const prevSig = JSON.stringify([sess.user.user_metadata || {}, sess.user.banned_until || null]);
+      const nextSig = JSON.stringify([latestUser.user_metadata || {}, latestUser.banned_until || null]);
+      if (prevSig !== nextSig) {
         sess.user = latestUser;
         sbSaveSession(sess);
       }
@@ -11975,7 +12037,9 @@ notify pgrst, 'reload schema';`;
     document.getElementById("btn-ban-logout")?.addEventListener("click", () => {
       document.getElementById("btn-cloud-logout")?.click();
       document.getElementById("cau-ban-lockout-overlay")?.classList.add("hidden");
+      document.body.classList.remove("cau-banned-locked");
       document.body.style.overflow = "";
+      if (typeof sbEnforceAuthGate === "function") sbEnforceAuthGate();
     });
 
     syncAdminButtonsVisibility();
