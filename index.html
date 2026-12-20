@@ -3290,6 +3290,7 @@ let state = {
   quizIdx: 0,
   studyHideAns: false,
   studyPage: 1,
+  studyAnchors: {},
   slideDeckIdx: 0,
   slidePage: 1,
   slideSearch: "",
@@ -5004,7 +5005,7 @@ function renderStudy() {
       const isMemo = hasMemo(it.id);
       const memoTxt = isMemo ? state.memos[it.id].trim() : "";
       return `
-        <article class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
+        <article data-study-item-id="${it.id}" data-study-idx="${idxNum}" class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-xs font-extrabold text-slate-400">#${idxNum}</span>
@@ -5969,8 +5970,62 @@ function renderReview() {
 }
 
 // ==================== GLOBAL MODE & FILTER SYNC ====================
+function getStudyAnchorKey() {
+  return [state.subjectId, state.kind, state.unit, state.status, state.search || "", state.shuffled ? 1 : 0].join("|");
+}
+function getStudyHeaderOffset() {
+  const hdr = document.querySelector("header");
+  return (hdr ? hdr.getBoundingClientRect().height : 72) + 12;
+}
+function captureStudyAnchor() {
+  if (state.mode !== "study") return;
+  const view = document.getElementById("view-study");
+  if (!view || view.classList.contains("hidden")) return;
+  const cards = view.querySelectorAll("article[data-study-item-id]");
+  if (!cards.length) return;
+  const topOffset = getStudyHeaderOffset();
+  let target = cards[cards.length - 1];
+  for (let i = 0; i < cards.length; i++) {
+    const r = cards[i].getBoundingClientRect();
+    if (r.bottom > topOffset + 24) {
+      target = cards[i];
+      break;
+    }
+  }
+  state.studyAnchors[getStudyAnchorKey()] = {
+    itemId: target.dataset.studyItemId,
+    page: state.studyPage,
+    scrollY: window.scrollY
+  };
+}
+function restoreStudyAnchor(anchor) {
+  if (!anchor || !anchor.itemId) return;
+  const doScroll = () => {
+    const sel = `#view-study article[data-study-item-id="${(window.CSS && CSS.escape) ? CSS.escape(anchor.itemId) : anchor.itemId.replace(/"/g, '\\"')}"]`;
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const topOffset = getStudyHeaderOffset();
+    const targetY = Math.max(0, window.scrollY + el.getBoundingClientRect().top - topOffset);
+    window.scrollTo({ top: targetY, behavior: "instant" });
+  };
+  requestAnimationFrame(() => requestAnimationFrame(doScroll));
+}
+let _studyScrollTimer = null;
+window.addEventListener("scroll", () => {
+  if (state.mode !== "study") return;
+  if (_studyScrollTimer) return;
+  _studyScrollTimer = setTimeout(() => {
+    _studyScrollTimer = null;
+    captureStudyAnchor();
+  }, 120);
+}, { passive: true });
+
 function switchMode(mode) {
   if (mode === "slides") mode = "quiz";
+  const prevMode = state.mode;
+  if (prevMode === "study" && mode !== "study") {
+    captureStudyAnchor();
+  }
   if (state.mode === "mock" && mode !== "mock") stopMockTimer();
   state.mode = mode;
   if (mode !== "slides" && LOCKED_SUBJECTS.has(state.subjectId)) {
@@ -5990,7 +6045,22 @@ function switchMode(mode) {
   document.getElementById("view-flash")?.classList.toggle("hidden", mode !== "flash");
   document.getElementById("view-mock").classList.toggle("hidden", mode !== "mock");
   document.getElementById("view-review").classList.toggle("hidden", mode !== "review");
+  let _restoreAnchor = null;
+  if (mode === "study" && prevMode !== "study") {
+    const saved = state.studyAnchors && state.studyAnchors[getStudyAnchorKey()];
+    if (saved && saved.itemId) {
+      const list = getFilteredList();
+      const foundIdx = list.findIndex(x => x.id === saved.itemId);
+      if (foundIdx >= 0) {
+        state.studyPage = Math.floor(foundIdx / 15) + 1;
+        _restoreAnchor = saved;
+      }
+    }
+  }
   renderAll();
+  if (_restoreAnchor) {
+    restoreStudyAnchor(_restoreAnchor);
+  }
 }
 
 
@@ -7434,9 +7504,13 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll("#bottom-tab-bar .app-tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const m = btn.dataset.mode;
+        const wasSame = (state.mode === m);
+        const hasStudyAnchor = (m === "study" && !wasSame && typeof getStudyAnchorKey === "function" && state.studyAnchors && state.studyAnchors[getStudyAnchorKey()]);
         const deskBtn = document.querySelector(`#mode-tabs .mode-btn[data-mode="${m}"]`);
         if (deskBtn) deskBtn.click();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (!hasStudyAnchor) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       });
     });
 
