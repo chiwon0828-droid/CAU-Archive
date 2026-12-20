@@ -2933,6 +2933,62 @@ body.cau-app-entering main {
     display: none !important;
   }
 </style>
+
+<style id="cau-subject-scroll-fix-css">
+  /* Desktop Sticky Sidebar Subject List Scroll Fix */
+  @media (min-width: 1024px) {
+    aside > div.bg-white.sticky {
+      display: flex !important;
+      flex-direction: column !important;
+      max-height: calc(100vh - 6rem) !important;
+      max-height: calc(100dvh - 6rem) !important;
+    }
+    #subject-list {
+      flex: 1 1 auto !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 3px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+    }
+    #subject-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    #subject-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    #subject-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    html.dark #subject-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.30);
+    }
+  }
+
+  /* Mobile Subject Sheet Scroll Fix (flex min-height: 0 + touch scroll) */
+  #subj-sheet-backdrop > .sheet-panel {
+    max-height: 82vh !important;
+    max-height: 82dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  #mobile-subject-list {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  }
+</style>
 </head>
 <body class="min-h-screen flex flex-col auth-locked">
 <!-- CAU_SPLASH_START -->
