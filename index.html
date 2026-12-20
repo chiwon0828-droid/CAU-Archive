@@ -4666,6 +4666,30 @@ function renderMobileFilterBar() {
   }
 }
 
+function isAnyOverlayOpen() {
+  if (document.body.classList.contains("auth-locked")) return true;
+  const ids = [
+    "modal-backdrop", "memo-sheet-backdrop", "pdf-hub-backdrop",
+    "notice-sheet-backdrop", "settings-sheet-backdrop", "subj-sheet-backdrop",
+    "cloud-auth-backdrop", "online-presence-backdrop", "realname-edit-backdrop",
+    "admin-realname-backdrop", "cau-ban-lockout-overlay"
+  ];
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el && !el.classList.contains("hidden")) return true;
+  }
+  const chat = document.getElementById("live-chat-drawer");
+  if (chat && (chat.classList.contains("is-open") || chat.classList.contains("open"))) return true;
+  return false;
+}
+function canAutoFocusShortInput() {
+  if (isAnyOverlayOpen()) return false;
+  const ae = document.activeElement;
+  if (ae && (ae.id === "search-input" || ae.id === "jump-input")) return false;
+  return true;
+}
+window.__lastShortCheckAt = 0;
+
 function renderQuiz() {
   const wrap = document.getElementById("view-quiz");
   const list = getFilteredList();
@@ -4948,6 +4972,7 @@ function renderQuiz() {
   };
   if (checkBtn && (shortInp || cbtInps.length)) {
     const doCheck = () => {
+      window.__lastShortCheckAt = Date.now();
       const val = readShortValue();
       const ok = checkShortAnswer(val, it.a, it);
       if (typeof playSfx === "function") playSfx(ok ? "correct" : "wrong");
@@ -4959,9 +4984,13 @@ function renderQuiz() {
       renderQuiz();
     };
     checkBtn.addEventListener("click", doCheck);
-    if (shortInp) shortInp.addEventListener("keydown", e => { if (e.key === "Enter") doCheck(); });
+    if (shortInp) shortInp.addEventListener("keydown", e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === "Enter") { e.preventDefault(); doCheck(); }
+    });
     cbtInps.forEach((inp, idx) => {
       inp.addEventListener("keydown", e => {
+        if (e.isComposing || e.keyCode === 229) return;
         if (e.key === "Enter") {
           e.preventDefault();
           if (idx < cbtInps.length - 1) cbtInps[idx + 1].focus();
@@ -5011,6 +5040,15 @@ function renderQuiz() {
     const n = parseInt(e.target.value, 10);
     if (!isNaN(n) && n >= 1 && n <= list.length) { state.quizIdx = n - 1; renderQuiz(); }
   });
+
+  if (!rec && (cbtInps.length || shortInp) && canAutoFocusShortInput()) {
+    const targetInp = cbtInps[0] || shortInp;
+    requestAnimationFrame(() => {
+      if (targetInp && document.body.contains(targetInp) && canAutoFocusShortInput()) {
+        try { targetInp.focus({ preventScroll: true }); } catch (_) { targetInp.focus(); }
+      }
+    });
+  }
 }
 
 // ==================== VIEW 2: STUDY MODE ====================
@@ -5690,7 +5728,16 @@ function renderMock() {
       });
     });
     const mkShort = document.getElementById("mk-short");
-    if (mkShort) mkShort.addEventListener("input", e => { m.answers[it.id] = e.target.value; });
+    if (mkShort) {
+      mkShort.addEventListener("input", e => { m.answers[it.id] = e.target.value; });
+      mkShort.addEventListener("keydown", e => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (m.idx < m.items.length - 1) { m.idx++; renderMock(); }
+        }
+      });
+    }
     const mkSlots = Array.from(wrap.querySelectorAll(".mk-cbt-slot"));
     if (mkSlots.length) {
       const syncMkSlots = () => {
@@ -5700,11 +5747,21 @@ function renderMock() {
       mkSlots.forEach((inp, idx) => {
         inp.addEventListener("input", syncMkSlots);
         inp.addEventListener("keydown", e => {
-          if (e.key === "Enter" && idx < mkSlots.length - 1) {
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.key === "Enter") {
             e.preventDefault();
-            mkSlots[idx + 1].focus();
+            if (idx < mkSlots.length - 1) mkSlots[idx + 1].focus();
+            else if (m.idx < m.items.length - 1) { m.idx++; renderMock(); }
           }
         });
+      });
+    }
+    if ((mkSlots.length || mkShort) && canAutoFocusShortInput()) {
+      const targetMk = mkSlots[0] || mkShort;
+      requestAnimationFrame(() => {
+        if (targetMk && document.body.contains(targetMk) && canAutoFocusShortInput()) {
+          try { targetMk.focus({ preventScroll: true }); } catch (_) { targetMk.focus(); }
+        }
       });
     }
     wrap.querySelectorAll(".mk-dot").forEach(btn => {
@@ -6554,6 +6611,23 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
     if (state.mode !== "quiz") return;
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter" && !isAnyOverlayOpen()) {
+      if (Date.now() - (window.__lastShortCheckAt || 0) < 150) return;
+      const list = getFilteredList();
+      const cur = list[state.quizIdx];
+      if (cur && state.records[cur.id]) {
+        e.preventDefault();
+        document.getElementById("btn-next")?.click();
+      } else {
+        const inp = document.querySelector("#view-quiz .cbt-slot-input") || document.getElementById("short-input");
+        if (inp) {
+          e.preventDefault();
+          try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
+        }
+      }
+      return;
+    }
     if (e.key === "ArrowLeft") document.getElementById("btn-prev")?.click();
     else if (e.key === "ArrowRight") document.getElementById("btn-next")?.click();
     else if (e.key.toLowerCase() === "b") document.getElementById("btn-bm")?.click();
