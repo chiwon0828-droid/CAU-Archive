@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="application-name" content="CAU Archive">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CAU Archive">
+<meta name="theme-color" content="#0f172a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>CAU Archive · 본과 때 다시 찾아뵙겠습니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-canvas: #ffffff;
+    --mesh-1: transparent;
+    --mesh-2: transparent;
+    --mesh-3: transparent;
+    --glass-bg: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(15, 23, 42, 0.10);
+    --glass-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    --text-main: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+    --pill-bg: rgba(79, 70, 229, 0.10);
+    --pill-border: rgba(79, 70, 229, 0.22);
+    --pill-text: #4338ca;
+    --divider: rgba(148, 163, 184, 0.24);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-canvas: #000000;
+      --mesh-1: transparent;
+      --mesh-2: transparent;
+      --mesh-3: transparent;
+      --glass-bg: rgba(16, 16, 16, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.65), 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --pill-bg: rgba(129, 140, 248, 0.14);
+      --pill-border: rgba(129, 140, 248, 0.28);
+      --pill-text: #a5b4fc;
+      --divider: rgba(148, 163, 184, 0.16);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    overscroll-behavior: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: 'Inter', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(circle at 18% 20%, var(--mesh-1), transparent 46%),
+      radial-gradient(circle at 84% 26%, var(--mesh-2), transparent 44%),
+      radial-gradient(circle at 52% 88%, var(--mesh-3), transparent 50%);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    min-height: 100dvh;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    padding: 44px 36px 36px;
+    text-align: center;
+    animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .brand-mark {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 22px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #4338ca 0%, #6366f1 55%, #7c3aed 100%);
+    box-shadow: 0 12px 28px -8px rgba(79, 70, 229, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    user-select: none;
+  }
+
+  .brand-mark .abbr {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .brand-mark .sub {
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    opacity: 0.85;
+    margin-top: 3px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    border: 1px solid var(--pill-border);
+    color: var(--pill-text);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 18px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.85;
+  }
+
+  h1 {
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.38;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin-bottom: 14px;
+    word-break: keep-all;
+  }
+
+  .desc {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.72;
+    color: var(--text-sub);
+    word-break: keep-all;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--divider);
+    margin: 28px 0 20px;
+  }
+
+  .footer {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 480px) {
+    .card {
+      padding: 36px 24px 30px;
+      border-radius: 24px;
+    }
+    h1 {
+      font-size: 22px;
+    }
+    .desc {
+      font-size: 14px;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="brand-mark" aria-hidden="true">
+      <span class="abbr">CAU</span>
+      <span class="sub">ARCHIVE</span>
+    </div>
+
+    <div class="status-pill">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>서비스 임시 종료</span>
+    </div>
+
+    <h1>본과 때 다시 찾아뵙겠습니다.</h1>
+
+    <p class="desc">
+      그동안 CAU Archive를 이용해 주셔서 감사합니다.<br>
+      현재 사이트 운영을 잠시 중단하였으며,<br>
+      본과 과정에 맞춰 다시 준비해 돌아오겠습니다.
+    </p>
+
+    <div class="divider"></div>
+    <p class="footer">CAU Archive &middot; Chung-Ang University College of Medicine</p>
+  </main>
+
+  <script>
+    // 기존 PWA 캐시 및 서비스워커 정리 (이전 페이지가 캐시로 뜨는 현상 방지)
+    (function () {
+      if ("caches" in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) {
+            caches.delete(key);
+          });
+        }).catch(function () {});
+      }
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) {
+            reg.unregister();
+          });
+        }).catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>
