@@ -1,4 +1,4 @@
-const CACHE_NAME = "cau-archive-pwa-v50-5";
+const CACHE_NAME = "cau-archive-pwa-v25-5";
 const PRECACHE_URLS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 const VAPID_PUBLIC_KEY = "BHY1WaOIrpbhIxI9l0kOAzJ_hbjwMRa-sSSKoLnv4gwCoWq9aZBJ-2Kogu943226ZtPFXeJlVWES21qmEEiUa5s";
 
